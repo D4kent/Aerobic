@@ -11,6 +11,24 @@
 
 const MAIL_NOTIF = 'Aerobicollective@gmail.com'; // où arrive le mail à chaque nouvelle fiche
 const ONGLET = 'Fiches';
+const ONGLET_DEVIS = 'Devis';
+
+// Colonnes de l'onglet « Devis » (formulaire « Demander un devis »)
+const PRESTAS = ['Location matériel', 'Sonorisation cérémonie', 'Sonorisation cocktail', 'Sonorisation dîner', 'Dancefloor'];
+const COLONNES_DEVIS = [
+  ['Reçue le', d => new Date()],
+  ['Statut', d => 'À traiter'],
+  ['Date du mariage', d => d.date || ''],
+  ['Noms', d => d.noms],
+  ['Téléphone', d => d.tel],
+  ['E-mail', d => d.mail],
+  ['Lieu et adresse', d => d.lieu],
+  ['Horaires dancefloor', d => d.horairesDancefloor],
+  ...PRESTAS.map(p => [p, d => (d.prestations || []).includes(p) ? 'Oui' : '']),
+  ['Message', d => d.message],
+  ['Prix proposé (€)', d => ''],
+  ['Notes internes', d => ''],
+];
 
 const GENRES = ['Folk', 'Rock', 'Disco', 'Electro', "80's", "90's", "2000's", 'Musique du monde', 'Soul / Jazz / Blues', 'Inclassables'];
 
@@ -33,7 +51,7 @@ const COLONNES = [
   ['Horaires', f => f.horaires],
   ['Personnes', f => f.nbPersonnes],
   ["Tranche d'âge", f => f.ages],
-  ['Formule', f => f.formule],
+  ['Prestations', f => f.formule],
   ['Paiement', f => f.paiement],
   ['Logistique', f => f.logistique],
   ['Entrée des mariés', f => f.musique.entree],
@@ -54,6 +72,13 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     const f = JSON.parse(e.postData.contents);
+    if (f.kind === 'devis') {
+      onglet_(ONGLET_DEVIS, COLONNES_DEVIS).appendRow(COLONNES_DEVIS.map(([, get]) => { const v = get(f); return v == null ? '' : v; }));
+      const opts = {};
+      if (f.mail && /@/.test(f.mail)) opts.replyTo = f.mail;
+      MailApp.sendEmail(MAIL_NOTIF, 'Demande de devis : ' + (f.noms || 'Sans nom'), (f.texte || JSON.stringify(f, null, 2)) + '\n\n---\nToutes les demandes : ' + SpreadsheetApp.getActiveSpreadsheet().getUrl(), opts);
+      return reponse_({ ok: true });
+    }
     f.contact = f.contact || {}; f.temoin = f.temoin || {}; f.musique = f.musique || {};
     const sheet = feuille_();
     sheet.appendRow(COLONNES.map(([, get]) => {
@@ -75,13 +100,17 @@ function doGet() {
 }
 
 function feuille_() {
+  return onglet_(ONGLET, COLONNES);
+}
+
+function onglet_(nom, colonnes) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(ONGLET);
-  if (!sheet) sheet = ss.insertSheet(ONGLET);
+  let sheet = ss.getSheetByName(nom);
+  if (!sheet) sheet = ss.insertSheet(nom);
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(COLONNES.map(([titre]) => titre));
+    sheet.appendRow(colonnes.map(([titre]) => titre));
     sheet.setFrozenRows(1);
-    sheet.getRange(1, 1, 1, COLONNES.length).setFontWeight('bold').setBackground('#ff4fa8').setFontColor('#ffffff');
+    sheet.getRange(1, 1, 1, colonnes.length).setFontWeight('bold').setBackground('#ff4fa8').setFontColor('#ffffff');
     sheet.getRange('A:A').setNumberFormat('dd/mm/yyyy hh:mm');
   }
   return sheet;
@@ -105,5 +134,6 @@ function reponse_(obj) {
 // À lancer une fois à la main (bouton ▶ Exécuter) pour donner les autorisations et créer les en-têtes.
 function installer() {
   feuille_();
+  onglet_(ONGLET_DEVIS, COLONNES_DEVIS);
   MailApp.getRemainingDailyQuota();
 }

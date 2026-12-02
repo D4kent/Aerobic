@@ -9,7 +9,13 @@ Site vitrine d'Aerobic Collective (Nem & Vivien, DJ's pour mariages, soirées et
 - `img/` : visuels et vidéo
 - `google-apps-script/Code.gs` : le script à coller dans Google Sheets
 
-## Où arrivent les fiches clients ?
+## Où arrivent les demandes ?
+
+Deux formulaires sur la page mariage, deux onglets dans le même Google Sheet :
+- **Demander un devis** (`mariage.html#devis`) → onglet *Devis* + mail « Demande de devis »
+- **Dossier client** (`mariage.html#dossier`) → onglet *Fiches* + mail « Nouvelle fiche client »
+
+### Dossier client
 
 Chaque fiche envoyée :
 1. ajoute **une ligne** dans le Google Sheet « Aerobic – Fiches clients » (onglet *Fiches*) ;
@@ -23,7 +29,7 @@ Les colonnes *Statut*, *Prix*, *Acompte* et *Notes internes* sont là pour ton s
 1. Sur Google Drive (compte Aerobicollective@gmail.com), crée un Google Sheet nommé **Aerobic – Fiches clients**.
 2. Menu **Extensions > Apps Script**.
 3. Efface tout, colle le contenu de `google-apps-script/Code.gs`, puis **Enregistrer**.
-4. Choisis la fonction `installer` en haut et clique **Exécuter** : Google demande les autorisations (accès au Sheet et envoi de mails), accepte. L'onglet *Fiches* et ses en-têtes sont créés.
+4. Choisis la fonction `installer` en haut et clique **Exécuter** : Google demande les autorisations (accès au Sheet et envoi de mails), accepte. Les onglets *Fiches* et *Devis* et leurs en-têtes sont créés.
 5. **Déployer > Nouveau déploiement** > type **Application Web** :
    - Exécuter en tant que : **Moi**
    - Qui a accès : **Tout le monde**
@@ -39,6 +45,7 @@ Dans le dépôt GitHub : **Settings > Pages > Source : Deploy from a branch**, b
 Le site est en ligne au bout d'une minute à l'adresse indiquée (du type `https://d4kent.github.io/Aerobic/`).
 Liens à donner :
 - page mariage : `https://d4kent.github.io/Aerobic/mariage.html`
+- demande de devis : `https://d4kent.github.io/Aerobic/mariage.html#devis`
 - dossier client direct : `https://d4kent.github.io/Aerobic/mariage.html#dossier`
 
 ### 4. Importer l'historique (optionnel)

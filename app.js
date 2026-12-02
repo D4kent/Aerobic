@@ -4,7 +4,8 @@
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const TYPES = ['Mariage', 'Anniversaire', 'Soirée privée', 'Événement pro', 'Autre'];
-  const FORMULES = ['Formule complète', 'Formule sueur', 'Sur mesure / je ne sais pas encore'];
+  const PRESTAS = ['Location matériel', 'Sonorisation cérémonie', 'Sonorisation cocktail', 'Sonorisation dîner', 'Dancefloor'];
+  const checks = (name, list) => list.map(t => `<label><input type="checkbox" name="${name}" value="${esc(t)}">${esc(t)}</label>`).join('');
   const GENRES = ['Folk', 'Rock', 'Disco', 'Electro', "80's", "90's", "2000's", 'Musique du monde', 'Soul / Jazz / Blues', 'Inclassables'];
   const fmtDate = d => { if (!d) return ''; const t = new Date(d + 'T12:00'); return isNaN(t) ? d : t.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
   const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600); };
@@ -18,7 +19,7 @@
   const form = $('#form');
   if (form) {
   $('#typeR').innerHTML = TYPES.map((t, i) => `<label><input type="radio" name="type" value="${esc(t)}" ${i ? '' : 'checked'}>${esc(t)}</label>`).join('');
-  $('#formR').innerHTML = FORMULES.map(t => `<label><input type="radio" name="formule" value="${esc(t)}">${esc(t)}</label>`).join('');
+  $('#formR').innerHTML = checks('formule', PRESTAS);
   const drawGenres = list => { $('#genres').innerHTML = list.map(g => `<label>${esc(g.g)}<input data-name="${esc(g.g)}" value="${esc(g.txt)}"></label>`).join(''); };
   drawGenres(GENRES.map(g => ({ g, txt: '' })));
   const syncType = () => { const wed = form.type.value === 'Mariage'; $$('.wed').forEach(e => e.hidden = !wed); $('#lNoms').textContent = wed ? 'Noms des mariés' : 'Nom du contact'; };
@@ -26,7 +27,7 @@
   syncType();
 
   function readForm() {
-    const f = { type: form.type.value, formule: form.formule.value || '', contact: {}, temoin: {}, musique: {} };
+    const f = { type: form.type.value, formule: $$('#formR input:checked').map(i => i.value).join(', '), contact: {}, temoin: {}, musique: {} };
     for (const el of form.querySelectorAll('[name]')) { if (['type', 'formule'].includes(el.name)) continue; setp(f, el.name, el.value.trim()); }
     f.musique.genres = $$('#genres input').map(i => ({ g: i.dataset.name, txt: i.value.trim() }));
     if (!f.titre) f.titre = f.contact.noms;
@@ -36,6 +37,7 @@
     form.reset();
     for (const el of form.querySelectorAll('[name]')) {
       if (el.type === 'radio') { el.checked = el.value === get(f, el.name); continue; }
+      if (el.type === 'checkbox') { el.checked = String(get(f, el.name) || '').split(', ').includes(el.value); continue; }
       const v = get(f, el.name); el.value = v == null ? '' : v;
     }
     if (!form.type.value) form.type.value = 'Mariage';
@@ -55,7 +57,7 @@
     L.push('FICHE CLIENT AEROBIC COLLECTIVE', '==============================');
     add('Événement', f.type); add('Nom de la fiche', f.titre); add('Contact', f.contact.noms); add('Téléphone', f.contact.tel); add('E-mail', f.contact.mail); add('Adresse', f.contact.adresse);
     add('Contact orga', [f.temoin.nom, f.temoin.tel, f.temoin.mail].filter(Boolean).join(' / '));
-    add('Date', fmtDate(f.date)); add('Horaires', f.horaires); add('Lieu', [f.lieu, f.lieuAdresse].filter(Boolean).join(', ')); add('Personnes', f.nbPersonnes); add("Tranche d'âge", f.ages); add('Formule', f.formule); add('Paiement', f.paiement); add('Logistique', f.logistique);
+    add('Date', fmtDate(f.date)); add('Horaires', f.horaires); add('Lieu', [f.lieu, f.lieuAdresse].filter(Boolean).join(', ')); add('Personnes', f.nbPersonnes); add("Tranche d'âge", f.ages); add('Prestations', f.formule); add('Paiement', f.paiement); add('Logistique', f.logistique);
     L.push('', '--- MUSIQUE ---'); add('Entrée des mariés', f.musique.entree); add('Ouverture du bal', f.musique.bal); add('Entrée du gâteau', f.musique.gateau);
     if (f.musique.incontournables) L.push('Incontournables :', f.musique.incontournables);
     if (f.musique.interdits) L.push('Interdits :', f.musique.interdits);
@@ -94,13 +96,49 @@
 
   } // fin du formulaire
 
+  /* Demande de devis (page mariage) */
+  const dForm = $('#devisForm');
+  if (dForm) {
+    $('#prestas').innerHTML = checks('presta', PRESTAS);
+    const readDevis = () => {
+      const d = { kind: 'devis', prestations: $$('#prestas input:checked').map(i => i.value) };
+      for (const el of dForm.querySelectorAll('input:not([type=checkbox]),textarea')) d[el.name] = el.value.trim();
+      return d;
+    };
+    const devisText = d => ['DEMANDE DE DEVIS – AEROBIC COLLECTIVE', '',
+      'Besoins : ' + (d.prestations.join(', ') || 'à définir'),
+      'Lieu et adresse : ' + (d.lieu || '-'), 'Horaires dancefloor : ' + (d.horairesDancefloor || '-'), 'Date : ' + (fmtDate(d.date) || '-'), '',
+      'Noms : ' + d.noms, 'Téléphone : ' + (d.tel || '-'), 'E-mail : ' + (d.mail || '-'), d.message ? '\nMessage : ' + d.message : ''].join('\n').trim();
+    dForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const d = readDevis();
+      if (!d.noms || !(d.tel || d.mail)) { $('#dMsg').textContent = 'Il nous faut au moins vos noms et un téléphone ou un e-mail.'; dForm.noms.focus(); return; }
+      d.texte = devisText(d); d.envoyeLe = new Date().toISOString();
+      const fallback = () => {
+        $('#dText').value = d.texte;
+        $('#dMail').href = 'mailto:' + (CFG.MAIL || '') + '?subject=' + encodeURIComponent('Demande de devis – ' + d.noms) + '&body=' + encodeURIComponent(d.texte);
+        dForm.hidden = true; $('#dRecap').hidden = false;
+      };
+      if (!CFG.SCRIPT_URL) { fallback(); return; }
+      const btn = $('#dSubmit'); btn.disabled = true; btn.textContent = 'Envoi…';
+      try {
+        await fetch(CFG.SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) });
+        dForm.hidden = true; $('#dMerci').hidden = false;
+      } catch { fallback(); }
+      finally { btn.disabled = false; btn.textContent = 'Envoyer ma demande'; }
+    });
+    $('#dBack').onclick = () => { dForm.hidden = false; $('#dRecap').hidden = true; };
+    $('#dCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#dText').value); toast('Demande copiée'); } catch { $('#dText').select(); } };
+  }
+
   /* Navigation : #dossier ouvre le formulaire, le reste est la page */
   function route() {
     const h = location.hash.slice(1);
-    if (h === 'dossier' && !form) { location.href = 'mariage.html#dossier'; return; }
-    const v = h === 'dossier' ? 'vDossier' : 'vSite';
+    if ((h === 'dossier' && !form) || (h === 'devis' && !dForm)) { location.href = 'mariage.html#' + h; return; }
+    const v = h === 'dossier' ? 'vDossier' : h === 'devis' ? 'vDevis' : 'vSite';
     $$('.view').forEach(x => x.classList.toggle('on', x.id === v));
     if (v === 'vDossier' && form) { form.hidden = false; $('#recap').hidden = true; $('#merci').hidden = true; scrollTo(0, 0); }
+    else if (v === 'vDevis') { dForm.hidden = false; $('#dRecap').hidden = true; $('#dMerci').hidden = true; scrollTo(0, 0); }
     else if (h && h !== 'accueil') requestAnimationFrame(() => document.getElementById(h)?.scrollIntoView());
     else scrollTo(0, 0);
   }
