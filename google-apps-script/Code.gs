@@ -295,7 +295,7 @@ function demanderLien_(x) {
         '<p>Voici votre lien pour retrouver et modifier votre fiche. Il est valable <b>30 minutes</b>.</p>' +
         '<p style="margin:26px 0"><a href="' + lien + '" style="background:#e0177e;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Ouvrir ma fiche</a></p>' +
         '<p style="color:#777;font-size:13px">Vous n\'avez rien demandé ? Ignorez simplement ce mail, personne d\'autre ne peut ouvrir votre fiche.</p>' +
-        '<p>L'équipe Aerobic Collective</p></div>',
+        '<p>L’équipe Aerobic Collective</p></div>',
       body: 'Votre lien pour modifier votre fiche (valable 30 minutes) : ' + lien,
       name: 'Aerobic Collective',
       replyTo: MAIL_NOTIF,
@@ -372,13 +372,13 @@ function confirmerClient_(f, html, pdf) {
     'Vous trouverez ci-dessous le récapitulatif complet, et la même fiche en PDF en pièce jointe.</p>' +
     '<p>Un oubli, un titre à ajouter ou à bannir ? Vous pouvez modifier votre fiche quand vous voulez : <a href="' + SITE_MARIAGE + '#dossier">ouvrez votre dossier</a>, ' +
     'cliquez sur « Retrouver ma fiche » et entrez cette adresse mail, on vous envoie un lien. Ou répondez simplement à ce mail.</p>' +
-    '<p>À très vite sur le dancefloor,<br><b>L'équipe Aerobic Collective</b><br>06 19 45 56 92</p></div>';
+    '<p>À très vite sur le dancefloor,<br><b>L’équipe Aerobic Collective</b><br>06 19 45 56 92</p></div>';
   try {
     MailApp.sendEmail({
       to: adresses.join(','),
       subject: ligne_((f._test ? '[Aperçu côté couple] ' : '') + (f._modif ? 'Fiche mise à jour – ' : '') + (mariage ? 'Votre fiche mariage' : 'Votre fiche') + ' Aerobic Collective – ' + (f.titre || f.contact.noms || '')),
       htmlBody: intro + html,
-      body: 'Merci, on a bien reçu votre dossier. Le récapitulatif est en pièce jointe (PDF). Un changement ? Répondez à ce mail. L'équipe Aerobic Collective, 06 19 45 56 92',
+      body: 'Merci, on a bien reçu votre dossier. Le récapitulatif est en pièce jointe (PDF). Un changement ? Répondez à ce mail. L’équipe Aerobic Collective, 06 19 45 56 92',
       attachments: pdf ? [pdf.getBlob()] : [],
       name: 'Aerobic Collective',
       replyTo: MAIL_NOTIF,
@@ -406,14 +406,14 @@ function accuserDevis_(d) {
     ligne('Date', d.date ? dateLongue_(d.date) : 'À préciser') + ligne('Lieu et adresse', d.lieu) +
     ligne('Horaires dancefloor', d.horairesDancefloor) + ligne('Votre adresse', d.adresse) + ligne('Votre message', d.message) + '</table>' +
     '<p>Une précision à ajouter ? Répondez simplement à ce mail.</p>' +
-    '<p>À très vite,<br><b>L'équipe Aerobic Collective</b><br>06 19 45 56 92</p>' +
+    '<p>À très vite,<br><b>L’équipe Aerobic Collective</b><br>06 19 45 56 92</p>' +
     '<p style="font-size:12px;color:#999;border-top:1px solid #eee;padding-top:10px;margin-top:24px">Cet e-mail confirme seulement la bonne réception de votre demande : la date n\'est réservée qu\'à la signature du devis.</p></div>';
   try {
     MailApp.sendEmail({
       to: adresses.join(','),
       subject: (d._test ? '[Aperçu côté client] ' : '') + 'Votre demande de devis Aerobic Collective est bien reçue',
       htmlBody: html,
-      body: 'Merci pour votre demande de devis, elle est bien arrivée. On revient vers vous très vite. L'équipe Aerobic Collective, 06 19 45 56 92',
+      body: 'Merci pour votre demande de devis, elle est bien arrivée. On revient vers vous très vite. L’équipe Aerobic Collective, 06 19 45 56 92',
       name: 'Aerobic Collective',
       replyTo: MAIL_NOTIF,
     });
