@@ -42,11 +42,11 @@ Tant que `SCRIPT_URL` est vide, le formulaire marche quand même : le client cop
 
 ### 3. Mettre le site en ligne (GitHub Pages)
 Dans le dépôt GitHub : **Settings > Pages > Source : Deploy from a branch**, branche `main`, dossier `/ (root)`, **Save**.
-Le site est en ligne au bout d'une minute à l'adresse indiquée (du type `https://aerobic-collective.fr/`).
+Le site est en ligne au bout d'une minute à l'adresse indiquée (du type `https://d4kent.github.io/Aerobic/`).
 Liens à donner :
-- page mariage : `https://aerobic-collective.fr/mariage.html`
-- demande de devis : `https://aerobic-collective.fr/mariage.html#devis`
-- dossier client direct : `https://aerobic-collective.fr/mariage.html#dossier`
+- page mariage : `https://d4kent.github.io/Aerobic/mariage.html`
+- demande de devis : `https://d4kent.github.io/Aerobic/mariage.html#devis`
+- dossier client direct : `https://d4kent.github.io/Aerobic/mariage.html#dossier`
 
 ### Mise en forme du Sheet
 Dans Apps Script, ▶ Exécuter `mettreEnForme` (déjà lancé par `installer`) : en-têtes, couleurs de statut, colonnes repliables, onglet *Agenda* des prochaines dates. Sans risque pour les données, relançable à tout moment.
