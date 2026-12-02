@@ -377,26 +377,6 @@
     $('#dCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#dText').value); toast('Demande copiée'); } catch { $('#dText').select(); } };
   }
 
-  /* Têtes dessinées : hochent la tête au rythme du scroll */
-  const duo = $('.duo-wrap');
-  if (duo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let tic = false;
-    const bouge = () => {
-      tic = false;
-      const r = duo.getBoundingClientRect(), vh = innerHeight;
-      if (r.bottom < 0 || r.top > vh) return;
-      const p = (vh - r.top) / (vh + r.height);            // 0 → 1 pendant la traversée de l'écran
-      const rot = Math.sin(p * Math.PI * 6) * 5;            // hochements gauche-droite
-      const y = (0.5 - p) * 60 + Math.abs(Math.sin(p * Math.PI * 6)) * -10; // parallaxe + petit rebond
-      const sc = 0.94 + Math.sin(p * Math.PI) * 0.08;       // grossit au centre de l'écran
-      duo.style.transform = `translateY(${y.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-    };
-    addEventListener('scroll', () => { if (!tic) { tic = true; requestAnimationFrame(bouge); } }, { passive: true, signal });
-    addEventListener('resize', bouge, { signal }); bouge();
-  }
-
-
-
   /* Nos sets : les cartes de la page (le son, lui, vient du lecteur commun L) */
   const setsList = $('#setsList');
   L.pageMaj = () => { };
