@@ -184,29 +184,44 @@
         const src = embedSrc(x);
         return src ? `<article class="set embed rv"><div><h3>${esc(x.titre)}</h3><div class="meta">${meta(x)}</div></div><iframe src="${esc(src)}" loading="lazy" allow="autoplay" title="${esc(x.titre)}"></iframe></article>` : '';
       }).join('');
-      const audio = new Audio(); audio.preload = 'none'; let cur = -1;
+      /* Un set = une ou plusieurs parties enchaînées ; le temps affiché couvre tout le set */
+      const parts = x => x.parties && x.parties.length ? x.parties : [{ src: x.src, d: 0 }];
+      const audio = new Audio(); audio.preload = 'none'; let cur = -1, part = 0;
+      const offset = () => parts(SETS[cur]).slice(0, part).reduce((a, p) => a + (p.d || 0), 0);
+      const total = () => { const ps = parts(SETS[cur]); return ps.length > 1 ? ps.reduce((a, p) => a + (p.d || 0), 0) : audio.duration; };
+      const charger = (p, t) => { part = p; audio.src = parts(SETS[cur])[p].src; if (t) audio.addEventListener('loadedmetadata', () => { audio.currentTime = t; }, { once: true }); };
       const card = i => setsList.querySelector(`.set[data-i="${i}"]`);
       const majUI = () => {
         $$('#setsList .set[data-i]').forEach(c => { const on = +c.dataset.i === cur && !audio.paused; c.classList.toggle('on', on); c.querySelector('.play').textContent = on ? '❚❚' : '▶'; });
         const c = card(cur); if (!c) return;
-        c.querySelector('.bar i').style.width = (audio.duration ? audio.currentTime / audio.duration * 100 : 0) + '%';
-        c.querySelector('.t').textContent = fmtT(audio.currentTime) + (audio.duration ? ' / ' + fmtT(audio.duration) : '');
+        const T = total(), t = offset() + (audio.currentTime || 0);
+        c.querySelector('.bar i').style.width = (T ? t / T * 100 : 0) + '%';
+        c.querySelector('.t').textContent = fmtT(t) + (T ? ' / ' + fmtT(T) : '');
       };
-      ['play', 'pause', 'timeupdate', 'loadedmetadata', 'ended'].forEach(ev => audio.addEventListener(ev, majUI));
+      ['play', 'pause', 'timeupdate', 'loadedmetadata'].forEach(ev => audio.addEventListener(ev, majUI));
+      audio.addEventListener('ended', () => { if (part + 1 < parts(SETS[cur]).length) { charger(part + 1); audio.play().catch(() => {}); } majUI(); });
+      const allerA = t => {
+        const ps = parts(SETS[cur]); t = Math.max(0, Math.min(t, (total() || 0) - 1));
+        if (ps.length === 1) { audio.currentTime = t; return; }
+        let p = 0; while (p < ps.length - 1 && t >= ps[p].d) { t -= ps[p].d; p++; }
+        if (p === part) audio.currentTime = t; else { const jouait = !audio.paused; charger(p, t); if (jouait) audio.play().catch(() => {}); }
+        majUI();
+      };
       setsList.addEventListener('click', e => {
         const c = e.target.closest('.set[data-i]'); if (!c) return;
         const i = +c.dataset.i;
         if (e.target.closest('.play')) {
-          if (cur !== i) { cur = i; audio.src = SETS[i].src; }
+          if (cur !== i) { cur = i; charger(0); }
           audio.paused ? audio.play().catch(() => toast('Lecture impossible pour ce fichier.')) : audio.pause();
-        } else if (e.target.closest('.bar') && cur === i && audio.duration) {
+        } else if (e.target.closest('.bar') && cur === i && total()) {
           const r = c.querySelector('.bar').getBoundingClientRect();
-          audio.currentTime = (e.clientX - r.left) / r.width * audio.duration;
+          allerA((e.clientX - r.left) / r.width * total());
         }
       });
       setsList.addEventListener('keydown', e => {
-        if (!e.target.classList.contains('bar') || !audio.duration) return;
-        if (e.key === 'ArrowRight') audio.currentTime += 30; if (e.key === 'ArrowLeft') audio.currentTime -= 30;
+        if (!e.target.classList.contains('bar') || !e.target.closest(`.set[data-i="${cur}"]`) || !total()) return;
+        const t = offset() + audio.currentTime;
+        if (e.key === 'ArrowRight') allerA(t + 30); if (e.key === 'ArrowLeft') allerA(t - 30);
       });
     }
   }

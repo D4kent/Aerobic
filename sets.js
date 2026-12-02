@@ -8,6 +8,14 @@
 //   3) Un son sur SoundCloud :
 //      { titre: "Fin de soirée", type: "soundcloud", url: "https://soundcloud.com/aerobic/fin-de-soiree" },
 //
+//   Un long set peut être découpé en plusieurs fichiers (moins de 100 Mo chacun) : ils s'enchaînent sans coupure
+//   et la barre de lecture couvre tout le set. d = durée de chaque partie en secondes.
+//      { titre: "...", type: "mp3", parties: [ { src: "sets/x-1.m4a", d: 3468 }, { src: "sets/x-2.m4a", d: 1484 } ] },
+//
 // Les sets s'affichent dans l'ordre de la liste (mets le plus récent en premier).
 window.AEROBIC_SETS = [
+  { titre: "DJ set House", lieu: "Darwin, Bordeaux", duree: "3h18", type: "mp3",
+    parties: [ { src: "sets/darwin-1.m4a", d: 3468.054 }, { src: "sets/darwin-2.m4a", d: 3468.054 }, { src: "sets/darwin-3.m4a", d: 3468.054 }, { src: "sets/darwin-4.m4a", d: 1484.164 } ] },
+  { titre: "Mariage", lieu: "Château de Puyrigaud, Léoville", duree: "2h55", type: "mp3",
+    parties: [ { src: "sets/puyrigaud-1.m4a", d: 3499.575 }, { src: "sets/puyrigaud-2.m4a", d: 3499.575 }, { src: "sets/puyrigaud-3.m4a", d: 3499.575 } ] },
 ];
