@@ -1221,3 +1221,9 @@ background:#ff8fcbb3;box-shadow:0 1px 3px #0004;mix-blend-mode:normal}
 .fichiers li.wait{opacity:.7}
 .fichiers button{background:none;border:0;color:var(--mute);font-size:16px;cursor:pointer;padding:2px 6px}
 .fichiers button:hover{color:var(--pink)}
+@media(min-width:761px){
+.son{overflow:visible}
+.polaroid{right:auto;left:min(54vw,calc(50% + 140px));top:62%;width:min(480px,28vw);transform:translateY(-50%) rotate(14deg);z-index:2}
+.polaroid:hover{transform:translateY(-50%) rotate(8deg) scale(1.02)}
+}
+@media(min-width:761px){.polaroid{top:72%}}
