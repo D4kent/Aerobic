@@ -584,14 +584,27 @@
     const brand = nav.querySelector('.brand'), nBrand = nNav.querySelector('.brand');
     if (brand.textContent !== nBrand.textContent) (async () => {
       if (doux) {
+        // Les lettres se retournent une à une : A-e-r-o-b-i-c → A-c-c-u-e-i-l (le « A » reste, les autres basculent)
+        const avant = brand.textContent, apres = nBrand.textContent, n = Math.max(avant.length, apres.length);
         const w0 = brand.getBoundingClientRect().width;
-        await brand.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(6px)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => { });
-        brand.textContent = nBrand.textContent; brand.setAttribute('aria-label', nBrand.getAttribute('aria-label') || nBrand.textContent);
-        const w1 = brand.getBoundingClientRect().width;
-        brand.getAnimations().forEach(a => a.cancel());
-        brand.animate([{ width: w0 + 'px', opacity: 0, filter: 'blur(6px)', transform: `translateY(${dx * 6}px)` },
-                       { width: w1 + 'px', opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)' });
-        brand.animate([{ textShadow: '0 0 30px #ff2d95, 0 0 6px #fff' }, { textShadow: '0 0 10px #ff2d9566' }], { duration: 900, easing: 'ease-out' });
+        brand.textContent = apres; const w1 = brand.getBoundingClientRect().width;
+        brand.innerHTML = [...Array(n)].map((_, i) => `<span style="display:inline-block">${esc(avant[i] || '')}</span>`).join('');
+        brand.setAttribute('aria-label', nBrand.getAttribute('aria-label') || apres);
+        const lettres = [...brand.children], DEMI = 170, PAS = 75;
+        brand.animate([{ width: w0 + 'px' }, { width: w1 + 'px' }], { duration: n * PAS + DEMI * 2, easing: 'cubic-bezier(.4,0,.2,1)' });
+        await Promise.all(lettres.map(async (l, i) => {
+          if ((avant[i] || '') === (apres[i] || '')) return;
+          const r = dx > 0 ? 1 : -1;
+          await l.animate([{ transform: 'rotateX(0)', filter: 'blur(0)', opacity: 1 }, { transform: `rotateX(${90 * r}deg)`, filter: 'blur(2px)', opacity: .3 }],
+            { duration: DEMI, delay: i * PAS, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => { });
+          l.textContent = apres[i] || '';
+          l.getAnimations().forEach(a => a.cancel());
+          await l.animate([{ transform: `rotateX(${-90 * r}deg)`, filter: 'blur(2px)', opacity: .3, textShadow: '0 0 0 transparent' },
+                           { transform: 'rotateX(0)', filter: 'blur(0)', opacity: 1, textShadow: '0 0 24px #ff2d95, 0 0 4px #fff' }],
+            { duration: DEMI + 60, easing: 'cubic-bezier(.2,.8,.2,1.2)' }).finished.catch(() => { });
+        }));
+        brand.textContent = apres;
+        brand.animate([{ textShadow: '0 0 30px #ff2d95, 0 0 6px #fff' }, { textShadow: '0 0 10px #ff2d9566' }], { duration: 700, easing: 'ease-out' });
       } else brand.textContent = nBrand.textContent;
     })();
     const ref = document.querySelector('body > script');
