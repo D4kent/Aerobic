@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aerobic Collective</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Mr+Dafoe&display=swap" rel="stylesheet">
+<style>
+/* VOICE: fêtard, rétro 80s, sûr de lui, jamais ringard.
+   IDEA: une enseigne néon de club d'aérobic posée sur un fond de vidéo de foule.
+   PICTURE: la vraie foule qui danse en vidéo + le logo néon, puis les têtes illustrées de Nem et Vivien.
+   COLOUR and TYPE: nuit aubergine, néon rose, violet à vagues, vert palmier ; Mr Dafoe (néon) + Archivo large.
+   LAYOUT: site complet (nav → footer) + espace client (#dossier) + base clients privée (#base). */
+:root{color-scheme:dark;--bg:#1b1420;--bg2:#251a2d;--ink:#fbeef6;--mute:#c9b4c8;--pink:#ff4fa8;--pink2:#ff8fcb;--bdx:#85003a;--green:#5fc27a;--cream:#ffe8c6;--line:#ffffff1f;--card:#2c2034}
+:root[data-theme=light]{color-scheme:light;--bg:#fbf3f7;--bg2:#f3e5ee;--ink:#2a1430;--mute:#6e5470;--pink:#d4127a;--pink2:#b5106a;--line:#2a14301f;--card:#fff}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--pink2)}
+img{max-width:100%;display:block}
+h1,h2,h3{font-weight:800;font-stretch:112%;line-height:1.05;text-wrap:balance;margin:0 0 .5em}
+h2{font-size:clamp(32px,4.4vw,52px)}
+h3{font-size:20px}
+.neon{font-family:"Mr Dafoe",cursive;font-weight:400;font-stretch:100%;color:#ff7cc6;text-shadow:0 0 10px #ff2d9566}
+:root[data-theme=light] .neon{color:#e01784;text-shadow:0 0 10px #ff2d9566}
+.band{padding:clamp(40px,6vw,96px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:19px;color:var(--mute);max-width:62ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:2px solid var(--pink);background:var(--pink);color:#fff;font:700 16px Archivo,sans-serif;font-stretch:110%;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:currentColor}
+.btn.small{min-height:38px;padding:0 14px;font-size:14px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+/* nav */
+nav.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);background:#1b1420e6;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+:root[data-theme=light] nav.top{background:#fbf3f7e6}
+nav.top .brand{font-size:34px;text-decoration:none;line-height:1;padding-top:4px}
+nav.top .links{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto;align-items:center}
+nav.top .links a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+nav.top .links a:hover{color:var(--pink2)}
+@media(max-width:860px){nav.top .links a.opt{display:none}}
+/* hero */
+.hero{position:relative;min-height:min(92vh,820px);display:grid;place-items:center;text-align:center;overflow:hidden;isolation:isolate}
+.hero video,.hero .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#1b1420b3,#1b1420e0 70%,#1b1420)}
+.hero .logo{width:min(440px,76vw);margin:0 auto 22px}
+.hero .coll{font-weight:800;font-stretch:125%;letter-spacing:.7em;margin:-4px 0 26px .7em;color:#fff;font-size:clamp(13px,1.6vw,18px)}
+.hero h1{font-size:clamp(26px,3.4vw,42px);max-width:22ch;margin:0 auto 14px;color:#fff}
+.hero p{color:#f3dcea;max-width:52ch;margin:0 auto 26px;font-size:18px}
+.hero .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero .ctas .ghost{color:#fff}
+@media (prefers-reduced-motion:reduce){.hero video{display:none}}
+/* collectif */
+.violet{background:var(--bg2)}
+.violet .lead{color:var(--mute)}
+.split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+.duo{width:100%;max-width:520px;margin:auto}
+ul.ticks{list-style:none;padding:0;margin:18px 0;display:grid;gap:8px}
+ul.ticks li{padding-left:28px;position:relative}
+ul.ticks li::before{content:"—";position:absolute;left:0;color:var(--pink)}
+.warn{margin-top:18px;font-weight:700;color:var(--pink2)}
+.people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:26px;max-width:460px}
+.people figure{margin:0;text-align:center}
+.people img{aspect-ratio:1;object-fit:contain;background:#ffe8c6;border-radius:50%;padding:10px}
+.people figcaption{font-family:"Mr Dafoe";font-size:34px;color:#ff8fcb;text-shadow:0 0 12px #ff2d95}
+/* mariage */
+.photo{border-radius:16px;overflow:hidden;position:relative}
+.photo img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.photo span{position:absolute;left:14px;bottom:12px;background:#000a;color:#fff;font-size:13px;padding:4px 10px;border-radius:99px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.chips span{border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:14px;background:var(--card)}
+/* formules */
+.palm{background:var(--bg)}
+
+.offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;margin-top:28px}
+.offer{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column}
+.offer .name{font-size:20px;font-weight:700;color:var(--pink2)}
+.offer .price{font-size:clamp(36px,4vw,48px);font-weight:900;font-stretch:115%;margin:10px 0 4px;white-space:nowrap}
+.offer ul{padding:0;margin:14px 0 20px;list-style:none;display:grid;gap:8px;flex:1}
+.offer li{padding-left:26px;position:relative}
+.offer li::before{content:"—";position:absolute;left:0;color:var(--mute)}
+.offer.hot{border-color:var(--pink)}
+.cond{border-top:1px solid var(--line);padding:22px 0 0;margin-top:28px;color:var(--mute);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 28px;font-size:15px}
+.cond b{display:block;color:var(--ink)}
+.small{font-size:13px;color:inherit;opacity:.8}
+/* citation */
+.quote{background:#f1f0ef;display:block}
+.quote img{width:100%;max-height:420px;object-fit:cover;object-position:left center}
+/* pros */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:26px}
+.card{border-top:2px solid var(--pink);padding:18px 0 0}
+.card .ic{display:none}
+/* affiches */
+.rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 18px}
+.rail figure{flex:none;scroll-snap-align:start;margin:0;width:min(280px,72vw)}
+.rail figure.wide{width:min(520px,86vw)}
+.rail img{width:100%;height:400px;object-fit:cover;border-radius:12px}
+.rail figcaption{font-weight:700;margin-top:10px}
+.rail figcaption small{display:block;color:var(--mute);font-weight:400}
+.railnav{display:flex;gap:8px;justify-content:flex-end;margin-top:-6px}
+.railnav button{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
+.map{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+/* étapes */
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;margin-top:26px}
+.step{border-top:3px solid var(--pink);padding-top:14px}
+.step b{display:block;font-size:18px;margin-bottom:4px}
+/* contact */
+.contact{background:var(--bg2);text-align:center}
+.contact .big{font-size:clamp(24px,3vw,34px);font-weight:800;font-stretch:110%;display:block;color:var(--ink);text-decoration:none;margin:6px 0}
+footer{padding:26px max(5vw,16px);font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;border-top:1px solid var(--line)}
+/* vues */
+.view{display:none}.view.on{display:block}
+.apphead{display:flex;flex-wrap:wrap;align-items:end;gap:14px;justify-content:space-between;margin-bottom:22px}
+.apphead h1{font-size:clamp(32px,4vw,48px);margin:0}
+/* formulaire */
+form.fiche{max-width:860px}
+fieldset{border:1px solid var(--line);border-radius:18px;padding:22px clamp(16px,3vw,28px) 26px;margin:0 0 22px;background:var(--card)}
+legend{font-size:20px;font-weight:800;color:var(--ink);padding:0 8px}
+.hint{color:var(--mute);font-size:14px;margin:-4px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.grid .full{grid-column:1/-1}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-weight:600;font-size:14px}
+label .req{color:var(--pink2)}
+input,select,textarea{width:100%;margin-top:6px;font:16px Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1px solid #ffffff33;border-radius:10px;padding:11px 12px;min-height:44px}
+:root[data-theme=light] input,:root[data-theme=light] select,:root[data-theme=light] textarea{border-color:#2a143033;background:#fff}
+textarea{min-height:90px;resize:vertical}
+textarea.tall{min-height:170px}
+.radios{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.radios label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:600;min-height:44px;background:var(--bg)}
+.radios input{width:auto;min-height:0;margin:0;accent-color:var(--pink)}
+.radios label:has(input:checked){border-color:var(--pink);box-shadow:0 0 0 2px var(--pink) inset}
+.genres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+@media(max-width:600px){.genres{grid-template-columns:minmax(0,1fr)}}
+.formbar{position:sticky;bottom:0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 0;background:linear-gradient(transparent,var(--bg) 30%)}
+.msg{font-size:14px;color:var(--mute)}
+.recap{max-width:860px;border:2px solid var(--green);border-radius:18px;padding:24px;background:var(--card)}
+.recap textarea{min-height:260px;font-size:14px}
+/* base */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;margin-bottom:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.kpi b{display:block;font-size:clamp(24px,3vw,32px);font-stretch:110%;line-height:1.1}
+.kpi span{color:var(--mute);font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.filters>*{flex:1 1 160px}
+.filters .q{flex:3 1 260px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:0 0 auto}
+.seg button{border:0;background:transparent;color:var(--ink);padding:0 14px;min-height:44px;font:600 14px Archivo;cursor:pointer}
+.seg button.on{background:var(--pink);color:#fff}
+.baselay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:20px;align-items:start}
+@media(max-width:1000px){.baselay{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:#ff4fa81a}
+td.num{text-align:right;white-space:nowrap}
+td.d{white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:#ffffff14;white-space:nowrap}
+.tag.s-Demande{background:#ffb84d33;color:#ffc773}.tag.s-Devis{background:#7fb4ff2e;color:#a9cbff}.tag.s-Signe{background:#ff4fa833;color:#ff8fcb}.tag.s-Acompte{background:#5fc27a33;color:#8de0a3}.tag.s-Termine{background:#ffffff14;color:var(--mute)}.tag.s-Annule{background:#ff5c5c26;color:#ff9a9a;text-decoration:line-through}
+:root[data-theme=light] .tag{filter:saturate(1.4) brightness(.6)}
+.detail{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto}
+.detail h3{font-size:26px;margin-bottom:4px}
+.detail h4{font-size:13px;color:var(--mute);font-weight:700;margin:18px 0 6px;border-top:1px solid var(--line);padding-top:12px}
+.detail dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 12px;margin:0;font-size:15px}
+.detail dt{color:var(--mute)}.detail dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.detail .pre{white-space:pre-wrap;font-size:15px;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.empty{padding:30px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--ink);width:min(640px,94vw);padding:24px}
+dialog::backdrop{background:#0009}
+.status{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;z-index:50;opacity:0;transition:opacity .3s;pointer-events:none}
+.status.on{opacity:1}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="top">
+  <a class="brand neon" href="#accueil">Aerobic</a>
+  <div class="links">
+    <a class="opt" href="#collectif">Le collectif</a>
+    <a class="opt" href="#mariages">Mariages</a>
+    <a class="opt" href="#formules">Formules</a>
+    <a class="opt" href="#pros">Lieux &amp; pros</a>
+    <a class="opt" href="#contact">Contact</a>
+    <a class="btn small" href="#dossier">Espace client</a>
+  </div>
+</nav>
+
+<!-- ======================= SITE ======================= -->
+<main id="vSite" class="view on">
+  <header class="hero" id="accueil">
+    <img class="poster" src="img/foule.jpg" alt="">
+    <video autoplay muted loop playsinline poster="img/foule.jpg" aria-hidden="true"><source src="img/foule.mp4" type="video/mp4"></video>
+    <div class="wrap band">
+      <img class="logo" src="img/logo-neon.webp" alt="Aerobic">
+      <h1>Des DJ's pour vos mariages, soirées et lieux qui ont envie de danser.</h1>
+      <p>Musique, sono et lumières : on s'occupe de tout, et on transforme votre dancefloor en piscine de sueur.</p>
+      <div class="ctas"><a class="btn" href="#dossier">Réserver une date</a><a class="btn ghost" href="#formules">Voir les formules</a></div>
+    </div>
+  </header>
+
+  <section class="band violet" id="collectif">
+    <div class="wrap split">
+      <div>
+        <h2>Qui sommes-nous ?</h2>
+        <p class="lead">Nem et Vivien, deux joyeux lurons au parcours musical sensiblement similaire, épaulés par une petite bande qui sait tout faire.</p>
+        <ul class="ticks">
+          <li>Des DJ's</li>
+          <li>Un graphiste</li>
+          <li>Des community managers</li>
+          <li>Des experts en communication et en stratégie digitale</li>
+        </ul>
+        <p>Aerobic Collective, c'est l'organisation d'un événement de A à Z. Notre mot d'ordre : ne jamais tomber dans le ringard, sauf sur demande expresse des mariés, par mandat validé par le comité très privé de Patrick Sébastien.</p>
+        <p class="warn">Attention : nous sommes DJ's avant tout, pas animateurs de soirée.</p>
+      </div>
+      <div>
+        <img class="duo" src="img/duo.webp" alt="Portraits illustrés de Vivien et Nem">
+        <p class="small" style="text-align:center;margin-top:8px">Vivien &amp; Nem</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="mariages">
+    <div class="wrap split">
+      <div class="photo"><img src="img/grange.jpg" alt="DJ set dans une grange sous des guirlandes lumineuses" loading="lazy"><span>Un mariage, une grange, des guirlandes</span></div>
+      <div>
+        <h2>Il a posé genou à terre ? Fêtons ça.</h2>
+        <p class="lead">Vous vous lancez dans la grande aventure ? On se charge de tout : musique, lumière et sono.</p>
+        <p>Avec vous, on définit les tubes qui feront lever les foules, du cocktail jusqu'au bout de la nuit. Entrée des mariés, ouverture du bal, incontournables, interdits, feuille de route : tout passe par votre dossier client en ligne.</p>
+        <p>Une vingtaine de mariages depuis 2019, du Pays basque à la Bretagne, en passant par la Dordogne, le Bordelais et même la Corse.</p>
+        <a class="btn" href="#dossier">Remplir mon dossier</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band palm" id="formules">
+    <div class="wrap">
+      <h2>Nos formules mariage</h2>
+      <div class="offers">
+        <article class="offer hot">
+          <div class="name">Formule complète</div>
+          <div class="price">1 500 €</div>
+          <span class="small">Toute la journée, de la cérémonie au dernier slow</span>
+          <ul><li>Location matériel*</li><li>Sonorisation cérémonie et cocktail</li><li>Sonorisation dîner</li><li>Dancefloor</li></ul>
+          <a class="btn" href="#dossier">Je réserve</a>
+        </article>
+        <article class="offer">
+          <div class="name">Formule sueur</div>
+          <div class="price">1 200 €</div>
+          <span class="small">Droit au but : la soirée dansante</span>
+          <ul><li>Location matériel*</li><li>Dancefloor</li></ul>
+          <a class="btn ghost" href="#dossier">Je réserve</a>
+        </article>
+      </div>
+      <div class="cond">
+        <div><b>*La location matériel comprend</b>Sono, lumières, micros… et Nem et Vivien.</div>
+        <div><b>Réservation</b>Acompte de 400 € à la signature du devis (il vaut bon de commande), solde le jour de la prestation.</div>
+        <div><b>Paiement</b>Par virement ou chèque. Devis valable 1 mois.</div>
+        <div><b>À prévoir</b>Un repas par DJ (un ou deux selon la formule). Frais de déplacement selon le lieu.</div>
+      </div>
+      <p class="small" style="margin-top:14px">Tarifs indicatifs, ajustés sur devis. TVA non applicable, article 293 B du CGI.</p>
+    </div>
+  </section>
+
+  <section class="band" id="pros">
+    <div class="wrap">
+      <h2>Un lieu, un bar, une guinguette, une cave ?</h2>
+      <p class="lead">On s'occupe de tout, de la musique jusqu'à votre présence en ligne.</p>
+      <div class="cards">
+        <div class="card"><div class="ic">Booking</div><h3>Des groupes et des DJ's</h3><p>Forts de notre expérience dans la programmation, on vous propose une multitude de groupes à budget raisonnable et adaptés à vos envies.</p></div>
+        <div class="card"><div class="ic">Digital</div><h3>Communication</h3><p>Réseaux sociaux, contenu sponsorisé, campagnes de pub, affiches : tout pour faire découvrir ce lieu qui vous est si cher.</p></div>
+        <div class="card"><div class="ic">Réceptions</div><h3>Cocktails, conférences, vernissages</h3><p>Un large choix de registres selon la couleur de votre événement. On définit ensemble un plan d'implantation et un déroulé musical. Tarifs selon la prestation.</p></div>
+      </div>
+      <h2 style="margin-top:56px">Ils nous ont fait jouer</h2>
+      <div class="rail" id="rail">
+        <figure class="wide"><img src="img/aff-creepy.jpg" alt="Affiche Creepy Circus Night" loading="lazy"><figcaption>Creepy Circus Night<small>The Market Tavern</small></figcaption></figure>
+        <figure><img src="img/aff-alriq.jpg" alt="Affiche Chez Alriq la guinguette" loading="lazy"><figcaption>Chez Alriq<small>La guinguette, 23h – 02h</small></figcaption></figure>
+        <figure><img src="img/aff-fleur-0107.jpg" alt="Affiche La fleur au fusil 01/07" loading="lazy"><figcaption>La Fleur au Fusil<small>1er juillet</small></figcaption></figure>
+        <figure><img src="img/aff-fleur-0108.jpg" alt="Affiche La fleur au fusil 01/08" loading="lazy"><figcaption>La Fleur au Fusil<small>1er août</small></figcaption></figure>
+      </div>
+      <div class="railnav"><button type="button" data-d="-1" aria-label="Précédent">‹</button><button type="button" data-d="1" aria-label="Suivant">›</button></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Comment ça se passe</h2>
+      <div class="steps">
+        <div class="step"><b>On s'appelle</b>Vous nous racontez votre événement : date, lieu, ambiance.</div>
+        <div class="step"><b>Le devis</b>On vous envoie un devis détaillé, valable un mois.</div>
+        <div class="step"><b>La date est bloquée</b>Acompte de 400 € à la signature, et la date est à vous.</div>
+        <div class="step"><b>Votre dossier</b>Vous remplissez votre fiche en ligne : musique, interdits, feuille de route.</div>
+        <div class="step"><b>Le jour J</b>On installe, on joue, vous dansez.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band contact" id="contact">
+    <div class="wrap">
+      <h2>On en parle ?</h2>
+      <a class="big" href="tel:+33619455692">06 19 45 56 92</a>
+      <a class="big" href="mailto:Aerobicollective@gmail.com">Aerobicollective@gmail.com</a>
+      <p style="margin:22px 0">Déjà réservé ? Remplissez votre dossier client.</p>
+      <a class="btn" href="#dossier">Espace client</a>
+    </div>
+  </section>
+  <footer><span>Aerobic Collective · Nem &amp; Vivien</span><span>SIRET 807 999 511 00015 · TVA non applicable, art. 293 B du CGI</span></footer>
+</main>
+
+<!-- ======================= DOSSIER CLIENT ======================= -->
+<main id="vDossier" class="view band">
+  <div class="wrap">
+    <div class="apphead">
+      <div><h1 id="fTitle">Votre dossier client</h1></div>
+      <a class="btn ghost small" href="#accueil">← Retour au site</a>
+    </div>
+    <p class="lead" id="fLead">Prenez dix minutes pour nous raconter votre événement. Plus c'est précis, plus la soirée vous ressemblera. Rien n'est obligatoire sauf vos noms et un moyen de vous joindre.</p>
+    <form class="fiche" id="form" novalidate>
+      <fieldset>
+        <legend>Vous</legend>
+        <div class="grid">
+          <div class="full"><label>Type d'événement</label>
+            <div class="radios" id="typeR"></div></div>
+          <label class="full"><span id="lNoms">Noms des mariés</span> <span class="req">*</span><input name="contact.noms" required placeholder="Ex. Camille Martin & Léo Durand" autocomplete="name"></label>
+          <label>Téléphone <span class="req">*</span><input name="contact.tel" type="tel" autocomplete="tel"></label>
+          <label>E-mail <span class="req">*</span><input name="contact.mail" type="email" autocomplete="email"></label>
+          <label class="full">Adresse postale <span class="small">(pour le devis)</span><input name="contact.adresse" autocomplete="street-address"></label>
+          <label class="full"><span id="lTitre">Nom de la fiche</span><input name="titre" placeholder="Ex. Camille & Léo"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Contact orga</legend>
+        <p class="hint">Un témoin, un proche ou un wedding planner à appeler le jour J.</p>
+        <div class="grid">
+          <label class="full">Nom<input name="temoin.nom"></label>
+          <label>Téléphone<input name="temoin.tel" type="tel"></label>
+          <label>E-mail<input name="temoin.mail" type="email"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>L'événement</legend>
+        <div class="grid">
+          <label>Date<input name="date" type="date"></label>
+          <label>Horaires<input name="horaires" placeholder="Ex. 16h30 - 04h00"></label>
+          <label>Lieu<input name="lieu" placeholder="Ex. Château de…"></label>
+          <label>Adresse du lieu<input name="lieuAdresse"></label>
+          <label>Nombre de personnes<input name="nbPersonnes" inputmode="numeric" placeholder="Ex. 120"></label>
+          <label>Tranche d'âge<input name="ages" placeholder="Ex. 25-40 ans, parents 60+"></label>
+          <div class="full"><label>Formule souhaitée</label><div class="radios" id="formR"></div></div>
+          <label>Moyen de paiement<select name="paiement"><option value=""></option><option>Virement</option><option>Chèque</option></select></label>
+          <label class="full">Logistique<textarea name="logistique" placeholder="Accès camion, électricité, salle du dîner différente du dancefloor, repas et couchage des DJ's…"></textarea></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>La musique</legend>
+        <div class="grid">
+          <label class="wed">Entrée des mariés<input name="musique.entree" placeholder="Titre – artiste, ou heure"></label>
+          <label class="wed">Ouverture du bal<input name="musique.bal"></label>
+          <label class="wed full">Entrée du gâteau<input name="musique.gateau"></label>
+          <label class="full">Les incontournables <span class="small">(environ 10 titres)</span><textarea class="tall" name="musique.incontournables" placeholder="Un titre par ligne. Un lien de playlist marche aussi."></textarea></label>
+          <label class="full">Les interdits <span class="small">(environ 10 titres)</span><textarea name="musique.interdits" placeholder="On ne vous juge pas."></textarea></label>
+        </div>
+        <h3 style="margin:24px 0 4px">Vos styles</h3>
+        <p class="hint">Pour chaque style, les artistes ou titres que vous aimez. Laissez vide si ce n'est pas votre truc.</p>
+        <div class="genres" id="genres"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Feuille de route</legend>
+        <p class="hint">Le déroulé de la journée, une étape par ligne : arrivée des DJ's, cérémonie, cocktail, discours, dîner, gâteau, dancefloor…</p>
+        <textarea class="tall" name="feuilleRoute" placeholder="14h00 : arrivée et installation des DJ's&#10;16h00 : cérémonie laïque&#10;17h30 : cocktail dehors&#10;20h30 : entrée des mariés et dîner&#10;23h30 : gâteau puis ouverture du bal"></textarea>
+        <label style="margin-top:14px">Infos supplémentaires ou remarques<textarea name="remarques"></textarea></label>
+      </fieldset>
+      <div class="formbar">
+        <button class="btn" type="submit" id="fSubmit">Envoyer ma fiche</button>
+        <button class="btn ghost small" type="button" id="fReset">Vider le formulaire</button>
+        <span class="msg" id="fMsg">Brouillon enregistré automatiquement sur cet appareil.</span>
+      </div>
+    </form>
+    <div class="recap" id="merci" hidden>
+      <h2 style="font-size:32px">Merci, c'est reçu !</h2>
+      <p>Votre fiche est bien arrivée chez nous. On revient vers vous très vite. Une question d'ici là ? 06 19 45 56 92.</p>
+      <div class="acts"><a class="btn" href="#accueil">Retour au site</a><button class="btn ghost" type="button" id="mBack">Modifier ma fiche</button></div>
+    </div>
+    <div class="recap" id="recap" hidden>
+      <h2 style="font-size:32px">Votre fiche est prête</h2>
+      <p id="rWhy"></p>
+      <p>Dernière étape : envoyez-la nous. Copiez-la, puis collez-la dans un e-mail à <b>Aerobicollective@gmail.com</b>.</p>
+      <div class="acts" style="margin-bottom:14px"><button class="btn" type="button" id="rCopy">Copier ma fiche</button><a class="btn ghost" id="rMail" href="mailto:Aerobicollective@gmail.com">Ouvrir mon e-mail</a><button class="btn ghost" type="button" id="rBack">Modifier</button></div>
+      <textarea readonly id="rText" aria-label="Votre fiche"></textarea>
+    </div>
+  </div>
+</main>
+
+
+<div class="status" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
