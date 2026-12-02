@@ -43,6 +43,7 @@
     const audio = new Audio(); audio.preload = 'none';
     const L = { audio, cur: -1, part: 0, attente: false, pageMaj: () => { } };   // pageMaj : mise à jour des cartes de la page affichée
     const parts = x => x.parties && x.parties.length ? x.parties : [{ src: x.src, d: 0 }];
+    const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     L.offset = () => parts(TOUS[L.cur]).slice(0, L.part).reduce((a, p) => a + (p.d || 0), 0);
     L.total = () => { if (L.cur < 0) return 0; const ps = parts(TOUS[L.cur]); return ps.length > 1 ? ps.reduce((a, p) => a + (p.d || 0), 0) : audio.duration; };
     L.temps = () => L.cur < 0 ? 0 : L.offset() + (audio.currentTime || 0);
@@ -52,6 +53,7 @@
     let ctx, gain;
     L.fondu = (d = 8) => {
       try {
+        if (IOS) return;                                  // iPhone/iPad : on laisse le son hors Web Audio pour qu'il continue écran verrouillé
         if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); gain = ctx.createGain(); ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination); }
         if (ctx.state === 'suspended') ctx.resume();
         const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(1, t + d);
@@ -99,7 +101,24 @@
       else if (L.cur !== i) L.couper(demarrer);
       else L.sauter(() => L.allerA(t));
     };
-    L.maj = () => { L.pageMaj(); miniMaj(); };
+    L.maj = () => { L.pageMaj(); miniMaj(); session(); };
+    // Écran verrouillé, montre, casque Bluetooth : titre du set et boutons lecture / pause / ±30 s
+    let sessionSet = -1;
+    const session = () => {
+      if (!('mediaSession' in navigator) || L.cur < 0) return;
+      if (sessionSet !== L.cur) {
+        sessionSet = L.cur; const x = TOUS[L.cur];
+        try { navigator.mediaSession.metadata = new MediaMetadata({ title: x.titre, artist: 'Aerobic Collective', album: x.lieu || '', artwork: [{ src: 'img/favicon-512.png', sizes: '512x512', type: 'image/png' }] }); } catch { }
+      }
+      navigator.mediaSession.playbackState = L.joue() ? 'playing' : 'paused';
+    };
+    if ('mediaSession' in navigator) {
+      const ms = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch { } };
+      ms('play', () => { if (L.cur >= 0 && audio.paused) L.basculer(L.cur); });
+      ms('pause', () => { if (L.cur >= 0 && !audio.paused) L.basculer(L.cur); });
+      ms('seekforward', () => L.cur >= 0 && L.allerA(L.temps() + 30));
+      ms('seekbackward', () => L.cur >= 0 && L.allerA(L.temps() - 30));
+    }
     // Fin du set : le son descend doucement sur les 12 dernières secondes
     const FIN = 12; let finFondu = false;
     audio.addEventListener('timeupdate', () => {
@@ -119,6 +138,7 @@
     audio.addEventListener('playing', () => { L.attente = false; L.maj(); });
     audio.addEventListener('waiting', () => { L.attente = true; L.maj(); });
     audio.addEventListener('pause', () => { L.attente = false; L.maj(); });
+    audio.addEventListener('error', () => { if (L.cur < 0 || !audio.src) return; L.attente = false; L.maj(); toast('Le son ne se charge pas : vérifiez votre connexion.'); });
     audio.addEventListener('ended', () => { if (L.part + 1 < parts(TOUS[L.cur]).length) { L.charger(L.part + 1); audio.play().catch(() => { }); } L.maj(); });
     return L;
   })();
@@ -129,7 +149,7 @@
   const placerMini = () => { const b = $('nav.top .brand'); if (b && mini.previousElementSibling !== b) b.after(mini); };
   placerMini();
   function miniMaj() {
-    if (L.cur < 0) { mini.classList.remove('vu'); return; }
+    if (L.cur < 0) { mini.classList.remove('vu'); mini.inert = true; return; }
     const x = TOUS[L.cur], T = L.total(), t = L.temps(), on = L.joue();
     mini.classList.toggle('on', on); mini.classList.toggle('attente', L.attente);
     mini.querySelector('.play').setAttribute('aria-label', (on ? 'Pause : ' : 'Lire ') + x.titre);
@@ -138,7 +158,7 @@
     mini.querySelector('.mbar i').style.width = (T ? t / T * 100 : 0) + '%';
     const c = document.querySelector(`#setsList .set[data-i="${L.cur}"]`), r = c?.getBoundingClientRect();
     const carteVisible = r && $('#vSite')?.classList.contains('on') && r.bottom > 70 && r.top < innerHeight;
-    mini.classList.toggle('vu', !carteVisible);
+    mini.classList.toggle('vu', !carteVisible); mini.inert = !!carteVisible;
     mini.querySelector('.mtxt').href = c ? '#sets' : ((x.page || 'dj') === 'mariage' ? 'mariage.html#sets' : 'index.html#sets');
   }
   mini.querySelector('.play').addEventListener('click', () => L.basculer(L.cur));
@@ -416,6 +436,7 @@
         const T = L.total(), t = L.temps();
         c.querySelector('.bar i').style.width = (T ? t / T * 100 : 0) + '%';
         c.querySelector('.t').textContent = fmtT(t) + (T ? ' / ' + fmtT(T) : '');
+        const br = c.querySelector('.bar'); br.setAttribute('aria-valuemin', 0); br.setAttribute('aria-valuemax', Math.round(T || 0)); br.setAttribute('aria-valuenow', Math.round(t)); br.setAttribute('aria-valuetext', fmtT(t) + (T ? ' sur ' + fmtT(T) : ''));
         const ps = TOUS[L.cur].pistes || [];
         if (ps.length) {                                   // surligne le morceau en cours
           let k = -1; ps.forEach((p, j) => { if (!p.partie && t >= p.t) k = j; });
@@ -518,15 +539,26 @@
   let ctl = new AbortController();
   const nosPages = u => u.origin === location.origin && /\/(index|mariage)\.html$/.test(norm(u.pathname));
   let enCours = false;
-  async function changer(url, empiler) {
+  history.scrollRestoration = 'manual';
+  // On garde les pages déjà chargées (et on pré-charge l'autre page quand la souris passe sur un lien) : le changement est instantané
+  const cache = new Map();
+  const charger = chemin => {
+    if (!cache.has(chemin)) cache.set(chemin, fetch(chemin, { credentials: 'same-origin' }).then(r => { if (!r.ok) throw 0; return r.text(); }).catch(e => { cache.delete(chemin); throw e; }));
+    return cache.get(chemin);
+  };
+  document.addEventListener('mouseover', e => {
+    const a = e.target.closest?.('a[href]'); if (!a) return;
+    const u = new URL(a.href, location.href); if (nosPages(u) && norm(u.pathname) !== chemin) charger(u.pathname).catch(() => { });
+  }, { passive: true });
+  async function changer(url, empiler, y) {
     if (enCours) return; enCours = true;
-    try { await changer_(url, empiler); } finally { enCours = false; }
+    if (empiler) history.replaceState({ ...history.state, y: scrollY }, '');   // pour revenir au même endroit avec « précédent »
+    try { await changer_(url, empiler, y); } finally { enCours = false; }
   }
-  async function changer_(url, empiler) {
+  async function changer_(url, empiler, y) {
     let doc;
     try {
-      const r = await fetch(url.pathname, { credentials: 'same-origin' }); if (!r.ok) throw 0;
-      doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+      doc = new DOMParser().parseFromString(await charger(url.pathname), 'text/html');
     } catch { location.href = url.href; return; }
     document.title = doc.title;
     ['meta[name="description"]', 'link[rel="canonical"]'].forEach(q => { const a = $(q), b = doc.querySelector(q); if (a && b) a.replaceWith(b.cloneNode(true)); });
@@ -542,6 +574,7 @@
       [{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: `translateX(${-dx * 24}px)`, filter: 'blur(4px)' }],
       { duration: 160, delay: k * 18, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => { })));
     await Promise.all(sortieContenu); vieux.forEach(el => el.remove());
+    scrollTo({ top: 0, behavior: 'instant' });
     const nLiens = document.importNode(nNav.querySelector('.links'), true);
     liens.replaceWith(nLiens);
     if (doux) [...nLiens.children].forEach((a, k) => a.animate(
@@ -569,7 +602,8 @@
     if (empiler) history.pushState({}, '', url.href);
     chemin = norm(url.pathname);
     ctl.abort(); ctl = new AbortController(); page(ctl.signal);
-    if (!url.hash) scrollTo(0, 0);
+    if (y != null) requestAnimationFrame(() => scrollTo({ top: y, behavior: 'instant' })); else if (!url.hash) scrollTo({ top: 0, behavior: 'instant' });
+    if (!document.activeElement || document.activeElement === document.body || !document.activeElement.isConnected) $('#vSite')?.focus({ preventScroll: true });
   }
   window.naviguer = href => {
     const u = new URL(href, location.href);
@@ -582,7 +616,7 @@
     if (!nosPages(u) || norm(u.pathname) === chemin) return;     // lien dans la même page : comportement normal
     e.preventDefault(); changer(u, true);
   });
-  addEventListener('popstate', () => { if (norm(location.pathname) !== chemin) changer(new URL(location.href), false); });
+  addEventListener('popstate', e => { if (norm(location.pathname) !== chemin) changer(new URL(location.href), false, e.state?.y); });
 
   page(ctl.signal);
 }

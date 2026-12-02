@@ -5,7 +5,7 @@ Site vitrine d'Aerobic Collective (collectif de DJ's pour mariages, soirées et 
 - `index.html` : la page d'accueil DJ (collectif, styles, soirées, lieux & pros, booking)
 - `mariage.html` : la page dédiée aux mariages (sets, lieux, déroulé) + la demande de devis (`mariage.html#devis`) et le dossier client (`mariage.html#dossier`)
 - `style.css` : la feuille de style commune aux pages (après une modif, change le `?v=` dans les deux pages pour vider le cache)
-- `app.js` : formulaires (brouillon automatique, envoi), lecteur de sets, animations
+- `app.js` : formulaires (brouillon automatique, envoi), lecteur de sets (un seul lecteur qui continue de jouer quand on change de page, mini-lecteur dans la barre du haut, écran verrouillé), changement de page sans rechargement entre l'accueil et la page mariage, animations
 - `sets.js` : **la liste de vos enregistrements DJ** (exemples en commentaire dedans)
 - `fonts/` : les polices (Archivo, Mr Dafoe) hébergées sur le site, sans passer par Google Fonts
 - `404.html`, `robots.txt`, `sitemap.xml` : page d'erreur et référencement
