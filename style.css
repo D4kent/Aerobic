@@ -1,6 +1,9 @@
 /* Aerobic Collective — feuille de style commune (accueil + mariage)
    Couleurs : nuit aubergine #1b1420, néon rose #ff4fa8 / #ff8fcb
    Polices : Archivo (textes), Mr Dafoe (néon) */
+@font-face{font-family:Archivo;font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:block;src:url(fonts/archivo.woff2) format("woff2")}
+@font-face{font-family:"Mr Dafoe";font-style:normal;font-weight:400;font-display:block;src:url(fonts/mr-dafoe.woff2) format("woff2")}
+
 :root {
   color-scheme: dark;
   --bg: #1b1420;

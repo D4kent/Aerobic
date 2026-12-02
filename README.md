@@ -7,6 +7,7 @@ Site vitrine d'Aerobic Collective (Nem & Vivien, DJ's pour mariages, soirées et
 - `style.css` : la feuille de style commune aux deux pages (après une modif, change le `?v=` dans les deux pages pour vider le cache)
 - `app.js` : formulaires (brouillon automatique, envoi), portfolio, lecteur de sets, animations
 - `sets.js` : **la liste de vos enregistrements DJ** (exemples en commentaire dedans)
+- `fonts/` : les polices (Archivo, Mr Dafoe) hébergées sur le site, sans passer par Google Fonts
 - `404.html`, `robots.txt`, `sitemap.xml` : page d'erreur et référencement
 - `config.js` : **l'adresse du script Google** qui reçoit les fiches
 - `img/` : visuels et vidéo
@@ -64,7 +65,7 @@ Après une modification de `Code.gs` : **Déployer > Gérer les déploiements > 
 ## Sécurité
 - Le script Google n'accepte que les champs connus du formulaire, coupe les textes trop longs et neutralise les formules (`=`, `+`, `-`, `@`) avant d'écrire dans le Sheet.
 - Anti-spam : champ piège invisible (`site_web`) + limite de 20 envois par heure (3 par adresse mail).
-- Le site déclare une politique de sécurité (CSP) : seuls Google Fonts, le script Google, Mixcloud et SoundCloud sont autorisés.
+- Le site déclare une politique de sécurité (CSP) : seuls le script Google, Mixcloud et SoundCloud sont autorisés.
 
 ## Confidentialité
 Ce dépôt est public : n'y mets jamais de fiches clients (noms, téléphones, mails). Elles vivent uniquement dans ton Google Sheet.
