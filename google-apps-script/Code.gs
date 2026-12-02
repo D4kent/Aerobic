@@ -90,6 +90,7 @@ function doPost(e) {
       return v == null ? '' : v;
     }));
     notifier_(f, html, pdf);
+    confirmerClient_(f, html, pdf);
     return reponse_({ ok: true });
   } catch (err) {
     return reponse_({ ok: false, erreur: String(err) });
@@ -133,6 +134,33 @@ function notifier_(f, html, pdf) {
   };
   if (f.contact.mail && /@/.test(f.contact.mail)) opts.replyTo = f.contact.mail; // « Répondre » écrit directement au client
   MailApp.sendEmail(MAIL_NOTIF, sujet, f.texte || nom, opts);
+}
+
+// Envoie aux mariés (ou au client) une copie de leur fiche, avec le PDF.
+function confirmerClient_(f, html, pdf) {
+  const adresses = (String(f.contact.mail || '').match(/[^\s/;,<>]+@[^\s/;,<>]+\.[a-z]{2,}/gi) || []).slice(0, 3);
+  if (!adresses.length) return;
+  const mariage = f.type === 'Mariage';
+  const prenoms = esc_(f.titre || f.contact.noms || '');
+  const intro = '<div style="max-width:720px;margin:0 auto 18px;font:15px/1.6 Arial,sans-serif;color:#222">' +
+    '<p>Bonjour ' + prenoms + ',</p>' +
+    '<p>Merci, on a bien reçu votre dossier ' + (mariage ? 'pour le mariage' : 'pour votre événement') + ' du <b>' + esc_(dateLongue_(f.date)) + '</b>. ' +
+    'Vous trouverez ci-dessous le récapitulatif de tout ce que vous nous avez transmis, et la même fiche en PDF en pièce jointe.</p>' +
+    '<p>Un oubli, un changement de dernière minute, un titre à ajouter ou à bannir ? Répondez simplement à ce mail.</p>' +
+    '<p>À très vite sur le dancefloor,<br><b>Nem &amp; Vivien</b> – Aerobic Collective<br>06 19 45 56 92</p></div>';
+  try {
+    MailApp.sendEmail({
+      to: adresses.join(','),
+      subject: (mariage ? 'Votre fiche mariage' : 'Votre fiche') + ' Aerobic Collective – ' + (f.titre || f.contact.noms || ''),
+      htmlBody: intro + html,
+      body: 'Merci, on a bien reçu votre dossier. Le récapitulatif est en pièce jointe (PDF). Un changement ? Répondez à ce mail. Nem & Vivien – Aerobic Collective, 06 19 45 56 92',
+      attachments: pdf ? [pdf.getBlob()] : [],
+      name: 'Aerobic Collective',
+      replyTo: MAIL_NOTIF,
+    });
+  } catch (err) {
+    console.error('Copie client impossible : ' + err);
+  }
 }
 
 /* ---------- La fiche mise en page (même structure que la fiche Excel) ---------- */
@@ -353,6 +381,7 @@ function testerFiche() {
   const pdf = fichePdf_(f, html);
   feuille_().appendRow(COLONNES.map(([, get]) => { const v = get(f); return v == null ? '' : v; }));
   notifier_(f, html, pdf);
+  confirmerClient_(f, html, pdf);
 }
 
 function reponse_(obj) {
