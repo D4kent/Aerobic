@@ -214,13 +214,13 @@ function confirmerClient_(f, html, pdf) {
     '<p>Merci, on a bien reçu votre dossier ' + (mariage ? 'pour le mariage' : 'pour votre événement') + ' du <b>' + esc_(dateLongue_(f.date)) + '</b>. ' +
     'Vous trouverez ci-dessous le récapitulatif de tout ce que vous nous avez transmis, et la même fiche en PDF en pièce jointe.</p>' +
     '<p>Un oubli, un changement de dernière minute, un titre à ajouter ou à bannir ? Répondez simplement à ce mail.</p>' +
-    '<p>À très vite sur le dancefloor,<br><b>Nem &amp; Vivien</b> – Aerobic Collective<br>06 19 45 56 92</p></div>';
+    '<p>À très vite sur le dancefloor,<br><b>Aymeric &amp; Vivien</b> – Aerobic Collective<br>06 19 45 56 92</p></div>';
   try {
     MailApp.sendEmail({
       to: adresses.join(','),
       subject: ligne_((f._test ? '[Aperçu côté mariés] ' : '') + (mariage ? 'Votre fiche mariage' : 'Votre fiche') + ' Aerobic Collective – ' + (f.titre || f.contact.noms || '')),
       htmlBody: intro + html,
-      body: 'Merci, on a bien reçu votre dossier. Le récapitulatif est en pièce jointe (PDF). Un changement ? Répondez à ce mail. Nem & Vivien – Aerobic Collective, 06 19 45 56 92',
+      body: 'Merci, on a bien reçu votre dossier. Le récapitulatif est en pièce jointe (PDF). Un changement ? Répondez à ce mail. Aymeric & Vivien – Aerobic Collective, 06 19 45 56 92',
       attachments: pdf ? [pdf.getBlob()] : [],
       name: 'Aerobic Collective',
       replyTo: MAIL_NOTIF,
@@ -248,14 +248,14 @@ function accuserDevis_(d) {
     ligne('Date', d.date ? dateLongue_(d.date) : 'À préciser') + ligne('Lieu et adresse', d.lieu) +
     ligne('Horaires dancefloor', d.horairesDancefloor) + ligne('Votre message', d.message) + '</table>' +
     '<p>Une précision à ajouter ? Répondez simplement à ce mail.</p>' +
-    '<p>À très vite,<br><b>Nem &amp; Vivien</b> – Aerobic Collective<br>06 19 45 56 92</p>' +
+    '<p>À très vite,<br><b>Aymeric &amp; Vivien</b> – Aerobic Collective<br>06 19 45 56 92</p>' +
     '<p style="font-size:12px;color:#999;border-top:1px solid #eee;padding-top:10px;margin-top:24px">Cet e-mail confirme seulement la bonne réception de votre demande : la date n\'est réservée qu\'à la signature du devis.</p></div>';
   try {
     MailApp.sendEmail({
       to: adresses.join(','),
       subject: (d._test ? '[Aperçu côté client] ' : '') + 'Votre demande de devis Aerobic Collective est bien reçue',
       htmlBody: html,
-      body: 'Merci pour votre demande de devis, elle est bien arrivée. On revient vers vous très vite. Nem & Vivien – Aerobic Collective, 06 19 45 56 92',
+      body: 'Merci pour votre demande de devis, elle est bien arrivée. On revient vers vous très vite. Aymeric & Vivien – Aerobic Collective, 06 19 45 56 92',
       name: 'Aerobic Collective',
       replyTo: MAIL_NOTIF,
     });
