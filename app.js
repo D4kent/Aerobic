@@ -345,6 +345,15 @@
           requestAnimationFrame(pas);
         }
       };
+      // couper : fondu de sortie très rapide (0,12 s), puis l'action (pause, changement de set…)
+      const couper = action => {
+        if (audio.paused || !ctx) { action(); return; }
+        try {
+          const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), t);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+        } catch { }
+        setTimeout(action, 130);
+      };
       // sauter : petit fondu de sortie (0,15 s), saut dans le set, puis petit fondu d'entrée (0,7 s), pour ne pas couper net
       const sauter = action => {
         if (audio.paused || !ctx) { action(); return; }
@@ -403,17 +412,26 @@
         }
         const piste = e.target.closest('.tl button[data-t]');
         if (piste) {
-          if (cur !== i) { audio.pause(); cur = i; charger(0); }
-          if (audio.paused) { allerA(+piste.dataset.t); card(i)?.classList.add('attente', 'on'); fondu(0.7); audio.play().catch(() => toast('Lecture impossible pour ce fichier.')); }
-          else sauter(() => allerA(+piste.dataset.t));
+          const t = +piste.dataset.t;
+          const demarrer = () => {
+            if (cur !== i) { audio.pause(); cur = i; charger(0); }
+            allerA(t); card(i)?.classList.add('attente', 'on'); fondu(0.7);
+            audio.play().catch(() => toast('Lecture impossible pour ce fichier.'));
+          };
+          if (audio.paused) demarrer();
+          else if (cur !== i) couper(demarrer);               // un autre set jouait : fondu de sortie, puis ce morceau
+          else sauter(() => allerA(t));                       // même set : fondu de sortie, saut, petit fondu d'entrée
           return;
         }
         if (e.target.closest('.play')) {
-          if (cur !== i) { cur = i; charger(0); }
-          if (audio.paused) {
+          const lancer = () => {
+            if (cur !== i) { audio.pause(); cur = i; charger(0); }
             c.classList.add('attente', 'on');                // le bouton passe tout de suite en « pause », avec un halo le temps que le son arrive
             fondu(); audio.play().catch(() => { c.classList.remove('attente', 'on'); toast('Lecture impossible pour ce fichier.'); });
-          } else audio.pause();
+          };
+          if (!audio.paused && cur === i) { c.classList.remove('on'); couper(() => audio.pause()); }   // pause avec fondu de sortie
+          else if (!audio.paused) couper(lancer);                                                   // un autre set jouait : on le coupe en douceur
+          else lancer();
         } else if (e.target.closest('.bar') && cur === i && total()) {
           const r = c.querySelector('.bar').getBoundingClientRect();
           const cible = (e.clientX - r.left) / r.width * total();
