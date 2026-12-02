@@ -469,6 +469,7 @@ function mettreEnForme() {
   const def = ss.getSheetByName('Feuille 1') || ss.getSheetByName('Sheet1');
   if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);
   actualiser();
+  ordonnerOnglets();
 }
 
 // Pour tester la mise en page sans passer par le site : ▶ Exécuter « testerFiche ».
@@ -787,17 +788,24 @@ function actualiser() {
   ecrireFicheClient_(fiches);
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const ancien = ss.getSheetByName('Agenda'); if (ancien) ss.deleteSheet(ancien);
-  // ordre des onglets
+}
+
+// Remet les onglets dans l'ordre, sans changer l'onglet que tu regardes (menu Aerobic ou installer).
+function ordonnerOnglets() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ici = ss.getActiveSheet();
   [ONGLET_AVENIR, ONGLET_HISTO, ONGLET_FICHE, ONGLET, ONGLET_DEVIS].forEach((n, i) => {
-    const s = ss.getSheetByName(n); if (s) { ss.setActiveSheet(s); ss.moveActiveSheet(i + 1); }
+    const s = ss.getSheetByName(n);
+    if (s && s.getIndex() !== i + 1) { ss.setActiveSheet(s); ss.moveActiveSheet(i + 1); }
   });
-  ss.setActiveSheet(ss.getSheetByName(ONGLET_AVENIR));
+  if (ici) ss.setActiveSheet(ici);
 }
 
 // Menu « Aerobic » dans le Sheet + tableaux à jour à chaque ouverture.
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Aerobic')
     .addItem('Actualiser les tableaux', 'actualiser')
+    .addItem('Remettre les onglets dans l\'ordre', 'ordonnerOnglets')
     .addItem('Refaire la mise en forme', 'mettreEnForme')
     .addToUi();
   try { actualiser(); } catch (e) { console.error(e); }
