@@ -424,7 +424,7 @@ function accuserDevis_(d) {
 
 // Pour tester l'accusé de réception : ▶ Exécuter « testerDevis » (tu le reçois sur ta propre adresse).
 function testerDevis() {
-  accuserDevis_({ noms: 'Test – Camille & Léo', mail: MAIL_NOTIF, adresse: '12 rue des Tests, 33000 Bordeaux', date: '2027-06-12', lieu: 'Château de Test, 33000 Bordeaux',
+  accuserDevis_({ noms: 'Test – Martine & Bruno', mail: MAIL_NOTIF, adresse: '12 rue des Tests, 33000 Bordeaux', date: '2027-06-12', lieu: 'Château de Test, 33000 Bordeaux',
     horairesDancefloor: '23h - 04h', prestations: ['Location matériel', 'Sonorisation cocktail', 'Dancefloor'], message: 'Ceci est un test.', _test: true });
 }
 
@@ -635,8 +635,8 @@ function mettreEnForme() {
 // Pour tester la mise en page sans passer par le site : ▶ Exécuter « testerFiche ».
 function testerFiche() {
   const f = {
-    type: 'Mariage', titre: 'Test – Camille & Léo', date: '2027-06-12', formule: 'Location matériel, Dancefloor',
-    contact: { noms: 'Camille Martin & Léo Durand', tel: '06 00 00 00 00', mail: MAIL_NOTIF, adresse: '1 rue du Test, 16000 Angoulême' },
+    type: 'Mariage', titre: 'Test – Martine & Bruno', date: '2027-06-12', formule: 'Location matériel, Dancefloor',
+    contact: { noms: 'Martine Boursignole & Bruno Tardichon', tel: '06 00 00 00 00', mail: MAIL_NOTIF, adresse: '1 rue du Test, 16000 Angoulême' },
     temoin: { nom: 'Julie (témoin)', tel: '06 11 11 11 11' },
     lieu: 'Château de Test', horaires: '16h - 04h', nbPersonnes: '120', ages: '25-60 ans', paiement: 'Virement',
     musique: { entree: 'Uptown Funk – Mark Ronson', bal: "Isn't She Lovely – Stevie Wonder", incontournables: 'September – Earth, Wind & Fire\nLe Freak – Chic',
