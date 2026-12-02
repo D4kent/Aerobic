@@ -2,7 +2,8 @@
 
 Site vitrine d'Aerobic Collective (Nem & Vivien, DJ's pour mariages, soirées et lieux) avec un **dossier client** en ligne.
 
-- `index.html` : le site + le formulaire client (ouvert avec l'adresse `…/#dossier`)
+- `index.html` : la page d'accueil DJ (collectif, styles, soirées, lieux & pros, booking)
+- `mariage.html` : la page dédiée aux mariages (formules, déroulé) + le dossier client (`mariage.html#dossier`)
 - `app.js` : la logique du formulaire (brouillon automatique, envoi)
 - `config.js` : **l'adresse du script Google** qui reçoit les fiches
 - `img/` : visuels et vidéo
@@ -36,7 +37,9 @@ Tant que `SCRIPT_URL` est vide, le formulaire marche quand même : le client cop
 ### 3. Mettre le site en ligne (GitHub Pages)
 Dans le dépôt GitHub : **Settings > Pages > Source : Deploy from a branch**, branche `main`, dossier `/ (root)`, **Save**.
 Le site est en ligne au bout d'une minute à l'adresse indiquée (du type `https://d4kent.github.io/aerobic/`).
-Le lien à donner aux clients pour leur dossier : la même adresse suivie de `#dossier`.
+Liens à donner :
+- page mariage : `https://d4kent.github.io/aerobic/mariage.html`
+- dossier client direct : `https://d4kent.github.io/aerobic/mariage.html#dossier`
 
 ### 4. Importer l'historique (optionnel)
 Le fichier `Aerobic_historique_fiches.csv` (envoyé à part, **jamais dans ce dépôt public**) contient les 29 fiches 2019-2025.

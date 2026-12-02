@@ -177,32 +177,35 @@ dialog::backdrop{background:#0009}
 .status{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;z-index:50;opacity:0;transition:opacity .3s;pointer-events:none}
 .status.on{opacity:1}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
+.styles{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.styles span{border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-weight:600}
+.teaser{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:clamp(20px,3vw,32px)}
+@media(max-width:600px){.teaser{grid-template-columns:minmax(0,1fr)}}
+.backlink{font-size:14px;color:var(--mute);text-decoration:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <nav class="top">
-  <a class="brand neon" href="#accueil">Aerobic</a>
+  <a class="brand neon" href="index.html">Aerobic</a>
   <div class="links">
     <a class="opt" href="#collectif">Le collectif</a>
-    <a class="opt" href="#mariages">Mariages</a>
-    <a class="opt" href="#formules">Formules</a>
+    <a class="opt" href="#soirees">Soirées</a>
     <a class="opt" href="#pros">Lieux &amp; pros</a>
-    <a class="opt" href="#contact">Contact</a>
-    <a class="btn small" href="#dossier">Espace client</a>
+    <a class="opt" href="#contact">Booking</a>
+    <a class="btn small ghost" href="mariage.html">Mariages</a>
   </div>
 </nav>
 
-<!-- ======================= SITE ======================= -->
 <main id="vSite" class="view on">
   <header class="hero" id="accueil">
     <img class="bg" src="img/header.jpg" alt="">
     <div class="wrap band hero-in">
       <div>
         <img class="logo" src="img/logo-neon.webp" alt="Aerobic Collective">
-        <h1>Des DJ's pour vos mariages, soirées et lieux qui ont envie de danser.</h1>
-        <p>Musique, sono et lumières : on s'occupe de tout, et on transforme votre dancefloor en piscine de sueur.</p>
-        <div class="ctas"><a class="btn" href="#dossier">Réserver une date</a><a class="btn ghost" href="#formules">Voir les formules</a></div>
+        <h1>Deux DJ's, une sono, et des dancefloors qui transpirent.</h1>
+        <p>Bars, guinguettes, clubs, festivals, soirées privées : Nem et Vivien posent leurs platines là où ça danse, et repartent quand il ne reste plus personne.</p>
+        <div class="ctas"><a class="btn" href="#contact">Nous booker</a><a class="btn ghost" href="#soirees">Nos soirées</a></div>
       </div>
       <video class="fgv" autoplay muted loop playsinline preload="auto" poster="img/header.jpg" aria-label="Aerobic Collective aux platines devant la foule"><source src="img/header.mp4" type="video/mp4"></video>
     </div>
@@ -219,8 +222,8 @@ dialog::backdrop{background:#0009}
           <li>Des community managers</li>
           <li>Des experts en communication et en stratégie digitale</li>
         </ul>
-        <p>Aerobic Collective, c'est l'organisation d'un événement de A à Z. Notre mot d'ordre : ne jamais tomber dans le ringard, sauf sur demande expresse des mariés, par mandat validé par le comité très privé de Patrick Sébastien.</p>
-        <p class="warn">Attention : nous sommes DJ's avant tout, pas animateurs de soirée.</p>
+        <p>Aerobic Collective, c'est d'abord deux DJ's, et autour d'eux tout ce qu'il faut pour monter une soirée de A à Z. Notre mot d'ordre : ne jamais tomber dans le ringard.</p>
+        <p class="warn">DJ's avant tout, pas animateurs de soirée.</p>
       </div>
       <div>
         <img class="duo" src="img/duo.webp" alt="Portraits illustrés de Vivien et Nem">
@@ -229,45 +232,24 @@ dialog::backdrop{background:#0009}
     </div>
   </section>
 
-  <section class="band" id="mariages">
-    <div class="wrap split">
-      <div class="photo"><img src="img/grange.jpg" alt="DJ set dans une grange sous des guirlandes lumineuses" loading="lazy"><span>Un mariage, une grange, des guirlandes</span></div>
-      <div>
-        <h2>Il a posé genou à terre ? Fêtons ça.</h2>
-        <p class="lead">Vous vous lancez dans la grande aventure ? On se charge de tout : musique, lumière et sono.</p>
-        <p>Avec vous, on définit les tubes qui feront lever les foules, du cocktail jusqu'au bout de la nuit. Entrée des mariés, ouverture du bal, incontournables, interdits, feuille de route : tout passe par votre dossier client en ligne.</p>
-        <p>Une vingtaine de mariages depuis 2019, du Pays basque à la Bretagne, en passant par la Dordogne, le Bordelais et même la Corse.</p>
-        <a class="btn" href="#dossier">Remplir mon dossier</a>
-      </div>
+  <section class="band" id="son">
+    <div class="wrap">
+      <h2>Ce qu'on joue</h2>
+      <p class="lead">Des sets qui voyagent d'une époque à l'autre, toujours pour faire danser, jamais pour faire ringard.</p>
+      <div class="styles"><span>Disco</span><span>Funk &amp; soul</span><span>House</span><span>Electro</span><span>80's</span><span>90's &amp; 2000's</span><span>Musiques du monde</span><span>Hip-hop</span><span>Rock</span></div>
     </div>
   </section>
 
-  <section class="band palm" id="formules">
+  <section class="band" id="soirees" style="background:var(--bg2)">
     <div class="wrap">
-      <h2>Nos formules mariage</h2>
-      <div class="offers">
-        <article class="offer hot">
-          <div class="name">Formule complète</div>
-          <div class="price">1 500 €</div>
-          <span class="small">Toute la journée, de la cérémonie au dernier slow</span>
-          <ul><li>Location matériel*</li><li>Sonorisation cérémonie et cocktail</li><li>Sonorisation dîner</li><li>Dancefloor</li></ul>
-          <a class="btn" href="#dossier">Je réserve</a>
-        </article>
-        <article class="offer">
-          <div class="name">Formule sueur</div>
-          <div class="price">1 200 €</div>
-          <span class="small">Droit au but : la soirée dansante</span>
-          <ul><li>Location matériel*</li><li>Dancefloor</li></ul>
-          <a class="btn ghost" href="#dossier">Je réserve</a>
-        </article>
+      <h2>Ils nous ont fait jouer</h2>
+      <div class="rail" id="rail">
+        <figure class="wide"><img src="img/aff-creepy.jpg" alt="Affiche Creepy Circus Night" loading="lazy"><figcaption>Creepy Circus Night<small>The Market Tavern</small></figcaption></figure>
+        <figure><img src="img/aff-alriq.jpg" alt="Affiche Chez Alriq la guinguette" loading="lazy"><figcaption>Chez Alriq<small>La guinguette, 23h – 02h</small></figcaption></figure>
+        <figure><img src="img/aff-fleur-0107.jpg" alt="Affiche La fleur au fusil 01/07" loading="lazy"><figcaption>La Fleur au Fusil<small>1er juillet</small></figcaption></figure>
+        <figure><img src="img/aff-fleur-0108.jpg" alt="Affiche La fleur au fusil 01/08" loading="lazy"><figcaption>La Fleur au Fusil<small>1er août</small></figcaption></figure>
       </div>
-      <div class="cond">
-        <div><b>*La location matériel comprend</b>Sono, lumières, micros… et Nem et Vivien.</div>
-        <div><b>Réservation</b>Acompte de 400 € à la signature du devis (il vaut bon de commande), solde le jour de la prestation.</div>
-        <div><b>Paiement</b>Par virement ou chèque. Devis valable 1 mois.</div>
-        <div><b>À prévoir</b>Un repas par DJ (un ou deux selon la formule). Frais de déplacement selon le lieu.</div>
-      </div>
-      <p class="small" style="margin-top:14px">Tarifs indicatifs, ajustés sur devis. TVA non applicable, article 293 B du CGI.</p>
+      <div class="railnav"><button type="button" data-d="-1" aria-label="Précédent">‹</button><button type="button" data-d="1" aria-label="Suivant">›</button></div>
     </div>
   </section>
 
@@ -280,126 +262,26 @@ dialog::backdrop{background:#0009}
         <div class="card"><div class="ic">Digital</div><h3>Communication</h3><p>Réseaux sociaux, contenu sponsorisé, campagnes de pub, affiches : tout pour faire découvrir ce lieu qui vous est si cher.</p></div>
         <div class="card"><div class="ic">Réceptions</div><h3>Cocktails, conférences, vernissages</h3><p>Un large choix de registres selon la couleur de votre événement. On définit ensemble un plan d'implantation et un déroulé musical. Tarifs selon la prestation.</p></div>
       </div>
-      <h2 style="margin-top:56px">Ils nous ont fait jouer</h2>
-      <div class="rail" id="rail">
-        <figure class="wide"><img src="img/aff-creepy.jpg" alt="Affiche Creepy Circus Night" loading="lazy"><figcaption>Creepy Circus Night<small>The Market Tavern</small></figcaption></figure>
-        <figure><img src="img/aff-alriq.jpg" alt="Affiche Chez Alriq la guinguette" loading="lazy"><figcaption>Chez Alriq<small>La guinguette, 23h – 02h</small></figcaption></figure>
-        <figure><img src="img/aff-fleur-0107.jpg" alt="Affiche La fleur au fusil 01/07" loading="lazy"><figcaption>La Fleur au Fusil<small>1er juillet</small></figcaption></figure>
-        <figure><img src="img/aff-fleur-0108.jpg" alt="Affiche La fleur au fusil 01/08" loading="lazy"><figcaption>La Fleur au Fusil<small>1er août</small></figcaption></figure>
-      </div>
-      <div class="railnav"><button type="button" data-d="-1" aria-label="Précédent">‹</button><button type="button" data-d="1" aria-label="Suivant">›</button></div>
     </div>
   </section>
 
-  <section class="band">
-    <div class="wrap">
-      <h2>Comment ça se passe</h2>
-      <div class="steps">
-        <div class="step"><b>On s'appelle</b>Vous nous racontez votre événement : date, lieu, ambiance.</div>
-        <div class="step"><b>Le devis</b>On vous envoie un devis détaillé, valable un mois.</div>
-        <div class="step"><b>La date est bloquée</b>Acompte de 400 € à la signature, et la date est à vous.</div>
-        <div class="step"><b>Votre dossier</b>Vous remplissez votre fiche en ligne : musique, interdits, feuille de route.</div>
-        <div class="step"><b>Le jour J</b>On installe, on joue, vous dansez.</div>
-      </div>
+  <section class="band" style="padding-top:0">
+    <div class="wrap teaser">
+      <div><h3 style="font-size:24px;margin:0 0 4px">Vous vous mariez ?</h3><p style="margin:0;color:var(--mute)">Formules, déroulé et dossier client : tout est sur notre page mariage.</p></div>
+      <a class="btn" href="mariage.html">Voir la page mariage</a>
     </div>
   </section>
 
   <section class="band contact" id="contact">
     <div class="wrap">
-      <h2>On en parle ?</h2>
+      <h2>Booking</h2>
+      <p style="margin:0 0 18px;color:var(--mute)">Une date, un lieu, une envie : écrivez-nous.</p>
       <a class="big" href="tel:+33619455692">06 19 45 56 92</a>
       <a class="big" href="mailto:Aerobicollective@gmail.com">Aerobicollective@gmail.com</a>
-      <p style="margin:22px 0">Déjà réservé ? Remplissez votre dossier client.</p>
-      <a class="btn" href="#dossier">Espace client</a>
     </div>
   </section>
   <footer><span>Aerobic Collective · Nem &amp; Vivien</span><span>SIRET 807 999 511 00015 · TVA non applicable, art. 293 B du CGI</span></footer>
 </main>
-
-<!-- ======================= DOSSIER CLIENT ======================= -->
-<main id="vDossier" class="view band">
-  <div class="wrap">
-    <div class="apphead">
-      <div><h1 id="fTitle">Votre dossier client</h1></div>
-      <a class="btn ghost small" href="#accueil">← Retour au site</a>
-    </div>
-    <p class="lead" id="fLead">Prenez dix minutes pour nous raconter votre événement. Plus c'est précis, plus la soirée vous ressemblera. Rien n'est obligatoire sauf vos noms et un moyen de vous joindre.</p>
-    <form class="fiche" id="form" novalidate>
-      <fieldset>
-        <legend>Vous</legend>
-        <div class="grid">
-          <div class="full"><label>Type d'événement</label>
-            <div class="radios" id="typeR"></div></div>
-          <label class="full"><span id="lNoms">Noms des mariés</span> <span class="req">*</span><input name="contact.noms" required placeholder="Ex. Camille Martin & Léo Durand" autocomplete="name"></label>
-          <label>Téléphone <span class="req">*</span><input name="contact.tel" type="tel" autocomplete="tel"></label>
-          <label>E-mail <span class="req">*</span><input name="contact.mail" type="email" autocomplete="email"></label>
-          <label class="full">Adresse postale <span class="small">(pour le devis)</span><input name="contact.adresse" autocomplete="street-address"></label>
-          <label class="full"><span id="lTitre">Nom de la fiche</span><input name="titre" placeholder="Ex. Camille & Léo"></label>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>Contact orga</legend>
-        <p class="hint">Un témoin, un proche ou un wedding planner à appeler le jour J.</p>
-        <div class="grid">
-          <label class="full">Nom<input name="temoin.nom"></label>
-          <label>Téléphone<input name="temoin.tel" type="tel"></label>
-          <label>E-mail<input name="temoin.mail" type="email"></label>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>L'événement</legend>
-        <div class="grid">
-          <label>Date<input name="date" type="date"></label>
-          <label>Horaires<input name="horaires" placeholder="Ex. 16h30 - 04h00"></label>
-          <label>Lieu<input name="lieu" placeholder="Ex. Château de…"></label>
-          <label>Adresse du lieu<input name="lieuAdresse"></label>
-          <label>Nombre de personnes<input name="nbPersonnes" inputmode="numeric" placeholder="Ex. 120"></label>
-          <label>Tranche d'âge<input name="ages" placeholder="Ex. 25-40 ans, parents 60+"></label>
-          <div class="full"><label>Formule souhaitée</label><div class="radios" id="formR"></div></div>
-          <label>Moyen de paiement<select name="paiement"><option value=""></option><option>Virement</option><option>Chèque</option></select></label>
-          <label class="full">Logistique<textarea name="logistique" placeholder="Accès camion, électricité, salle du dîner différente du dancefloor, repas et couchage des DJ's…"></textarea></label>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>La musique</legend>
-        <div class="grid">
-          <label class="wed">Entrée des mariés<input name="musique.entree" placeholder="Titre – artiste, ou heure"></label>
-          <label class="wed">Ouverture du bal<input name="musique.bal"></label>
-          <label class="wed full">Entrée du gâteau<input name="musique.gateau"></label>
-          <label class="full">Les incontournables <span class="small">(environ 10 titres)</span><textarea class="tall" name="musique.incontournables" placeholder="Un titre par ligne. Un lien de playlist marche aussi."></textarea></label>
-          <label class="full">Les interdits <span class="small">(environ 10 titres)</span><textarea name="musique.interdits" placeholder="On ne vous juge pas."></textarea></label>
-        </div>
-        <h3 style="margin:24px 0 4px">Vos styles</h3>
-        <p class="hint">Pour chaque style, les artistes ou titres que vous aimez. Laissez vide si ce n'est pas votre truc.</p>
-        <div class="genres" id="genres"></div>
-      </fieldset>
-      <fieldset>
-        <legend>Feuille de route</legend>
-        <p class="hint">Le déroulé de la journée, une étape par ligne : arrivée des DJ's, cérémonie, cocktail, discours, dîner, gâteau, dancefloor…</p>
-        <textarea class="tall" name="feuilleRoute" placeholder="14h00 : arrivée et installation des DJ's&#10;16h00 : cérémonie laïque&#10;17h30 : cocktail dehors&#10;20h30 : entrée des mariés et dîner&#10;23h30 : gâteau puis ouverture du bal"></textarea>
-        <label style="margin-top:14px">Infos supplémentaires ou remarques<textarea name="remarques"></textarea></label>
-      </fieldset>
-      <div class="formbar">
-        <button class="btn" type="submit" id="fSubmit">Envoyer ma fiche</button>
-        <button class="btn ghost small" type="button" id="fReset">Vider le formulaire</button>
-        <span class="msg" id="fMsg">Brouillon enregistré automatiquement sur cet appareil.</span>
-      </div>
-    </form>
-    <div class="recap" id="merci" hidden>
-      <h2 style="font-size:32px">Merci, c'est reçu !</h2>
-      <p>Votre fiche est bien arrivée chez nous. On revient vers vous très vite. Une question d'ici là ? 06 19 45 56 92.</p>
-      <div class="acts"><a class="btn" href="#accueil">Retour au site</a><button class="btn ghost" type="button" id="mBack">Modifier ma fiche</button></div>
-    </div>
-    <div class="recap" id="recap" hidden>
-      <h2 style="font-size:32px">Votre fiche est prête</h2>
-      <p id="rWhy"></p>
-      <p>Dernière étape : envoyez-la nous. Copiez-la, puis collez-la dans un e-mail à <b>Aerobicollective@gmail.com</b>.</p>
-      <div class="acts" style="margin-bottom:14px"><button class="btn" type="button" id="rCopy">Copier ma fiche</button><a class="btn ghost" id="rMail" href="mailto:Aerobicollective@gmail.com">Ouvrir mon e-mail</a><button class="btn ghost" type="button" id="rBack">Modifier</button></div>
-      <textarea readonly id="rText" aria-label="Votre fiche"></textarea>
-    </div>
-  </div>
-</main>
-
 
 <div class="status" id="toast" role="status"></div>
 

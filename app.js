@@ -14,8 +14,9 @@
   /* Carrousel des affiches */
   $$('.railnav button').forEach(b => b.onclick = () => { const r = $('#rail'); r.scrollBy({ left: +b.dataset.d * r.clientWidth * .8, behavior: 'smooth' }); });
 
-  /* Formulaire */
+  /* Formulaire (uniquement sur la page mariage) */
   const form = $('#form');
+  if (form) {
   $('#typeR').innerHTML = TYPES.map((t, i) => `<label><input type="radio" name="type" value="${esc(t)}" ${i ? '' : 'checked'}>${esc(t)}</label>`).join('');
   $('#formR').innerHTML = FORMULES.map(t => `<label><input type="radio" name="formule" value="${esc(t)}">${esc(t)}</label>`).join('');
   const drawGenres = list => { $('#genres').innerHTML = list.map(g => `<label>${esc(g.g)}<input data-name="${esc(g.g)}" value="${esc(g.txt)}"></label>`).join(''); };
@@ -91,12 +92,15 @@
   $('#mBack').onclick = () => { form.hidden = false; $('#merci').hidden = true; };
   $('#rCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#rText').value); toast('Fiche copiée. Collez-la dans votre e-mail.'); } catch { $('#rText').select(); toast('Sélectionnée : faites Ctrl+C (ou Copier).'); } };
 
-  /* Navigation : #dossier ouvre le formulaire, le reste est le site */
+  } // fin du formulaire
+
+  /* Navigation : #dossier ouvre le formulaire, le reste est la page */
   function route() {
     const h = location.hash.slice(1);
+    if (h === 'dossier' && !form) { location.href = 'mariage.html#dossier'; return; }
     const v = h === 'dossier' ? 'vDossier' : 'vSite';
     $$('.view').forEach(x => x.classList.toggle('on', x.id === v));
-    if (v === 'vDossier') { form.hidden = false; $('#recap').hidden = true; $('#merci').hidden = true; scrollTo(0, 0); }
+    if (v === 'vDossier' && form) { form.hidden = false; $('#recap').hidden = true; $('#merci').hidden = true; scrollTo(0, 0); }
     else if (h && h !== 'accueil') requestAnimationFrame(() => document.getElementById(h)?.scrollIntoView());
     else scrollTo(0, 0);
   }
