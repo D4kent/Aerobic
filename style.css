@@ -1151,3 +1151,4 @@ body{background:#161618 url(img/grain.webp) 0 0/400px repeat}
 
 /* Plus de petits logos en surimpression */
 .hero .wm,.son .wm{display:none}
+.son .ph{filter:none}
