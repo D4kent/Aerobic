@@ -1204,3 +1204,14 @@ transition:clip-path .28s cubic-bezier(.4,0,.2,1),margin .28s}
 .set .play:active{box-shadow:0 0 0 3px #ff4fa855}
 .set.attente .play{animation:attente 1s ease-in-out infinite}
 @keyframes attente{0%,100%{box-shadow:0 0 0 0 #ff4fa866}50%{box-shadow:0 0 0 9px #ff4fa800}}
+
+/* Tracklist : barre de défilement fine et rose, fondu en bas de la liste */
+.set .tl ol{scrollbar-width:thin;scrollbar-color:#ff4fa8 transparent;overflow-y:auto;padding-right:6px;
+-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 36px),transparent)}
+.set .tl ol::-webkit-scrollbar{width:6px}
+.set .tl ol::-webkit-scrollbar-track{background:transparent}
+.set .tl ol::-webkit-scrollbar-thumb{background:linear-gradient(#ff2d95,#ff9bd2);border-radius:6px}
+.set .tl ol::-webkit-scrollbar-button{display:none;height:0}
+.set .tl ol li:last-child{margin-bottom:28px}
+.set .tl summary{transition:color .2s}
+.set .tl summary:hover{color:var(--pink)}

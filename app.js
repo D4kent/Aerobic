@@ -373,6 +373,22 @@
       setsList.addEventListener('click', e => {
         const c = e.target.closest('.set[data-i]'); if (!c) return;
         const i = +c.dataset.i;
+        const resume = e.target.closest('.tl summary');
+        if (resume) {                                          // ouverture / fermeture animée de la tracklist
+          e.preventDefault();
+          const d = resume.parentElement, ol = d.querySelector('ol');
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) { d.open = !d.open; return; }
+          if (!d.open) {
+            d.open = true;
+            const h = ol.offsetHeight;
+            ol.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+            [...ol.children].slice(0, 14).forEach((li, k) => li.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+              { duration: 320, delay: 60 + k * 28, easing: 'ease-out', fill: 'backwards' }));
+          } else {
+            ol.animate([{ height: ol.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 280, easing: 'ease-in' }).onfinish = () => { d.open = false; };
+          }
+          return;
+        }
         const piste = e.target.closest('.tl button[data-t]');
         if (piste) {
           if (cur !== i) { audio.pause(); cur = i; charger(0); }
