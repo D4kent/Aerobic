@@ -182,6 +182,11 @@ dialog::backdrop{background:#0009}
 .teaser{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:clamp(20px,3vw,32px)}
 @media(max-width:600px){.teaser{grid-template-columns:minmax(0,1fr)}}
 .backlink{font-size:14px;color:var(--mute);text-decoration:none}
+.lieux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:28px 32px;margin-top:28px}
+.lieux h3{font-size:15px;color:var(--pink2);margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.lieux ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lieux li b{display:block;font-weight:700}
+.lieux li span{color:var(--mute);font-size:14px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -189,6 +194,7 @@ dialog::backdrop{background:#0009}
 <nav class="top">
   <a class="brand neon" href="index.html">Aerobic</a>
   <div class="links">
+    <a class="opt" href="mariage.html#lieux">Lieux</a>
     <a class="opt" href="mariage.html#deroule">Déroulé</a>
     <a class="opt" href="mariage.html#contact">Contact</a>
     <a class="opt backlink" href="index.html">Le collectif</a>
@@ -213,7 +219,15 @@ dialog::backdrop{background:#0009}
     </div>
   </section>
 
-  <section class="band" id="deroule" style="background:var(--bg2)">
+  <section class="band" id="lieux" style="background:var(--bg2)">
+    <div class="wrap">
+      <h2>Les lieux où on a fait danser</h2>
+      <p class="lead">21 châteaux, domaines et lieux depuis 2019, du Morbihan à la Corse.</p>
+      <div class="lieux"><div><h3>Gironde</h3><ul><li><b>Château Maucaillou</b><span>Moulis-en-Médoc</span></li><li><b>Château Pontet d'Eyrans</b><span>Eyrans</span></li><li><b>Château Saint-Georges</b><span>Montagne</span></li><li><b>Château Sentout</b><span>Tabanac</span></li><li><b>Moulin de Laboirie</b><span>Saint-Côme</span></li><li><b>Belambra Les Cavales</b><span>Carcans</span></li></ul></div><div><h3>Dordogne</h3><ul><li><b>Château de la Jaubertie</b><span>Colombier</span></li><li><b>Domaine de la Léotardie</b><span>Saint-Georges-de-Montclard</span></li><li><b>La Grelière</b><span>Piégut-Pluviers</span></li><li><b>La Villa 2 Pas Sages</b><span>La Roche-Chalais</span></li></ul></div><div><h3>Charente-Maritime et Deux-Sèvres</h3><ul><li><b>Château de la Gataudière</b><span>Marennes</span></li><li><b>Château de Théon</b><span>Cozes</span></li><li><b>Château de Puyrigaud</b></li><li><b>Domaine de la Gravette</b><span>Beauvoir-sur-Niort</span></li></ul></div><div><h3>Pays basque, Béarn et Landes</h3><ul><li><b>Les Fous du Village, Maison Sorhaburu</b><span>Saint-Esteben</span></li><li><b>Maison Dou Canounge</b><span>Ogenne-Camptort</span></li><li><b>Slow Village</b><span>Biscarrosse</span></li></ul></div><div><h3>Bretagne, Corse et ailleurs</h3><ul><li><b>Château Pont-Sal</b><span>Plougoumelen, Morbihan</span></li><li><b>L'Escale, Porto Pollo</b><span>Serra-di-Ferro, Corse</span></li><li><b>Château de Castelneau</b><span>Saint-Léon</span></li><li><b>L'Île aux Cabanes</b></li></ul></div></div>
+    </div>
+  </section>
+
+  <section class="band" id="deroule">
     <div class="wrap">
       <h2>Comment ça se passe</h2>
       <div class="steps">
