@@ -113,7 +113,7 @@ window.AEROBIC_SETS = [
     ] },
   { titre: "DJ set Nu Disco / House", lieu: "Les Furies Bergères", duree: "2h26", type: "mp3",
     parties: [ { src: "sets/furies-1.m4a", d: 3480 }, { src: "sets/furies-2.m4a", d: 3480 }, { src: "sets/furies-3.m4a", d: 1804.869 } ] },
-  { titre: "Aerobic @ Darwin", lieu: "Darwin, Bordeaux", date: "2015-07-29", duree: "3h49", type: "mp3",
+  { titre: "Soirée Culture tubes", lieu: "Darwin, Bordeaux", date: "2015-07-29", duree: "3h49", type: "mp3",
     parties: [ { src: "sets/darwin2015-1.m4a", d: 3480.021 }, { src: "sets/darwin2015-2.m4a", d: 3479.998 }, { src: "sets/darwin2015-3.m4a", d: 3479.998 }, { src: "sets/darwin2015-4.m4a", d: 3314.939 } ],
     // Tracklist retrouvée avec Shazam
     pistes: [
