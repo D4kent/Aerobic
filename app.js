@@ -394,6 +394,7 @@
       // Tracklist : ouverture / fermeture animées
       const doux = !matchMedia('(prefers-reduced-motion: reduce)').matches;
       const basculerTl = (d, ouvrir) => {
+        if (d && ouvrir && d._fermant) { d._anim.cancel(); d._anim = null; d._fermant = false; return; }
         if (!d || d.open === ouvrir || d._anim) return;
         const ol = d.querySelector('ol');
         if (!doux) { d.open = ouvrir; return; }
@@ -405,20 +406,21 @@
             { duration: 320, delay: 60 + k * 28, easing: 'ease-out', fill: 'backwards' }));
         } else {
           d._anim = ol.animate([{ height: ol.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 280, easing: 'ease-in' });
-          d._anim.onfinish = () => { d.open = false; };
+          d._fermant = true;
+          d._anim.onfinish = () => { d.open = false; d._fermant = false; };
         }
         d._anim.addEventListener('finish', () => { d._anim = null; });
       };
-      // Sur ordinateur : s'ouvre au survol du mot « Tracklist », se referme quand la souris quitte la carte du set
+      // Sur ordinateur : s'ouvre au survol du lecteur, se referme quand la souris quitte la carte du set
       if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
         setsList.addEventListener('mouseover', e => {
-          const s = e.target.closest('.tl summary'); if (!s) return;
-          const d = s.parentElement; clearTimeout(d._ferme); basculerTl(d, true);
+          const c = e.target.closest('.set'); const d = c?.querySelector('.tl'); if (!d) return;
+          clearTimeout(d._ferme); clearTimeout(d._ouvre);
+          if (!d.open) d._ouvre = setTimeout(() => basculerTl(d, true), 120);
         });
-        setsList.addEventListener('mouseover', e => { const c = e.target.closest('.set'); const d = c?.querySelector('.tl'); if (d) clearTimeout(d._ferme); });
         setsList.addEventListener('mouseout', e => {
           const c = e.target.closest('.set'); if (!c || c.contains(e.relatedTarget)) return;
-          const d = c.querySelector('.tl'); if (!d || !d.open) return;
+          const d = c.querySelector('.tl'); if (!d) return; clearTimeout(d._ouvre); if (!d.open) return;
           d._ferme = setTimeout(() => basculerTl(d, false), 250);
         });
       }
