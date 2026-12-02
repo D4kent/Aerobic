@@ -1221,3 +1221,8 @@ transition:clip-path .28s cubic-bezier(.4,0,.2,1),margin .28s}
 mask-image:linear-gradient(180deg,transparent 0,#000 34px,#000 calc(100% - 40px),transparent)}
 .set .tl ol::-webkit-scrollbar{display:none;width:0}
 .set .tl ol li:first-child{margin-top:22px}
+
+/* Tracklist : séparation entre les DJ's */
+.set .tl li.partie button{font-family:"Mr Dafoe",cursive;font-size:28px;color:var(--pink2);text-shadow:0 0 10px #ff2d9566;padding:14px 6px 4px;line-height:1}
+.set .tl li.partie button:hover{background:none;color:var(--pink)}
+.set .tl li.partie:not(:first-child){margin-top:10px;border-top:1px solid var(--line)}

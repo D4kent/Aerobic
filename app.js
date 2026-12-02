@@ -313,8 +313,10 @@
         return '';
       };
       // Tracklist dépliable : chaque morceau est cliquable et lance le set à ce moment-là
-      const tracklist = x => !(x.pistes || []).length ? '' : `<details class="tl"><summary>Tracklist · ${x.pistes.length} morceaux</summary><ol>${
-        x.pistes.map((p, k) => `<li><button type="button" data-t="${+p.t || 0}" data-k="${k}"><span>${fmtT(+p.t || 0)}</span>${esc(p.titre)}</button></li>`).join('')}</ol></details>`;
+      const tracklist = x => !(x.pistes || []).length ? '' : `<details class="tl"><summary>Tracklist · ${x.pistes.filter(p => !p.partie).length} morceaux</summary><ol>${
+        x.pistes.map((p, k) => p.partie
+          ? `<li class="partie"><button type="button" data-t="${+p.t || 0}">${esc(p.partie)}</button></li>`      // séparation : qui est aux platines
+          : `<li><button type="button" data-t="${+p.t || 0}" data-k="${k}"><span>${fmtT(+p.t || 0)}</span>${esc(p.titre)}</button></li>`).join('')}</ol></details>`;
       setsList.innerHTML = SETS.map((x, i) => {
         if (x.type === 'mp3') return `<article class="set rv" data-i="${i}"><button class="play" type="button" aria-label="Lire ${esc(x.titre)}" data-titre="${esc(x.titre)}"></button>
           <div><h3>${esc(x.titre)}<span class="eqi" aria-hidden="true"><b></b><b></b><b></b></span></h3><div class="meta">${meta(x)}</div></div>
@@ -364,7 +366,7 @@
         c.querySelector('.t').textContent = fmtT(t) + (T ? ' / ' + fmtT(T) : '');
         const ps = SETS[cur].pistes || [];
         if (ps.length) {                                   // surligne le morceau en cours
-          let k = -1; ps.forEach((p, j) => { if (t >= p.t) k = j; });
+          let k = -1; ps.forEach((p, j) => { if (!p.partie && t >= p.t) k = j; });
           c.querySelectorAll('.tl button').forEach(b => b.classList.toggle('on', +b.dataset.k === k));
         }
       };

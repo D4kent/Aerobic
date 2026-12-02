@@ -13,6 +13,7 @@
 //      { titre: "...", type: "mp3", parties: [ { src: "sets/x-1.m4a", d: 3468 }, { src: "sets/x-2.m4a", d: 1484 } ] },
 //
 //   Tracklist (facultative) : pistes: [ { t: 0, titre: "Artiste – Titre" }, { t: 270, titre: "…" } ]  (t en secondes)
+//   Séparation entre deux DJ's dans la tracklist : { t: 10590, partie: "DJ Moule" }
 //
 // Les sets s'affichent dans l'ordre de la liste (mets le plus récent en premier).
 window.AEROBIC_SETS = [
@@ -24,6 +25,7 @@ window.AEROBIC_SETS = [
     parties: [ { src: "sets/djmoule-1.m4a", d: 3480.021 }, { src: "sets/djmoule-2.m4a", d: 3479.998 }, { src: "sets/djmoule-3.m4a", d: 3479.998 }, { src: "sets/djmoule-4.m4a", d: 3479.998 }, { src: "sets/djmoule-5.m4a", d: 3484.107 } ],
     // Tracklist retrouvée avec Shazam (t = seconde de début du morceau dans le set)
     pistes: [
+      { t: 0, partie: "Aerobic" },
       { t: 0, titre: "Isaac Hayes – Theme From The Shaft" },
       { t: 270, titre: "Donny Hathaway – The Ghetto" },
       { t: 690, titre: "Skull Snaps – It's a New Day" },
@@ -79,6 +81,8 @@ window.AEROBIC_SETS = [
       { t: 10110, titre: "France Gall – Résiste" },
       { t: 10230, titre: "Blondie – Call Me" },
       { t: 10440, titre: "2 Unlimited – Get Ready for This (Instrumental)" },
+      { t: 10590, partie: "DJ Moule" },
+      { t: 10590, titre: "Richard Strauss – Also sprach Zarathustra (intro)" },
       { t: 10680, titre: "Iggy Pop – Lust For Life" },
       { t: 10950, titre: "Jet – Are You Gonna Be My Girl" },
       { t: 11310, titre: "The Prodigy – Poison" },
