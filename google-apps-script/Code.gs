@@ -152,7 +152,7 @@ function confirmerClient_(f, html, pdf) {
   try {
     MailApp.sendEmail({
       to: adresses.join(','),
-      subject: (mariage ? 'Votre fiche mariage' : 'Votre fiche') + ' Aerobic Collective – ' + (f.titre || f.contact.noms || ''),
+      subject: (f._test ? '[Aperçu côté mariés] ' : '') + (mariage ? 'Votre fiche mariage' : 'Votre fiche') + ' Aerobic Collective – ' + (f.titre || f.contact.noms || ''),
       htmlBody: intro + html,
       body: 'Merci, on a bien reçu votre dossier. Le récapitulatif est en pièce jointe (PDF). Un changement ? Répondez à ce mail. Nem & Vivien – Aerobic Collective, 06 19 45 56 92',
       attachments: pdf ? [pdf.getBlob()] : [],
@@ -187,7 +187,7 @@ function accuserDevis_(d) {
   try {
     MailApp.sendEmail({
       to: adresses.join(','),
-      subject: 'Votre demande de devis Aerobic Collective est bien reçue',
+      subject: (d._test ? '[Aperçu côté client] ' : '') + 'Votre demande de devis Aerobic Collective est bien reçue',
       htmlBody: html,
       body: 'Merci pour votre demande de devis, elle est bien arrivée. On revient vers vous très vite. Nem & Vivien – Aerobic Collective, 06 19 45 56 92',
       name: 'Aerobic Collective',
@@ -201,7 +201,7 @@ function accuserDevis_(d) {
 // Pour tester l'accusé de réception : ▶ Exécuter « testerDevis » (tu le reçois sur ta propre adresse).
 function testerDevis() {
   accuserDevis_({ noms: 'Test – Camille & Léo', mail: MAIL_NOTIF, date: '2027-06-12', lieu: 'Château de Test, 33000 Bordeaux',
-    horairesDancefloor: '23h - 04h', prestations: ['Location matériel', 'Sonorisation cocktail', 'Dancefloor'], message: 'Ceci est un test.' });
+    horairesDancefloor: '23h - 04h', prestations: ['Location matériel', 'Sonorisation cocktail', 'Dancefloor'], message: 'Ceci est un test.', _test: true });
 }
 
 /* ---------- La fiche mise en page (même structure que la fiche Excel) ---------- */
@@ -418,6 +418,7 @@ function testerFiche() {
     remarques: 'Fiche de test : tu peux supprimer la ligne et le PDF.',
   };
   f.texte = 'Fiche de test';
+  f._test = true;
   const html = ficheHtml_(f);
   const pdf = fichePdf_(f, html);
   feuille_().appendRow(COLONNES.map(([, get]) => { const v = get(f); return v == null ? '' : v; }));
