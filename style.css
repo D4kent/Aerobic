@@ -1183,3 +1183,10 @@ background:linear-gradient(270deg,#fff 0,#ffe3f2cc 18%,#ff8fcb55 55%,transparent
 .set .tl button.on{color:var(--pink);background:#ff4fa814}
 .set .tl button.on span{color:var(--pink)}
 .set .tl ol{columns:auto;max-height:360px;overflow-y:auto;overflow-x:hidden;max-width:720px}
+/* Genres : deux lignes de 3 (plus de « ROCK » tout seul), taille ajustée pour tenir sur la largeur */
+.mus .g{display:flex;flex-wrap:wrap;font-size:clamp(15px,1.9vw,26px)}
+.mus .g .br{flex-basis:100%;height:0}
+.mus .g span:nth-of-type(3)::after,.mus .g span:last-of-type::after{content:none}
+.mus .g span:nth-of-type(2){animation-delay:1.5s}.mus .g span:nth-of-type(3){animation-delay:3s}
+.mus .g span:nth-of-type(4){animation-delay:4.5s}.mus .g span:nth-of-type(5){animation-delay:6s}.mus .g span:nth-of-type(6){animation-delay:7.5s}
+.mus .g{row-gap:0}
