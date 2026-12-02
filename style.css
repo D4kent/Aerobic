@@ -1141,3 +1141,6 @@ transition:clip-path .28s cubic-bezier(.4,0,.2,1),margin .28s}
 .mini .mbar i{display:block;height:100%;width:0;background:var(--pink)}
 @media(max-width:760px){.mini.vu{max-width:46px}.mini .mtxt,.mini .mbar{display:none}}
 nav.top .brand{display:inline-block;white-space:nowrap}
+
+/* Bannière : une seule vidéo (le dancefloor sous chapiteau), étalonnée rose / violet, en boucle sans coupure */
+@media(min-width:761px){.hero .fgv{object-position:center 40%}}
