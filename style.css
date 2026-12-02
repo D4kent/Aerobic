@@ -13,7 +13,7 @@
   --pink: #ff4fa8;
   --pink2: #ff8fcb;
   --bdx: #85003a;
-  --green: #5fc27a;
+  --green: #68b97a;
   --cream: #ffe8c6;
   --line: #ffffff1f;
   --card: #2c2034
@@ -1112,3 +1112,11 @@ mask-size:100% 100%,100% 100%;mask-composite:intersect}
 -webkit-mask-image:radial-gradient(closest-side,#000 60%,transparent 100%);-webkit-mask-composite:source-over;
 mask-image:radial-gradient(closest-side,#000 60%,transparent 100%);mask-composite:add}}
 @media(max-width:760px){.son .wm{top:calc(36vw - 10px);right:calc(5vw + 18px)}}
+/* Charte : le vert des illustrations (#68b97a) en couleur d'accent, en contrepoint du rose */
+ul.ticks li::before{color:var(--green)}
+.step{border-top-color:var(--green)}
+.lieux h3{color:var(--green)}
+nav.top .links a.opt::after{background:var(--green)}
+.set .eqi b{background:var(--green)}
+.radios input,input[type=checkbox]{accent-color:var(--green)}
+::selection{background:var(--green);color:var(--bg)}
