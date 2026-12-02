@@ -1059,7 +1059,7 @@ background:linear-gradient(270deg,#fff 0,#ffe3f2cc 18%,#ff8fcb55 55%,transparent
 @media(max-width:760px){
 .son{display:flex;flex-direction:column}
 .son>.wrap{order:1;padding-top:clamp(40px,6vw,96px)}
-.polaroid{order:2;width:min(240px,58vw);margin:30px auto 40px;transform:rotate(4deg)}
+.polaroid{order:2;width:min(200px,50vw);margin:30px auto 40px;transform:rotate(4deg)}
 }
 .contact .big{overflow-wrap:anywhere;max-width:100%}@media(max-width:420px){.contact .big{font-size:clamp(18px,5.6vw,24px)}}
 @media(max-width:860px){nav.top .links a.opt{padding:11px 0}}
@@ -1163,7 +1163,7 @@ nav.top .brand{display:inline-block;white-space:nowrap}
 
 /* Polaroid de « Ce qu'on joue » : remonté à côté du titre, il « se développe » quand il arrive à l'écran, puis se balance doucement sous son scotch */
 @media(min-width:761px){
-.polaroid{left:calc(50% + 110px);top:calc(46% + 120px);width:min(470px,26vw);transform:translateY(-50%) rotate(9deg)}
+.polaroid{left:calc(50% + 150px);top:calc(46% + 60px);width:min(330px,19vw);transform:translateY(-50%) rotate(9deg)}
 .polaroid:hover{transform:translateY(-50%) rotate(5deg) scale(1.02)}
 }
 .polaroid img{position:relative}
