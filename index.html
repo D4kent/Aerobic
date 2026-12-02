@@ -193,6 +193,7 @@ dialog::backdrop{background:#0009}
 .teaser{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:clamp(20px,3vw,32px)}
 @media(max-width:600px){.teaser{grid-template-columns:minmax(0,1fr)}}
 .backlink{font-size:14px;color:var(--mute);text-decoration:none}
+html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>

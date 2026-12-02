@@ -131,6 +131,34 @@
     $('#dCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#dText').value); toast('Demande copiée'); } catch { $('#dText').select(); } };
   }
 
+  /* Portfolio : vidéos jouées seulement quand elles sont visibles + agrandissement au clic */
+  const pf = $('#pf');
+  if (pf) {
+    const cells = $$('#pf button');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const io = new IntersectionObserver(entries => entries.forEach(en => {
+      const v = en.target.querySelector('video'); if (!v) return;
+      if (en.isIntersecting && !reduce) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => { }); } else v.pause();
+    }), { threshold: .35 });
+    cells.forEach(c => io.observe(c));
+    const lb = $('#lb'); let cur = 0;
+    const show = i => {
+      cur = (i + cells.length) % cells.length;
+      const c = cells[cur], f = c.dataset.f, cap = c.querySelector('.lab').firstChild.textContent;
+      $('#lbMedia').innerHTML = c.dataset.k === 'vid'
+        ? `<video src="img/pf/${f}.mp4" poster="img/pf/${f}.webp" autoplay muted loop playsinline controls></video>`
+        : `<img src="img/pf/${f}.webp" alt="${esc(cap)}">`;
+      $('#lbCap').textContent = cap;
+    };
+    cells.forEach((c, i) => c.addEventListener('click', () => { show(i); lb.showModal(); }));
+    $('#lbPrev').onclick = () => show(cur - 1);
+    $('#lbNext').onclick = () => show(cur + 1);
+    $('#lbClose').onclick = () => lb.close();
+    lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+    lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+    lb.addEventListener('close', () => { $('#lbMedia').innerHTML = ''; });
+  }
+
   /* Navigation : #dossier ouvre le formulaire, le reste est la page */
   function route() {
     const h = location.hash.slice(1);

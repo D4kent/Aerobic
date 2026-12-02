@@ -192,14 +192,25 @@ dialog::backdrop{background:#0009}
 .lieux ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .lieux li b{display:block;font-weight:700}
 .lieux li span{color:var(--mute);font-size:14px}
-.film{position:relative;height:clamp(300px,56vw,680px);overflow:hidden;background:var(--bg)}
-.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent),linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;
-  mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent),linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent);mask-composite:intersect}
-.film .cap{position:absolute;left:max(5vw,16px);bottom:clamp(20px,6vw,64px);z-index:1;text-shadow:0 2px 18px #000c}
-.film .cap p{margin:0;font-size:clamp(28px,4vw,48px);font-weight:800;font-stretch:112%;line-height:1.05;color:#fff}
-.film .cap span{font-family:"Mr Dafoe";font-size:clamp(28px,3vw,40px);color:#ff7cc6}
-@media (prefers-reduced-motion:reduce){.film video{display:none}.film{background:var(--bg) url(img/mariage-film.jpg) center/cover}}
+/* portfolio */
+.pf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(150px,17vw,230px);grid-auto-flow:dense;gap:12px;margin-top:28px}
+.pf button{all:unset;position:relative;overflow:hidden;border-radius:14px;cursor:zoom-in;background:#0006}
+.pf button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.pf img,.pf video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease,filter .6s ease;filter:saturate(.9) brightness(.92)}
+.pf button:hover img,.pf button:hover video{transform:scale(1.04);filter:saturate(1.1) brightness(1)}
+.pf button::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#1b1420d9);pointer-events:none}
+.pf .lab{position:absolute;left:14px;bottom:12px;z-index:1;font-weight:700;font-size:14px;color:#fff}
+.pf .lab small{display:block;font-weight:400;color:#f3dcea;font-size:12px}
+.pf .vid::before{content:"";position:absolute;top:12px;right:12px;z-index:1;width:9px;height:9px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 4px #ff4fa833}
+.pf .w2{grid-column:span 2}.pf .h2{grid-row:span 2}
+@media(max-width:700px){.pf{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px;gap:8px}}
+.lb{border:0;padding:0;background:transparent;max-width:min(1200px,94vw);width:auto}
+.lb::backdrop{background:#0e0a12f0}
+.lb img,.lb video{display:block;max-width:94vw;max-height:84vh;border-radius:12px}
+.lb .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;color:#fff}
+.lb .bar button{min-width:44px;height:44px;border-radius:99px;border:1px solid #fff6;background:transparent;color:#fff;font-size:18px;cursor:pointer;padding:0 14px}
+/* pas de barre de défilement */
+html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -207,6 +218,7 @@ dialog::backdrop{background:#0009}
 <nav class="top">
   <a class="brand neon" href="index.html">Aerobic</a>
   <div class="links">
+    <a class="opt" href="mariage.html#portfolio">Portfolio</a>
     <a class="opt" href="mariage.html#lieux">Lieux</a>
     <a class="opt" href="mariage.html#deroule">Déroulé</a>
     <a class="opt" href="mariage.html#contact">Contact</a>
@@ -219,7 +231,7 @@ dialog::backdrop{background:#0009}
 <main id="vSite" class="view on">
   <section class="band" id="mariages" style="padding-top:clamp(28px,4vw,56px)">
     <div class="wrap split">
-      <div class="photo"><img src="img/grange.jpg" alt="DJ set dans une grange sous des guirlandes lumineuses" loading="lazy"><span>Un mariage, une grange, des guirlandes</span></div>
+      <div class="photo"><img src="img/pf/ceremonie-roses.webp" alt="Cérémonie de mariage dans un jardin de rosiers, au pied de vieux murs en pierre"></div>
       <div>
         <p class="neon" style="font-size:44px;margin:0 0 6px;line-height:1">Mariages</p>
         <h1 style="font-size:clamp(32px,4.4vw,52px)">Il a posé genou à terre ? Fêtons ça.</h1>
@@ -232,9 +244,20 @@ dialog::backdrop{background:#0009}
     </div>
   </section>
 
-  <section class="film" aria-label="Un mariage en images, de la cérémonie au dancefloor">
-    <video autoplay muted loop playsinline preload="metadata" poster="img/mariage-film.jpg"><source src="img/mariage-film.mp4" type="video/mp4"></video>
-    <div class="cap"><span>Le jour J</span><p>Du oui au dernier slow.</p></div>
+  <section class="band" id="portfolio">
+    <div class="wrap">
+      <h2>Le jour J, en images</h2>
+      <p class="lead">De la cérémonie au dernier slow : quelques souvenirs de mariages où on a posé nos platines.</p>
+      <div class="pf" id="pf"><button type="button" class="w2 h2" data-i="0" data-k="img" data-f="platines-sunset" aria-label="Agrandir : Coucher de soleil"><img src="img/pf/platines-sunset.webp" alt="Coucher de soleil – Les lumières s'allument" loading="lazy"><span class="lab">Coucher de soleil<small>Les lumières s'allument</small></span></button>
+        <button type="button" class="w2 vid" data-i="1" data-k="vid" data-f="dancefloor-tente" aria-label="Agrandir : Dancefloor"><video muted loop playsinline preload="none" poster="img/pf/dancefloor-tente.webp" data-src="img/pf/dancefloor-tente.mp4"></video><span class="lab">Dancefloor<small>Sous la tente</small></span></button>
+        <button type="button" class="" data-i="2" data-k="img" data-f="cocktail-parc" aria-label="Agrandir : Cocktail"><img src="img/pf/cocktail-parc.webp" alt="Cocktail – Dans le parc" loading="lazy"><span class="lab">Cocktail<small>Dans le parc</small></span></button>
+        <button type="button" class="" data-i="3" data-k="img" data-f="ceremonie-bancs" aria-label="Agrandir : Cérémonie"><img src="img/pf/ceremonie-bancs.webp" alt="Cérémonie – Sous les arbres" loading="lazy"><span class="lab">Cérémonie<small>Sous les arbres</small></span></button>
+        <button type="button" class=" vid" data-i="4" data-k="vid" data-f="platines-tente" aria-label="Agrandir : Aux platines"><video muted loop playsinline preload="none" poster="img/pf/platines-tente.webp" data-src="img/pf/platines-tente.mp4"></video><span class="lab">Aux platines<small>Jusqu'au bout</small></span></button>
+        <button type="button" class="" data-i="5" data-k="img" data-f="cocktail-cave" aria-label="Agrandir : Cocktail"><img src="img/pf/cocktail-cave.webp" alt="Cocktail – Dans la cave voûtée" loading="lazy"><span class="lab">Cocktail<small>Dans la cave voûtée</small></span></button>
+        <button type="button" class="w2" data-i="6" data-k="img" data-f="platines-piscine" aria-label="Agrandir : Vin d'honneur"><img src="img/pf/platines-piscine.webp" alt="Vin d'honneur – Au bord de la piscine" loading="lazy"><span class="lab">Vin d'honneur<small>Au bord de la piscine</small></span></button>
+        <button type="button" class="w2" data-i="7" data-k="img" data-f="tente-mat" aria-label="Agrandir : Fin de soirée"><img src="img/pf/tente-mat.webp" alt="Fin de soirée – Ça grimpe au mât" loading="lazy"><span class="lab">Fin de soirée<small>Ça grimpe au mât</small></span></button>
+        <button type="button" class="w2 vid" data-i="8" data-k="vid" data-f="dancefloor-bleu" aria-label="Agrandir : Dancefloor"><video muted loop playsinline preload="none" poster="img/pf/dancefloor-bleu.webp" data-src="img/pf/dancefloor-bleu.mp4"></video><span class="lab">Dancefloor<small>Lumière bleue</small></span></button></div>
+    </div>
   </section>
 
   <section class="band" id="lieux" style="background:var(--bg2)">
@@ -402,6 +425,10 @@ dialog::backdrop{background:#0009}
   </div>
 </main>
 
+<dialog class="lb" id="lb" aria-label="Portfolio">
+  <div id="lbMedia"></div>
+  <div class="bar"><button type="button" id="lbPrev" aria-label="Précédent">‹</button><span id="lbCap"></span><span><button type="button" id="lbNext" aria-label="Suivant">›</button> <button type="button" id="lbClose" aria-label="Fermer">✕</button></span></div>
+</dialog>
 <div class="status" id="toast" role="status"></div>
 
 <script src="config.js"></script>
