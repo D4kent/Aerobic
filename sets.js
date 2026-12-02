@@ -18,4 +18,8 @@ window.AEROBIC_SETS = [
     parties: [ { src: "sets/darwin-1.m4a", d: 3468.054 }, { src: "sets/darwin-2.m4a", d: 3468.054 }, { src: "sets/darwin-3.m4a", d: 3468.054 }, { src: "sets/darwin-4.m4a", d: 1484.164 } ] },
   { titre: "Mariage", lieu: "Château de Puyrigaud, Léoville", duree: "2h55", type: "mp3",
     parties: [ { src: "sets/puyrigaud-1.m4a", d: 3499.575 }, { src: "sets/puyrigaud-2.m4a", d: 3499.575 }, { src: "sets/puyrigaud-3.m4a", d: 3499.575 } ] },
+  { titre: "Aerobic + DJ Moule", lieu: "Darwin, Bordeaux", duree: "4h50", type: "mp3",
+    parties: [ { src: "sets/djmoule-1.m4a", d: 3480.021 }, { src: "sets/djmoule-2.m4a", d: 3479.998 }, { src: "sets/djmoule-3.m4a", d: 3479.998 }, { src: "sets/djmoule-4.m4a", d: 3479.998 }, { src: "sets/djmoule-5.m4a", d: 3484.107 } ] },
+  { titre: "DJ set Nu Disco / House", lieu: "Les Furies Bergères", duree: "2h26", type: "mp3",
+    parties: [ { src: "sets/furies-1.m4a", d: 3480 }, { src: "sets/furies-2.m4a", d: 3480 }, { src: "sets/furies-3.m4a", d: 1804.869 } ] },
 ];
