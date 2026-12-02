@@ -316,7 +316,7 @@
       const tracklist = x => !(x.pistes || []).length ? '' : `<details class="tl"><summary>Tracklist · ${x.pistes.length} morceaux</summary><ol>${
         x.pistes.map((p, k) => `<li><button type="button" data-t="${+p.t || 0}" data-k="${k}"><span>${fmtT(+p.t || 0)}</span>${esc(p.titre)}</button></li>`).join('')}</ol></details>`;
       setsList.innerHTML = SETS.map((x, i) => {
-        if (x.type === 'mp3') return `<article class="set rv" data-i="${i}"><button class="play" type="button" aria-label="Lire ${esc(x.titre)}">▶</button>
+        if (x.type === 'mp3') return `<article class="set rv" data-i="${i}"><button class="play" type="button" aria-label="Lire ${esc(x.titre)}" data-titre="${esc(x.titre)}"></button>
           <div><h3>${esc(x.titre)}<span class="eqi" aria-hidden="true"><b></b><b></b><b></b></span></h3><div class="meta">${meta(x)}</div></div>
           <span class="t">0:00</span><div class="bar" role="slider" aria-label="Position dans le set" tabindex="0"><i></i></div>${tracklist(x)}</article>`;
         const src = embedSrc(x);
@@ -343,7 +343,11 @@
         }
       };
       const majUI = () => {
-        $$('#setsList .set[data-i]').forEach(c => { const on = +c.dataset.i === cur && !audio.paused; c.classList.toggle('on', on); c.querySelector('.play').textContent = on ? '❚❚' : '▶'; });
+        $$('#setsList .set[data-i]').forEach(c => {
+          const on = +c.dataset.i === cur && (!audio.paused || c.classList.contains('attente'));
+          c.classList.toggle('on', on);
+          const b = c.querySelector('.play'); b.setAttribute('aria-label', (on ? 'Pause : ' : 'Lire ') + b.dataset.titre);
+        });
         const c = card(cur); if (!c) return;
         const T = total(), t = offset() + (audio.currentTime || 0);
         c.querySelector('.bar i').style.width = (T ? t / T * 100 : 0) + '%';
@@ -355,6 +359,9 @@
         }
       };
       ['play', 'pause', 'timeupdate', 'loadedmetadata'].forEach(ev => audio.addEventListener(ev, majUI));
+      audio.addEventListener('playing', () => { $$('#setsList .attente').forEach(c => c.classList.remove('attente')); majUI(); });
+      audio.addEventListener('waiting', () => { card(cur)?.classList.add('attente'); });
+      audio.addEventListener('pause', () => { $$('#setsList .attente').forEach(c => c.classList.remove('attente')); majUI(); });
       audio.addEventListener('ended', () => { if (part + 1 < parts(SETS[cur]).length) { charger(part + 1); audio.play().catch(() => {}); } majUI(); });
       const allerA = t => {
         const ps = parts(SETS[cur]); t = Math.max(0, Math.min(t, (total() || 0) - 1));
@@ -375,7 +382,10 @@
         }
         if (e.target.closest('.play')) {
           if (cur !== i) { cur = i; charger(0); }
-          if (audio.paused) { fondu(); audio.play().catch(() => toast('Lecture impossible pour ce fichier.')); } else audio.pause();
+          if (audio.paused) {
+            c.classList.add('attente', 'on');                // le bouton passe tout de suite en « pause », avec un halo le temps que le son arrive
+            fondu(); audio.play().catch(() => { c.classList.remove('attente', 'on'); toast('Lecture impossible pour ce fichier.'); });
+          } else audio.pause();
         } else if (e.target.closest('.bar') && cur === i && total()) {
           const r = c.querySelector('.bar').getBoundingClientRect();
           allerA((e.clientX - r.left) / r.width * total());

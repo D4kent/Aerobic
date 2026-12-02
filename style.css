@@ -1190,3 +1190,17 @@ background:linear-gradient(270deg,#fff 0,#ffe3f2cc 18%,#ff8fcb55 55%,transparent
 .mus .g span:nth-of-type(2){animation-delay:1.5s}.mus .g span:nth-of-type(3){animation-delay:3s}
 .mus .g span:nth-of-type(4){animation-delay:4.5s}.mus .g span:nth-of-type(5){animation-delay:6s}.mus .g span:nth-of-type(6){animation-delay:7.5s}
 .mus .g{row-gap:0}
+
+/* Bouton lecture : triangle qui se transforme en « pause » (deux barres), halo doux au survol */
+.set .play{position:relative;font-size:0;transition:box-shadow .25s,background .25s;transform:none!important}
+.set .play::before,.set .play::after{content:"";position:absolute;top:50%;left:50%;width:18px;height:20px;margin:-10px 0 0 -8px;background:#fff;
+transition:clip-path .28s cubic-bezier(.4,0,.2,1),margin .28s}
+.set .play::before{clip-path:polygon(0 0,50% 25%,50% 75%,0 100%)}
+.set .play::after{clip-path:polygon(50% 25%,100% 50%,100% 50%,50% 75%)}
+.set.on .play::before,.set.on .play::after{margin-left:-9px}
+.set.on .play::before{clip-path:polygon(0 0,36% 0,36% 100%,0 100%)}
+.set.on .play::after{clip-path:polygon(64% 0,100% 0,100% 100%,64% 100%)}
+.set .play:hover{box-shadow:0 0 0 6px #ff4fa833,0 0 22px #ff2d9566;background:#ff5fb2}
+.set .play:active{box-shadow:0 0 0 3px #ff4fa855}
+.set.attente .play{animation:attente 1s ease-in-out infinite}
+@keyframes attente{0%,100%{box-shadow:0 0 0 0 #ff4fa866}50%{box-shadow:0 0 0 9px #ff4fa800}}
