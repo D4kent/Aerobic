@@ -420,6 +420,10 @@
     setTimeout(suivante, 2500);
   }
 
+  /* Polaroid : il se développe (comme un vrai instantané) la première fois qu'il apparaît à l'écran */
+  const pola = $('.polaroid');
+  if (pola) new IntersectionObserver((es, ob) => es.forEach(e => { if (e.isIntersecting) { pola.classList.add('developpe'); ob.disconnect(); } }), { threshold: .35 }).observe(pola);
+
   /* Nos sets : les cartes de la page (le son, lui, vient du lecteur commun L) */
   const setsList = $('#setsList');
   L.pageMaj = () => { };
