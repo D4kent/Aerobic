@@ -1215,3 +1215,9 @@ transition:clip-path .28s cubic-bezier(.4,0,.2,1),margin .28s}
 .set .tl ol li:last-child{margin-bottom:28px}
 .set .tl summary{transition:color .2s}
 .set .tl summary:hover{color:var(--pink)}
+/* Tracklist : fondu en haut et en bas, sans barre de défilement visible */
+.set .tl ol{scrollbar-width:none;padding-right:0;
+-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 34px,#000 calc(100% - 40px),transparent);
+mask-image:linear-gradient(180deg,transparent 0,#000 34px,#000 calc(100% - 40px),transparent)}
+.set .tl ol::-webkit-scrollbar{display:none;width:0}
+.set .tl ol li:first-child{margin-top:22px}
