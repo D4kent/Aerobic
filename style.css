@@ -1255,3 +1255,9 @@ body::after{animation:scintilleB 5.3s ease-in-out infinite}
 .ciel{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .ciel i{position:absolute;width:130px;height:2px;border-radius:2px;transform-origin:0 50%;opacity:0;
 background:linear-gradient(270deg,#fff 0,#ffe3f2cc 18%,#ff8fcb55 55%,transparent 100%);filter:drop-shadow(0 0 4px #ffd6ec)}
+/* Mobile : le polaroid passe après le texte, plus petit et bien espacé */
+@media(max-width:760px){
+.son{display:flex;flex-direction:column}
+.son>.wrap{order:1;padding-top:clamp(40px,6vw,96px)}
+.polaroid{order:2;width:min(240px,58vw);margin:30px auto 40px;transform:rotate(4deg)}
+}
