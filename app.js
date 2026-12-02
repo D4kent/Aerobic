@@ -312,10 +312,13 @@
         if (x.type === 'soundcloud' && /^https:\/\/(www\.)?soundcloud\.com\//.test(u)) return 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(u) + '&color=%23ff4fa8&visual=false&show_comments=false';
         return '';
       };
+      // Tracklist dépliable : chaque morceau est cliquable et lance le set à ce moment-là
+      const tracklist = x => !(x.pistes || []).length ? '' : `<details class="tl"><summary>Tracklist · ${x.pistes.length} morceaux</summary><ol>${
+        x.pistes.map((p, k) => `<li><button type="button" data-t="${+p.t || 0}" data-k="${k}"><span>${fmtT(+p.t || 0)}</span>${esc(p.titre)}</button></li>`).join('')}</ol></details>`;
       setsList.innerHTML = SETS.map((x, i) => {
         if (x.type === 'mp3') return `<article class="set rv" data-i="${i}"><button class="play" type="button" aria-label="Lire ${esc(x.titre)}">▶</button>
           <div><h3>${esc(x.titre)}<span class="eqi" aria-hidden="true"><b></b><b></b><b></b></span></h3><div class="meta">${meta(x)}</div></div>
-          <span class="t">0:00</span><div class="bar" role="slider" aria-label="Position dans le set" tabindex="0"><i></i></div></article>`;
+          <span class="t">0:00</span><div class="bar" role="slider" aria-label="Position dans le set" tabindex="0"><i></i></div>${tracklist(x)}</article>`;
         const src = embedSrc(x);
         return src ? `<article class="set embed rv"><div><h3>${esc(x.titre)}</h3><div class="meta">${meta(x)}</div></div><iframe src="${esc(src)}" loading="lazy" allow="autoplay" title="${esc(x.titre)}"></iframe></article>` : '';
       }).join('');
@@ -345,6 +348,11 @@
         const T = total(), t = offset() + (audio.currentTime || 0);
         c.querySelector('.bar i').style.width = (T ? t / T * 100 : 0) + '%';
         c.querySelector('.t').textContent = fmtT(t) + (T ? ' / ' + fmtT(T) : '');
+        const ps = SETS[cur].pistes || [];
+        if (ps.length) {                                   // surligne le morceau en cours
+          let k = -1; ps.forEach((p, j) => { if (t >= p.t) k = j; });
+          c.querySelectorAll('.tl button').forEach(b => b.classList.toggle('on', +b.dataset.k === k));
+        }
       };
       ['play', 'pause', 'timeupdate', 'loadedmetadata'].forEach(ev => audio.addEventListener(ev, majUI));
       audio.addEventListener('ended', () => { if (part + 1 < parts(SETS[cur]).length) { charger(part + 1); audio.play().catch(() => {}); } majUI(); });
@@ -358,6 +366,13 @@
       setsList.addEventListener('click', e => {
         const c = e.target.closest('.set[data-i]'); if (!c) return;
         const i = +c.dataset.i;
+        const piste = e.target.closest('.tl button[data-t]');
+        if (piste) {
+          if (cur !== i) { audio.pause(); cur = i; charger(0); }
+          allerA(+piste.dataset.t);
+          if (audio.paused) { fondu(); audio.play().catch(() => toast('Lecture impossible pour ce fichier.')); }
+          return;
+        }
         if (e.target.closest('.play')) {
           if (cur !== i) { cur = i; charger(0); }
           if (audio.paused) { fondu(); audio.play().catch(() => toast('Lecture impossible pour ce fichier.')); } else audio.pause();
