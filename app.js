@@ -405,10 +405,10 @@
     $('#dCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#dText').value); toast('Demande copiée'); } catch { $('#dText').select(); } };
   }
 
-  /* Têtes dessinées : de temps en temps, un clin d'œil, un petit sourire, ou celui aux lunettes regarde ailleurs en sifflotant */
+  /* Têtes dessinées : de temps en temps, un clin d'œil, ou celui aux lunettes regarde ailleurs en sifflotant */
   const duo = $('.duo-wrap');
   if (duo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const MIMIQUES = { clin: 260, sourire: 1700, siffle: 3400 };
+    const MIMIQUES = { clin: 260, siffle: 3400 };
     let derniere = '';
     const suivante = () => {
       if (!duo.isConnected || signal.aborted) return;

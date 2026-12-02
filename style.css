@@ -956,10 +956,10 @@ mask-composite:intersect}
 .duo-wrap .o3{transform-origin:55% 56%;animation:piou 7.4s ease-in-out 3.1s infinite}
 @keyframes piou{0%,84%,100%{transform:none}87%{transform:translateY(-5px) rotate(-7deg)}90%{transform:none}93%{transform:translateY(-3px) rotate(5deg)}96%{transform:none}}
 @keyframes piou2{0%,80%,100%{transform:none}83%{transform:rotate(9deg)}86%{transform:rotate(-6deg)}89%{transform:rotate(7deg)}92%{transform:translateY(-4px)}95%{transform:none}}
-/* Petites mimiques lancées au hasard par app.js : clin d'œil, sourire, celui aux lunettes regarde ailleurs en sifflotant */
-.duo-wrap .clin,.duo-wrap .sourire,.duo-wrap .siffle{opacity:0;transition:opacity .22s ease}
+/* Petites mimiques lancées au hasard par app.js : clin d'œil, celui aux lunettes regarde ailleurs en sifflotant */
+.duo-wrap .clin,.duo-wrap .siffle{opacity:0;transition:opacity .22s ease}
 .duo-wrap .clin{transition-duration:.05s}
-.duo-wrap.fait-clin .clin,.duo-wrap.fait-sourire .sourire,.duo-wrap.fait-siffle .siffle{opacity:1}
+.duo-wrap.fait-clin .clin,.duo-wrap.fait-siffle .siffle{opacity:1}
 .duo-wrap .notes{position:absolute;left:80%;top:76%;pointer-events:none;font-size:clamp(18px,2.2vw,26px);color:#ff8fcb;text-shadow:0 0 8px #ff2d9599}
 .duo-wrap .notes i{position:absolute;left:0;top:0;font-style:normal;opacity:0}
 .duo-wrap.fait-siffle .notes i{animation:note 1.5s ease-out infinite}
