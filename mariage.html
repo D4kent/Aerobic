@@ -211,6 +211,41 @@ dialog::backdrop{background:#0009}
 .lb .bar button{min-width:44px;height:44px;border-radius:99px;border:1px solid #fff6;background:transparent;color:#fff;font-size:18px;cursor:pointer;padding:0 14px}
 /* pas de barre de défilement */
 html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0}
+/* ===== animations ===== */
+@keyframes flicker{0%,18%,22%,25%,53%,57%,100%{opacity:1;filter:drop-shadow(0 0 18px #ff2d9599)}20%,24%,55%{opacity:.55;filter:none}}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 10px #ff2d9566)}50%{filter:drop-shadow(0 0 26px #ff2d95cc)}}
+.hero .logo{animation:flicker 6s infinite 1s,glow 2.4s ease-in-out infinite}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.hero h1,.hero p,.hero .ctas{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.hero p{animation-delay:.15s}.hero .ctas{animation-delay:.3s}
+/* égaliseur */
+.eq{position:absolute;left:0;right:0;bottom:0;height:70px;display:flex;align-items:flex-end;gap:5px;padding:0 max(5vw,16px);opacity:.55;z-index:-1;pointer-events:none}
+.eq i{flex:1;max-width:14px;height:100%;background:linear-gradient(0deg,#ff2d95,#ff9bd2);border-radius:3px 3px 0 0;transform-origin:bottom;animation:eq 1s ease-in-out infinite alternate}
+@keyframes eq{0%{transform:scaleY(.08)}100%{transform:scaleY(var(--h,.8))}}
+/* bandeau défilant */
+.marquee{overflow:hidden;white-space:nowrap;background:var(--pink);color:#fff;padding:14px 0;transform:rotate(-1.2deg);margin:18px -10px;box-shadow:0 10px 30px #ff2d9533}
+.marquee div{display:inline-flex;gap:36px;padding-right:36px;animation:defile 28s linear infinite;font-weight:800;font-stretch:118%;font-size:clamp(18px,2.2vw,26px);text-transform:none}
+.marquee span:nth-child(even){font-family:"Mr Dafoe",cursive;font-weight:400;font-stretch:100%;font-size:1.25em;color:#1b1420}
+@keyframes defile{to{transform:translateX(-100%)}}
+/* apparition au défilement */
+.rv{opacity:0;transform:translateY(36px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+/* styles qui pulsent sur le beat (120 bpm) */
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.12)}}
+.styles span{display:inline-block;transition:transform .2s}
+.styles span:nth-child(3n+2){animation:beat .5s ease-out infinite}
+.styles span:nth-child(3n){animation:beat .5s ease-out infinite .25s}
+.styles span:hover{transform:rotate(-4deg) scale(1.15);color:#fff}
+/* boutons */
+.btn{position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px #ff2d9566}
+.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#fff6,transparent);transform:skewX(-20deg);transition:left .6s}
+.btn:hover::after{left:130%}
+nav.top .links a.opt{position:relative}
+nav.top .links a.opt::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:2px;background:var(--pink);transform:scaleX(0);transition:transform .25s}
+nav.top .links a.opt:hover::after{transform:scaleX(1)}
+nav.top .brand{animation:glow 3s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -231,7 +266,7 @@ html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::
 <main id="vSite" class="view on">
   <section class="band" id="mariages" style="padding-top:clamp(28px,4vw,56px)">
     <div class="wrap split">
-      <div class="photo"><img src="img/pf/ceremonie-roses.webp" alt="Cérémonie de mariage dans un jardin de rosiers, au pied de vieux murs en pierre"></div>
+      <div class="photo rv"><img src="img/pf/ceremonie-roses.webp" alt="Cérémonie de mariage dans un jardin de rosiers, au pied de vieux murs en pierre"></div>
       <div>
         <p class="neon" style="font-size:44px;margin:0 0 6px;line-height:1">Mariages</p>
         <h1 style="font-size:clamp(32px,4.4vw,52px)">Il a posé genou à terre ? Fêtons ça.</h1>
@@ -244,9 +279,11 @@ html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::
     </div>
   </section>
 
+  <div class="marquee" aria-hidden="true"><div><span>Cérémonie</span><span>Cocktail</span><span>Dîner</span><span>Ouverture du bal</span><span>Dancefloor</span><span>Dernier slow</span><span>Piscine de sueur</span><span>Aerobic</span></div><div><span>Cérémonie</span><span>Cocktail</span><span>Dîner</span><span>Ouverture du bal</span><span>Dancefloor</span><span>Dernier slow</span><span>Piscine de sueur</span><span>Aerobic</span></div></div>
+
   <section class="band" id="portfolio">
     <div class="wrap">
-      <h2>Le jour J, en images</h2>
+      <h2 class="rv">Le jour J, en images</h2>
       <p class="lead">De la cérémonie au dernier slow : quelques souvenirs de mariages où on a posé nos platines.</p>
       <div class="pf" id="pf"><button type="button" class="w2 h2" data-i="0" data-k="img" data-f="platines-sunset" aria-label="Agrandir : Coucher de soleil"><img src="img/pf/platines-sunset.webp" alt="Coucher de soleil – Les lumières s'allument" loading="lazy"><span class="lab">Coucher de soleil<small>Les lumières s'allument</small></span></button>
         <button type="button" class="w2 vid" data-i="1" data-k="vid" data-f="dancefloor-tente" aria-label="Agrandir : Dancefloor"><video muted loop playsinline preload="none" poster="img/pf/dancefloor-tente.webp" data-src="img/pf/dancefloor-tente.mp4"></video><span class="lab">Dancefloor<small>Sous la tente</small></span></button>
@@ -262,16 +299,16 @@ html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::
 
   <section class="band" id="lieux" style="background:var(--bg2)">
     <div class="wrap">
-      <h2>Les lieux où on a fait danser</h2>
+      <h2 class="rv">Les lieux où on a fait danser</h2>
       <p class="lead">21 châteaux, domaines et lieux depuis 2019, du Morbihan à la Corse.</p>
-      <div class="lieux"><div><h3>Gironde</h3><ul><li><b>Château Maucaillou</b><span>Moulis-en-Médoc</span></li><li><b>Château Pontet d'Eyrans</b><span>Eyrans</span></li><li><b>Château Saint-Georges</b><span>Montagne</span></li><li><b>Château Sentout</b><span>Tabanac</span></li><li><b>Moulin de Laboirie</b><span>Saint-Côme</span></li><li><b>Belambra Les Cavales</b><span>Carcans</span></li></ul></div><div><h3>Dordogne</h3><ul><li><b>Château de la Jaubertie</b><span>Colombier</span></li><li><b>Domaine de la Léotardie</b><span>Saint-Georges-de-Montclard</span></li><li><b>La Grelière</b><span>Piégut-Pluviers</span></li><li><b>La Villa 2 Pas Sages</b><span>La Roche-Chalais</span></li></ul></div><div><h3>Charentes et Deux-Sèvres</h3><ul><li><b>Château de la Gataudière</b><span>Marennes</span></li><li><b>Château de Théon</b><span>Cozes</span></li><li><b>Château de Puyrigaud</b><span>Léoville</span></li><li><b>Domaine de la Gravette</b><span>Beauvoir-sur-Niort</span></li><li><b>L'Île aux Cabanes</b><span>Sainte-Colombe</span></li></ul></div><div><h3>Pays basque, Béarn et Landes</h3><ul><li><b>Les Fous du Village, Maison Sorhaburu</b><span>Saint-Esteben</span></li><li><b>Maison Dou Canounge</b><span>Ogenne-Camptort</span></li><li><b>Slow Village</b><span>Biscarrosse</span></li></ul></div><div><h3>Bretagne, Corse et ailleurs</h3><ul><li><b>Château Pont-Sal</b><span>Plougoumelen, Morbihan</span></li><li><b>L'Escale, Porto Pollo</b><span>Serra-di-Ferro, Corse</span></li><li><b>Château de Castelneau</b><span>Saint-Léon</span></li></ul></div></div>
+      <div class="lieux rv"><div><h3>Gironde</h3><ul><li><b>Château Maucaillou</b><span>Moulis-en-Médoc</span></li><li><b>Château Pontet d'Eyrans</b><span>Eyrans</span></li><li><b>Château Saint-Georges</b><span>Montagne</span></li><li><b>Château Sentout</b><span>Tabanac</span></li><li><b>Moulin de Laboirie</b><span>Saint-Côme</span></li><li><b>Belambra Les Cavales</b><span>Carcans</span></li></ul></div><div><h3>Dordogne</h3><ul><li><b>Château de la Jaubertie</b><span>Colombier</span></li><li><b>Domaine de la Léotardie</b><span>Saint-Georges-de-Montclard</span></li><li><b>La Grelière</b><span>Piégut-Pluviers</span></li><li><b>La Villa 2 Pas Sages</b><span>La Roche-Chalais</span></li></ul></div><div><h3>Charentes et Deux-Sèvres</h3><ul><li><b>Château de la Gataudière</b><span>Marennes</span></li><li><b>Château de Théon</b><span>Cozes</span></li><li><b>Château de Puyrigaud</b><span>Léoville</span></li><li><b>Domaine de la Gravette</b><span>Beauvoir-sur-Niort</span></li><li><b>L'Île aux Cabanes</b><span>Sainte-Colombe</span></li></ul></div><div><h3>Pays basque, Béarn et Landes</h3><ul><li><b>Les Fous du Village, Maison Sorhaburu</b><span>Saint-Esteben</span></li><li><b>Maison Dou Canounge</b><span>Ogenne-Camptort</span></li><li><b>Slow Village</b><span>Biscarrosse</span></li></ul></div><div><h3>Bretagne, Corse et ailleurs</h3><ul><li><b>Château Pont-Sal</b><span>Plougoumelen, Morbihan</span></li><li><b>L'Escale, Porto Pollo</b><span>Serra-di-Ferro, Corse</span></li><li><b>Château de Castelneau</b><span>Saint-Léon</span></li></ul></div></div>
     </div>
   </section>
 
   <section class="band" id="deroule">
     <div class="wrap">
-      <h2>Comment ça se passe</h2>
-      <div class="steps">
+      <h2 class="rv">Comment ça se passe</h2>
+      <div class="steps rv">
         <div class="step"><b>On s'appelle</b>Vous nous racontez votre événement : date, lieu, ambiance.</div>
         <div class="step"><b>Le devis</b>On vous envoie un devis détaillé, valable un mois.</div>
         <div class="step"><b>La date est bloquée</b>Acompte de 400 € à la signature, et la date est à vous.</div>

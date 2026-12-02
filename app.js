@@ -159,6 +159,18 @@
     lb.addEventListener('close', () => { $('#lbMedia').innerHTML = ''; });
   }
 
+  /* Apparition des blocs au défilement (avec un petit décalage en cascade) */
+  {
+    $$('#pf button, .lieux > div, .steps > .step, .cards > .card').forEach((el, i, all) => {
+      el.classList.add('rv'); el.style.transitionDelay = ((i % 4) * 0.08) + 's';
+    });
+    const els = $$('.rv');
+    if ('IntersectionObserver' in window) {
+      const ob = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ob.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+      els.forEach(el => ob.observe(el));
+    } else els.forEach(el => el.classList.add('in'));
+  }
+
   /* Navigation : #dossier ouvre le formulaire, le reste est la page */
   function route() {
     const h = location.hash.slice(1);

@@ -204,6 +204,42 @@ dialog::backdrop{background:#0009}
 @media(max-width:600px){.teaser{grid-template-columns:minmax(0,1fr)}}
 .backlink{font-size:14px;color:var(--mute);text-decoration:none}
 html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0}
+/* ===== animations ===== */
+@keyframes flicker{0%,18%,22%,25%,53%,57%,100%{opacity:1;filter:drop-shadow(0 0 18px #ff2d9599)}20%,24%,55%{opacity:.55;filter:none}}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 10px #ff2d9566)}50%{filter:drop-shadow(0 0 26px #ff2d95cc)}}
+.hero .logo{animation:flicker 6s infinite 1s,glow 2.4s ease-in-out infinite}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.hero h1,.hero p,.hero .ctas{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.hero p{animation-delay:.15s}.hero .ctas{animation-delay:.3s}
+/* égaliseur */
+.eq{position:absolute;left:0;right:0;bottom:0;height:70px;display:flex;align-items:flex-end;gap:5px;padding:0 max(5vw,16px);opacity:.5;z-index:0;pointer-events:none}
+.hero-in{position:relative;z-index:1}
+.eq i{flex:1;height:100%;background:linear-gradient(0deg,#ff2d95,#ff9bd2);border-radius:3px 3px 0 0;transform-origin:bottom;animation:eq 1s ease-in-out infinite alternate}
+@keyframes eq{0%{transform:scaleY(.08)}100%{transform:scaleY(var(--h,.8))}}
+/* bandeau défilant */
+.marquee{overflow:hidden;white-space:nowrap;background:var(--pink);color:#fff;padding:14px 0;transform:rotate(-1.2deg);margin:18px -10px;box-shadow:0 10px 30px #ff2d9533}
+.marquee div{display:inline-flex;gap:36px;padding-right:36px;animation:defile 28s linear infinite;font-weight:800;font-stretch:118%;font-size:clamp(18px,2.2vw,26px);text-transform:none}
+.marquee span:nth-child(even){font-family:"Mr Dafoe",cursive;font-weight:400;font-stretch:100%;font-size:1.25em;color:#1b1420}
+@keyframes defile{to{transform:translateX(-100%)}}
+/* apparition au défilement */
+.rv{opacity:0;transform:translateY(36px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+/* styles qui pulsent sur le beat (120 bpm) */
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.12)}}
+.styles span{display:inline-block;transition:transform .2s}
+.styles span:nth-child(3n+2){animation:beat .5s ease-out infinite}
+.styles span:nth-child(3n){animation:beat .5s ease-out infinite .25s}
+.styles span:hover{transform:rotate(-4deg) scale(1.15);color:#fff}
+/* boutons */
+.btn{position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px #ff2d9566}
+.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#fff6,transparent);transform:skewX(-20deg);transition:left .6s}
+.btn:hover::after{left:130%}
+nav.top .links a.opt{position:relative}
+nav.top .links a.opt::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:2px;background:var(--pink);transform:scaleX(0);transition:transform .25s}
+nav.top .links a.opt:hover::after{transform:scaleX(1)}
+nav.top .brand{animation:glow 3s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -220,6 +256,7 @@ html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::
 
 <main id="vSite" class="view on">
   <header class="hero" id="accueil">
+    <div class="eq" aria-hidden="true"><i style="--h:0.53;animation-delay:-0.15s;animation-duration:0.73s"></i><i style="--h:0.35;animation-delay:-0.54s;animation-duration:0.58s"></i><i style="--h:0.34;animation-delay:-0.51s;animation-duration:0.42s"></i><i style="--h:0.60;animation-delay:-0.07s;animation-duration:0.45s"></i><i style="--h:0.60;animation-delay:-0.83s;animation-duration:0.46s"></i><i style="--h:0.46;animation-delay:-0.63s;animation-duration:0.87s"></i><i style="--h:0.70;animation-delay:-0.40s;animation-duration:0.89s"></i><i style="--h:0.33;animation-delay:-0.86s;animation-duration:0.54s"></i><i style="--h:0.40;animation-delay:-0.12s;animation-duration:0.55s"></i><i style="--h:0.87;animation-delay:-0.18s;animation-duration:0.69s"></i><i style="--h:0.75;animation-delay:-0.37s;animation-duration:0.67s"></i><i style="--h:0.34;animation-delay:-0.06s;animation-duration:0.50s"></i><i style="--h:0.78;animation-delay:-0.43s;animation-duration:0.56s"></i><i style="--h:0.71;animation-delay:-0.45s;animation-duration:0.55s"></i><i style="--h:0.86;animation-delay:-0.70s;animation-duration:0.52s"></i><i style="--h:0.70;animation-delay:-0.53s;animation-duration:0.84s"></i><i style="--h:0.81;animation-delay:-0.29s;animation-duration:0.89s"></i><i style="--h:0.38;animation-delay:-0.42s;animation-duration:0.78s"></i><i style="--h:0.41;animation-delay:-0.49s;animation-duration:0.42s"></i><i style="--h:0.77;animation-delay:-0.76s;animation-duration:0.69s"></i><i style="--h:0.91;animation-delay:-0.31s;animation-duration:0.75s"></i><i style="--h:0.72;animation-delay:-0.58s;animation-duration:0.63s"></i><i style="--h:0.89;animation-delay:-0.94s;animation-duration:0.64s"></i><i style="--h:0.76;animation-delay:-0.06s;animation-duration:0.75s"></i><i style="--h:0.75;animation-delay:-0.99s;animation-duration:0.81s"></i><i style="--h:0.50;animation-delay:-0.39s;animation-duration:0.73s"></i><i style="--h:0.32;animation-delay:-0.46s;animation-duration:0.48s"></i><i style="--h:0.38;animation-delay:-0.06s;animation-duration:0.78s"></i><i style="--h:0.39;animation-delay:-0.25s;animation-duration:0.60s"></i><i style="--h:0.91;animation-delay:-0.08s;animation-duration:0.62s"></i><i style="--h:0.68;animation-delay:-0.88s;animation-duration:0.81s"></i><i style="--h:0.90;animation-delay:-0.28s;animation-duration:0.61s"></i><i style="--h:0.55;animation-delay:-0.88s;animation-duration:0.88s"></i><i style="--h:0.41;animation-delay:-0.18s;animation-duration:0.52s"></i><i style="--h:0.46;animation-delay:-0.48s;animation-duration:0.69s"></i><i style="--h:0.48;animation-delay:-0.00s;animation-duration:0.61s"></i><i style="--h:0.56;animation-delay:-0.57s;animation-duration:0.88s"></i><i style="--h:0.78;animation-delay:-0.52s;animation-duration:0.71s"></i><i style="--h:0.77;animation-delay:-0.05s;animation-duration:0.85s"></i><i style="--h:0.85;animation-delay:-0.87s;animation-duration:0.80s"></i><i style="--h:0.57;animation-delay:-0.40s;animation-duration:0.45s"></i><i style="--h:0.74;animation-delay:-0.06s;animation-duration:0.43s"></i><i style="--h:0.45;animation-delay:-0.16s;animation-duration:0.57s"></i><i style="--h:0.34;animation-delay:-0.00s;animation-duration:0.48s"></i><i style="--h:0.37;animation-delay:-0.36s;animation-duration:0.41s"></i><i style="--h:0.91;animation-delay:-0.61s;animation-duration:0.47s"></i><i style="--h:0.48;animation-delay:-0.35s;animation-duration:0.58s"></i><i style="--h:0.39;animation-delay:-0.85s;animation-duration:0.90s"></i></div>
     <video class="fgv" autoplay muted loop playsinline preload="auto" poster="img/header.jpg" aria-label="Aerobic Collective aux platines devant la foule"><source src="img/header.mp4" type="video/mp4"></video>
     <div class="wrap band hero-in">
       <div>
@@ -231,10 +268,12 @@ html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::
     </div>
   </header>
 
+  <div class="marquee" aria-hidden="true"><div><span>Disco</span><span>Funk</span><span>House</span><span>Electro</span><span>80's</span><span>90's</span><span>2000's</span><span>Hip-hop</span><span>Soul</span><span>Rock</span><span>Dancefloor</span><span>Aerobic</span></div><div><span>Disco</span><span>Funk</span><span>House</span><span>Electro</span><span>80's</span><span>90's</span><span>2000's</span><span>Hip-hop</span><span>Soul</span><span>Rock</span><span>Dancefloor</span><span>Aerobic</span></div></div>
+
   <section class="band violet" id="collectif">
     <div class="wrap split">
       <div>
-        <h2>Qui sommes-nous ?</h2>
+        <h2 class="rv">Qui sommes-nous ?</h2>
         <p class="lead">Nem et Vivien, deux joyeux lurons au parcours musical sensiblement similaire, épaulés par une petite bande qui sait tout faire.</p>
         <ul class="ticks">
           <li>Des DJ's</li>
@@ -245,7 +284,7 @@ html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::
         <p class="warn">DJ's avant tout, pas animateurs de soirée.</p>
       </div>
       <div>
-        <img class="duo" src="img/duo.webp" alt="Portraits illustrés de Vivien et Nem">
+        <img class="duo rv" src="img/duo.webp" alt="Portraits illustrés de Vivien et Nem">
         <p class="small" style="text-align:center;margin-top:8px">Vivien &amp; Nem</p>
       </div>
     </div>
@@ -253,7 +292,7 @@ html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::
 
   <section class="band son" id="son">
     <img class="ph" src="img/dj-bar.webp" alt="DJ set d'Aerobic Collective devant un bar, platines derrière la nappe Aerobic Collective éclairée en bleu" loading="lazy">
-    <div class="wrap"><div class="txt">
+    <div class="wrap"><div class="txt rv">
       <h2>Ce qu'on joue</h2>
       <p class="lead">Des sets qui voyagent d'une époque à l'autre, lus en direct sur la piste : on suit la salle, jamais une playlist toute faite.</p>
       <div class="styles"><span>Disco</span><span>Funk</span><span>soul</span><span>House</span><span>Electro</span><span>80's</span><span>90's</span><span>2000's</span><span>Hip-hop</span><span>Rock</span></div>
@@ -265,7 +304,7 @@ html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::
     <div class="wrap">
       <h2>Un lieu, un bar, une guinguette, une cave ?</h2>
       <p class="lead">On s'occupe de tout, de la musique jusqu'à votre présence en ligne.</p>
-      <div class="cards">
+      <div class="cards rv">
         <div class="card"><div class="ic">Booking</div><h3>Des groupes et des DJ's</h3><p>Forts de notre expérience dans la programmation, on vous propose une multitude de groupes à budget raisonnable et adaptés à vos envies.</p></div>
         <div class="card"><div class="ic">Digital</div><h3>Communication</h3><p>Réseaux sociaux, contenu sponsorisé, campagnes de pub, affiches : tout pour faire découvrir ce lieu qui vous est si cher.</p></div>
         <div class="card"><div class="ic">Réceptions</div><h3>Cocktails, conférences, vernissages</h3><p>Un large choix de registres selon la couleur de votre événement. On définit ensemble un plan d'implantation et un déroulé musical. Tarifs selon la prestation.</p></div>
@@ -274,7 +313,7 @@ html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::
   </section>
 
   <section class="band" style="padding-top:0">
-    <div class="wrap teaser">
+    <div class="wrap teaser rv">
       <div><h3 style="font-size:24px;margin:0 0 4px">Vous vous mariez ?</h3><p style="margin:0;color:var(--mute)">Devis, déroulé et dossier client : tout est sur notre page mariage.</p></div>
       <a class="btn" href="mariage.html">Voir la page mariage</a>
     </div>
@@ -282,7 +321,7 @@ html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::
 
   <section class="band contact" id="contact">
     <div class="wrap">
-      <h2>Booking</h2>
+      <h2 class="rv">Booking</h2>
       <p style="margin:0 0 18px;color:var(--mute)">Une date, un lieu, une envie : écrivez-nous.</p>
       <a class="big" href="tel:+33619455692">06 19 45 56 92</a>
       <a class="big" href="mailto:Aerobicollective@gmail.com">Aerobicollective@gmail.com</a>
