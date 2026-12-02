@@ -24,16 +24,61 @@
   form.addEventListener('change', e => { if (e.target.name === 'type') syncType(); });
   syncType();
 
+  /* Fichiers et photos : envoyés tout de suite au Drive (via le script Google), la fiche ne garde que leur référence */
+  let fichiers = [];          // [{ id, nom }] déjà envoyés
+  const envoiEnCours = new Set();
+  const listeFichiers = () => {
+    $('#fichiersListe').innerHTML = fichiers.map((x, i) => `<li><span>✓ ${esc(x.nom)}</span><button type="button" data-i="${i}" aria-label="Retirer ${esc(x.nom)}">✕</button></li>`).join('') +
+      [...envoiEnCours].map(n => `<li class="wait"><span>Envoi de ${esc(n)}…</span></li>`).join('');
+  };
+  $('#fichiersListe').addEventListener('click', e => {
+    const b = e.target.closest('button[data-i]'); if (!b) return;
+    fichiers.splice(+b.dataset.i, 1); listeFichiers(); form.dispatchEvent(new Event('input'));
+  });
+  // Les photos de téléphone sont réduites (2400 px max) avant l'envoi : plus rapide, et largement assez net.
+  const reduire = f => new Promise(ok => {
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 1.5e6) return ok(f);
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const k = Math.min(1, 2400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      c.toBlob(b => ok(b ? new File([b], f.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : f), 'image/jpeg', 0.86);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ok(f); };
+    img.src = url;
+  });
+  const enBase64 = f => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(f); });
+  $('#fichiersIn').addEventListener('change', async e => {
+    const choisis = [...e.target.files]; e.target.value = '';
+    if (!CFG.SCRIPT_URL) { toast("L'envoi de fichiers n'est pas disponible pour le moment."); return; }
+    for (const brut of choisis) {
+      if (fichiers.length + envoiEnCours.size >= 10) { toast('10 fichiers maximum.'); break; }
+      envoiEnCours.add(brut.name); listeFichiers();
+      try {
+        const f = await reduire(brut);
+        if (f.size > 10 * 1024 * 1024) { toast(`« ${brut.name} » dépasse 10 Mo.`); continue; }
+        const r = await (await fetch(CFG.SCRIPT_URL, { method: 'POST', body: JSON.stringify({ kind: 'fichier', nom: f.name, type: f.type || 'application/octet-stream', data: await enBase64(f) }) })).json();
+        if (r.ok) { fichiers.push({ id: r.id, nom: r.nom }); form.dispatchEvent(new Event('input')); }
+        else toast(r.erreur === 'type' ? `« ${brut.name} » : ce type de fichier n'est pas accepté.` : r.erreur === 'taille' ? `« ${brut.name} » dépasse 10 Mo.` : `« ${brut.name} » n'a pas pu être envoyé, réessayez.`);
+      } catch { toast(`« ${brut.name} » n'a pas pu être envoyé (connexion ?).`); }
+      finally { envoiEnCours.delete(brut.name); listeFichiers(); }
+    }
+  });
+
   function readForm() {
     const f = { type: form.type.value, formule: $$('#formR input:checked').map(i => i.value).join(', '), contact: {}, temoin: {}, musique: {} };
     for (const el of form.querySelectorAll('[name]')) { if (['type', 'formule'].includes(el.name)) continue; setp(f, el.name, el.value.trim()); }
     f.musique.genres = $$('#genres input').map(i => ({ g: i.dataset.name, txt: i.value.trim() }));
+    f.fichiers = fichiers.slice();
     if (!f.titre) f.titre = f.contact.noms;
     return f;
   }
   function fillForm(f) {
     form.reset();
+    fichiers = Array.isArray(f.fichiers) ? f.fichiers.filter(x => x && x.id).slice(0, 10) : []; listeFichiers();
     for (const el of form.querySelectorAll('[name]')) {
+      if (el.type === 'file') continue;
       if (el.type === 'radio') { el.checked = el.value === get(f, el.name); continue; }
       if (el.type === 'checkbox') { el.checked = String(get(f, el.name) || '').split(', ').includes(el.value); continue; }
       const v = get(f, el.name); el.value = v == null ? '' : v;
@@ -62,6 +107,7 @@
     (f.musique.genres || []).forEach(g => add(g.g, g.txt));
     if (f.feuilleRoute) L.push('', '--- FEUILLE DE ROUTE ---', f.feuilleRoute);
     if (f.remarques) L.push('', '--- REMARQUES ---', f.remarques);
+    if ((f.fichiers || []).length) L.push('', '--- FICHIERS JOINTS ---', ...f.fichiers.map(x => x.nom));
     return L.join('\n');
   }
 
@@ -107,6 +153,7 @@
     const f = readForm();
     if (!f.contact.noms || !(f.contact.tel || f.contact.mail)) { $('#fMsg').textContent = 'Il nous faut au moins vos noms et un téléphone ou un e-mail.'; form['contact.noms'].focus(); return; }
     if (!CFG.SCRIPT_URL) { showRecap(f); return; }
+    if (envoiEnCours.size) { $('#fMsg').textContent = 'Patientez, vos fichiers finissent de s\'envoyer…'; return; }
     if (jeton) {                                                     // modification d'une fiche déjà envoyée
       const btn = $('#fSubmit'); btn.disabled = true; btn.textContent = 'Envoi…';
       try {

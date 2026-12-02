@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; frame-src https://player-widget.mixcloud.com https://w.soundcloud.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; frame-src https://player-widget.mixcloud.com https://w.soundcloud.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'self'; object-src 'none'">
 
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
@@ -25,7 +25,7 @@
 <meta name="theme-color" content="#161618">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/mr-dafoe.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261203g">
+<link rel="stylesheet" href="style.css?v=20261203h">
 <noscript><style>.rv{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
@@ -238,6 +238,12 @@
         <textarea class="tall" name="feuilleRoute" placeholder="14h00 : arrivée et installation des DJ's&#10;16h00 : cérémonie laïque&#10;17h30 : cocktail dehors&#10;20h30 : entrée du couple et dîner&#10;23h30 : gâteau puis ouverture du bal"></textarea>
         <label style="margin-top:14px">Infos supplémentaires ou remarques<textarea name="remarques"></textarea></label>
       </fieldset>
+      <fieldset>
+        <legend>Fichiers et photos</legend>
+        <p class="hint">Plan du lieu, programme de la journée, photos d'inspiration, liste de musiques… Jusqu'à 10 fichiers (photos, PDF, Word, texte ou audio), 10 Mo maximum chacun. Ils ne sont visibles que par nous.</p>
+        <label class="btn ghost small depot">Ajouter des fichiers<input type="file" id="fichiersIn" multiple accept="image/*,.pdf,.doc,.docx,.txt,audio/*"></label>
+        <ul class="fichiers" id="fichiersListe"></ul>
+      </fieldset>
       <div class="formbar">
         <button class="btn" type="submit" id="fSubmit">Envoyer ma fiche</button>
         <button class="btn ghost small" type="button" id="fReset">Vider le formulaire</button>
@@ -265,8 +271,8 @@
 </dialog>
 <div class="status" id="toast" role="status"></div>
 
-<script src="config.js?v=20261203g"></script>
-<script src="sets.js?v=20261203g"></script>
-<script src="app.js?v=20261203g"></script>
+<script src="config.js?v=20261203h"></script>
+<script src="sets.js?v=20261203h"></script>
+<script src="app.js?v=20261203h"></script>
 </body>
 </html>

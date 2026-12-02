@@ -75,3 +75,9 @@ Ce dépôt est public : n'y mets jamais de fiches clients (noms, téléphones, m
 - Le lien rouvre la fiche pré-remplie, sur n'importe quel appareil. Une fois renvoyée, la même ligne du Sheet est mise à jour
   (Statut, Prix, Acompte et Notes internes ne bougent pas), un nouveau PDF est créé et tu reçois « Fiche modifiée par le client ».
 - La fiche complète est gardée dans les colonnes masquées « ID » et « Données » de l'onglet Fiches. Les fiches importées de l'historique n'en ont pas.
+
+## Fichiers et photos joints
+- Dans le dossier client, le couple peut joindre jusqu'à 10 fichiers (photos, PDF, Word, texte, audio ; 10 Mo max chacun).
+- Ils sont envoyés tout de suite dans ton Google Drive (dossier « Aerobic – Fichiers clients / En attente »), puis rangés dans un dossier au nom de la fiche à l'envoi.
+- Les liens apparaissent dans la colonne « Fichiers » du Sheet et dans ton mail de notification. Rien n'est public.
+- Les fichiers restés dans « En attente » viennent de fiches jamais envoyées : tu peux les supprimer de temps en temps.

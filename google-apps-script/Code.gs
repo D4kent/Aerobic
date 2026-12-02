@@ -70,7 +70,55 @@ const COLONNES = [
   ['Fiche PDF', f => f._pdfUrl || ''],
   ['ID', f => f._id || ''],                       // identifiant secret de la fiche (colonne masquée)
   ['Données', f => JSON.stringify(donnees_(f))],  // la fiche complète, pour que le client puisse la rouvrir (colonne masquée)
+  ['Fichiers', f => (f.fichiers || []).map(x => x.nom + ' : https://drive.google.com/file/d/' + x.id + '/view').join('\n')],
 ];
+
+/* ---------- Fichiers et photos joints à la fiche (rangés dans ton Google Drive, jamais publics) ---------- */
+const DOSSIER_FICHIERS = 'Aerobic – Fichiers clients';
+const FICHIER_MAX = 10 * 1024 * 1024;   // 10 Mo par fichier
+const TYPES_FICHIERS = /^(image\/(jpeg|png|webp|gif|heic|heif)|application\/pdf|text\/plain|audio\/[\w.+-]+|application\/msword|application\/vnd\.openxmlformats-officedocument\.[\w.]+)$/;
+
+function dossierDrive_(nom, parent) {
+  const it = parent ? parent.getFoldersByName(nom) : DriveApp.getFoldersByName(nom);
+  return it.hasNext() ? it.next() : (parent ? parent.createFolder(nom) : DriveApp.createFolder(nom));
+}
+function dossierAttente_() { return dossierDrive_('En attente', dossierDrive_(DOSSIER_FICHIERS)); }
+
+// Un fichier arrive du site (avant l'envoi de la fiche) : on le range « en attente » dans le Drive.
+function recevoirFichier_(x) {
+  const cache = CacheService.getScriptCache();
+  const n = Number(cache.get('fichiers-total') || 0);
+  if (n >= 60) return reponse_({ ok: false, erreur: 'trop' });
+  cache.put('fichiers-total', String(n + 1), 3600);
+  const type = texte_(x.type, 120);
+  if (!TYPES_FICHIERS.test(type)) return reponse_({ ok: false, erreur: 'type' });
+  const nom = texte_(x.nom, 120).replace(/[\\/:*?"<>|]/g, '-') || 'fichier';
+  const octets = Utilities.base64Decode(String(x.data || ''));
+  if (!octets.length || octets.length > FICHIER_MAX) return reponse_({ ok: false, erreur: 'taille' });
+  const fichier = dossierAttente_().createFile(Utilities.newBlob(octets, type, nom));
+  return reponse_({ ok: true, id: fichier.getId(), nom: nom });
+}
+
+// Au moment de l'envoi : ne garde que les fichiers vraiment envoyés par le site (dossier « En attente »)
+// ou déjà attachés à cette fiche, puis les range dans un dossier au nom de la fiche.
+function rangerFichiers_(f, dejaLa) {
+  const attente = dossierAttente_().getId(), garde = [];
+  let dossier = null;
+  (f.fichiers || []).forEach(x => {
+    try {
+      const fichier = DriveApp.getFileById(x.id);
+      const parents = fichier.getParents(), ids = [];
+      while (parents.hasNext()) ids.push(parents.next().getId());
+      if (ids.indexOf(attente) < 0 && dejaLa.indexOf(x.id) < 0) return;
+      if (ids.indexOf(attente) >= 0) {
+        dossier = dossier || dossierDrive_((f.date || 'sans-date') + ' – ' + (f.titre || f.contact.noms || 'Fiche').replace(/[\\/:*?"<>|]/g, '-'), dossierDrive_(DOSSIER_FICHIERS));
+        fichier.moveTo(dossier);
+      }
+      garde.push({ id: x.id, nom: x.nom || fichier.getName() });
+    } catch (err) { console.error('Fichier ignoré : ' + err); }
+  });
+  f.fichiers = garde;
+}
 
 const SITE_MARIAGE = 'https://aerobic-collective.fr/mariage.html';
 // Colonnes qu'une modification par le client ne touche jamais (ton suivi à toi).
@@ -88,11 +136,13 @@ function doPost(e) {
   if (!lock.tryLock(20000)) return reponse_({ ok: false });
   try {
     const brut = (e && e.postData && e.postData.contents) || '';
-    if (brut.length > 60000) return reponse_({ ok: false });            // envoi anormalement gros
+    if (brut.length > 15000000) return reponse_({ ok: false });         // envoi anormalement gros
     const brutObj = JSON.parse(brut) || {};
     if (brutObj.site_web) return reponse_({ ok: true });                 // piège à robots (champ invisible rempli)
     if (brutObj.kind === 'lien') return demanderLien_(brutObj);          // « Retrouver ma fiche » : envoie un lien par mail
     if (brutObj.kind === 'ouvrir') return ouvrirFiche_(brutObj);         // le client clique sur le lien reçu
+    if (brutObj.kind === 'fichier') return recevoirFichier_(brutObj);    // un fichier ou une photo joint à la fiche
+    if (brut.length > 60000) return reponse_({ ok: false });            // une fiche seule reste petite
     const jeton = texte_(brutObj.jeton, 100);
     const f = nettoyer_(brutObj);
     if (!autoriser_(f.kind === 'devis' ? f.mail : (f.contact || {}).mail)) return reponse_({ ok: false });
@@ -117,6 +167,14 @@ function doPost(e) {
     } else {
       f._id = Utilities.getUuid();
     }
+    let dejaLa = [];
+    if (ligneExistante) {
+      try {
+        const t = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+        dejaLa = (JSON.parse(sheet.getRange(ligneExistante, t.indexOf('Données') + 1).getValue() || '{}').fichiers || []).map(x => x.id);
+      } catch (err) { }
+    }
+    rangerFichiers_(f, dejaLa);
     const html = ficheHtml_(f);
     const pdf = fichePdf_(f, html);           // crée la fiche PDF et la range dans le Drive
     const valeurs = COLONNES.map(([, get]) => cellule_(get(f)));
@@ -168,6 +226,8 @@ function nettoyer_(x) {
   f.temoin = sous(x.temoin, ['nom', 'tel', 'mail']);
   const m = x.musique && typeof x.musique === 'object' ? x.musique : {};
   f.musique = sous(m, ['entree', 'bal', 'gateau', 'incontournables', 'interdits']);
+  f.fichiers = (Array.isArray(x.fichiers) ? x.fichiers : []).slice(0, 10)
+    .map(o => ({ id: texte_(o && o.id, 100), nom: texte_(o && o.nom, 120) })).filter(o => /^[\w-]{10,}$/.test(o.id));
   f.musique.genres = (Array.isArray(m.genres) ? m.genres : []).slice(0, 20)
     .map(g => ({ g: texte_(g && g.g, 40), txt: texte_(g && g.txt, 2000) })).filter(g => GENRES.includes(g.g));
   return f;
@@ -289,7 +349,9 @@ function notifier_(f, html, pdf) {
   const sujet = ligne_((f._modif ? 'Fiche modifiée par le client : ' : 'Nouvelle fiche client : ') + nom + ' (' + dateCourte_(f.date) + ')');
   const lienSheet = SpreadsheetApp.getActiveSpreadsheet().getUrl();
   const opts = {
-    htmlBody: html + '<p style="font:13px Arial,sans-serif;color:#777;margin:18px 0 0">Toutes les fiches : <a href="' + lienSheet + '">ouvrir le Google Sheet</a>' +
+    htmlBody: html + ((f.fichiers || []).length ? '<p style="font:14px Arial,sans-serif;margin:18px 0 0"><b>Fichiers joints :</b><br>' +
+      f.fichiers.map(x => '<a href="https://drive.google.com/file/d/' + x.id + '/view">' + esc_(x.nom) + '</a>').join('<br>') + '</p>' : '') +
+      '<p style="font:13px Arial,sans-serif;color:#777;margin:18px 0 0">Toutes les fiches : <a href="' + lienSheet + '">ouvrir le Google Sheet</a>' +
       (pdf ? ' · <a href="' + pdf.getUrl() + '">la fiche PDF dans le Drive</a>' : '') + '</p>',
     attachments: pdf ? [pdf.getBlob()] : [],
     name: 'Site Aerobic Collective',
@@ -416,6 +478,7 @@ function ficheHtml_(f) {
       ligne('Les incontournables', m.incontournables) + ligne('Les interdits', m.interdits) + genres) +
     (f.feuilleRoute ? bloc('Feuille de route', '<tr><td style="padding:10px 12px;line-height:1.6">' + esc_(f.feuilleRoute) + '</td></tr>') : '') +
     (f.remarques ? bloc('Infos supplémentaires ou remarques', '<tr><td style="padding:10px 12px;line-height:1.6">' + esc_(f.remarques) + '</td></tr>') : '') +
+    ((f.fichiers || []).length ? bloc('Fichiers joints', '<tr><td style="padding:10px 12px;line-height:1.6">' + f.fichiers.map(x => esc_(x.nom)).join('<br>') + '</td></tr>') : '') +
     '</div>';
 }
 
