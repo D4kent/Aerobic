@@ -1226,3 +1226,8 @@ mask-image:linear-gradient(180deg,transparent 0,#000 34px,#000 calc(100% - 40px)
 .set .tl li.partie button{font-family:"Mr Dafoe",cursive;font-size:28px;color:var(--pink2);text-shadow:0 0 10px #ff2d9566;padding:14px 6px 4px;line-height:1}
 .set .tl li.partie button:hover{background:none;color:var(--pink)}
 .set .tl li.partie:not(:first-child){margin-top:10px;border-top:1px solid var(--line)}
+/* Mobile : voile de la bannière qui se fond dans le fond étoilé (plus de coupure en bas) */
+@media(max-width:760px){
+.hero::after{background:linear-gradient(180deg,#161618a6 0,#161618cc 45%,#16161899 75%,#16161800 100%)}
+.hero::before{display:none}
+}
