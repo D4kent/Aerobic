@@ -646,6 +646,7 @@ function testerFiche() {
   };
   f.texte = 'Fiche de test';
   f._test = true;
+  f._id = Utilities.getUuid();   // permet aussi de tester « Recevoir le lien » avec ton adresse
   const html = ficheHtml_(f);
   const pdf = fichePdf_(f, html);
   feuille_().appendRow(COLONNES.map(([, get]) => { const v = get(f); return v == null ? '' : v; }));

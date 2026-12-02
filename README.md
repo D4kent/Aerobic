@@ -4,7 +4,7 @@ Site vitrine d'Aerobic Collective (Aymeric & Vivien, DJ's pour mariages, soirée
 
 - `index.html` : la page d'accueil DJ (collectif, styles, soirées, lieux & pros, booking)
 - `mariage.html` : la page dédiée aux mariages (portfolio, lieux, déroulé) + la demande de devis (`mariage.html#devis`) et le dossier client (`mariage.html#dossier`)
-- `style.css` : la feuille de style commune aux deux pages (après une modif, change le `?v=` dans les deux pages pour vider le cache)
+- `style.css` : la feuille de style commune aux pages (après une modif, change le `?v=` dans les deux pages pour vider le cache)
 - `app.js` : formulaires (brouillon automatique, envoi), portfolio, lecteur de sets, animations
 - `sets.js` : **la liste de vos enregistrements DJ** (exemples en commentaire dedans)
 - `fonts/` : les polices (Archivo, Mr Dafoe) hébergées sur le site, sans passer par Google Fonts
@@ -81,3 +81,6 @@ Ce dépôt est public : n'y mets jamais de fiches clients (noms, téléphones, m
 - Ils sont envoyés tout de suite dans ton Google Drive (dossier « Aerobic – Fichiers clients / En attente »), puis rangés dans un dossier au nom de la fiche à l'envoi.
 - Les liens apparaissent dans la colonne « Fichiers » du Sheet et dans ton mail de notification. Rien n'est public.
 - Les fichiers restés dans « En attente » viennent de fiches jamais envoyées : tu peux les supprimer de temps en temps.
+
+## Bannière vidéo
+- `img/header.mp4` (ordinateur) et `img/header-mobile.mp4` (téléphone, plus léger) : le navigateur choisit tout seul selon la largeur de l'écran.
