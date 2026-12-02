@@ -159,6 +159,55 @@
     lb.addEventListener('close', () => { $('#lbMedia').innerHTML = ''; });
   }
 
+  /* Nos sets : lecteur MP3 maison + Mixcloud / SoundCloud */
+  const setsList = $('#setsList');
+  if (setsList) {
+    const SETS = (window.AEROBIC_SETS || []).filter(x => x && x.titre);
+    const fmtT = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, '0'); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + ss; };
+    const meta = x => [x.lieu, x.date ? fmtDate(x.date).replace(/^\w+ /, '') : '', x.duree].filter(Boolean).map(esc).join(' · ');
+    if (!SETS.length) {
+      setsList.innerHTML = '<div class="vide"><span class="neon">Bientôt</span><p style="margin:0;color:var(--mute)">Nos premiers enregistrements arrivent très vite. En attendant, venez nous écouter en vrai.</p></div>';
+    } else {
+      const embedSrc = x => {
+        const u = String(x.url || '');
+        if (x.type === 'mixcloud' && /^https:\/\/(www\.)?mixcloud\.com\//.test(u)) return 'https://player-widget.mixcloud.com/widget/iframe/?hide_cover=1&light=0&feed=' + encodeURIComponent(u.replace(/^https:\/\/(www\.)?mixcloud\.com/, ''));
+        if (x.type === 'soundcloud' && /^https:\/\/(www\.)?soundcloud\.com\//.test(u)) return 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(u) + '&color=%23ff4fa8&visual=false&show_comments=false';
+        return '';
+      };
+      setsList.innerHTML = SETS.map((x, i) => {
+        if (x.type === 'mp3') return `<article class="set rv" data-i="${i}"><button class="play" type="button" aria-label="Lire ${esc(x.titre)}">▶</button>
+          <div><h3>${esc(x.titre)}<span class="eqi" aria-hidden="true"><b></b><b></b><b></b></span></h3><div class="meta">${meta(x)}</div></div>
+          <span class="t">0:00</span><div class="bar" role="slider" aria-label="Position dans le set" tabindex="0"><i></i></div></article>`;
+        const src = embedSrc(x);
+        return src ? `<article class="set embed rv"><div><h3>${esc(x.titre)}</h3><div class="meta">${meta(x)}</div></div><iframe src="${esc(src)}" loading="lazy" allow="autoplay" title="${esc(x.titre)}"></iframe></article>` : '';
+      }).join('');
+      const audio = new Audio(); audio.preload = 'none'; let cur = -1;
+      const card = i => setsList.querySelector(`.set[data-i="${i}"]`);
+      const majUI = () => {
+        $$('#setsList .set[data-i]').forEach(c => { const on = +c.dataset.i === cur && !audio.paused; c.classList.toggle('on', on); c.querySelector('.play').textContent = on ? '❚❚' : '▶'; });
+        const c = card(cur); if (!c) return;
+        c.querySelector('.bar i').style.width = (audio.duration ? audio.currentTime / audio.duration * 100 : 0) + '%';
+        c.querySelector('.t').textContent = fmtT(audio.currentTime) + (audio.duration ? ' / ' + fmtT(audio.duration) : '');
+      };
+      ['play', 'pause', 'timeupdate', 'loadedmetadata', 'ended'].forEach(ev => audio.addEventListener(ev, majUI));
+      setsList.addEventListener('click', e => {
+        const c = e.target.closest('.set[data-i]'); if (!c) return;
+        const i = +c.dataset.i;
+        if (e.target.closest('.play')) {
+          if (cur !== i) { cur = i; audio.src = SETS[i].src; }
+          audio.paused ? audio.play().catch(() => toast('Lecture impossible pour ce fichier.')) : audio.pause();
+        } else if (e.target.closest('.bar') && cur === i && audio.duration) {
+          const r = c.querySelector('.bar').getBoundingClientRect();
+          audio.currentTime = (e.clientX - r.left) / r.width * audio.duration;
+        }
+      });
+      setsList.addEventListener('keydown', e => {
+        if (!e.target.classList.contains('bar') || !audio.duration) return;
+        if (e.key === 'ArrowRight') audio.currentTime += 30; if (e.key === 'ArrowLeft') audio.currentTime -= 30;
+      });
+    }
+  }
+
   /* Apparition des blocs au défilement (avec un petit décalage en cascade) */
   {
     $$('#pf button, .lieux > div, .steps > .step, .cards > .card').forEach((el, i, all) => {
