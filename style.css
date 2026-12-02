@@ -1120,26 +1120,34 @@ mask-image:linear-gradient(180deg,transparent 0,#000 34px,#000 calc(100% - 40px)
 .hero::before{display:none}
 }
 
-/* Mini-lecteur dans la barre du haut : apparaît à côté d'« Aerobic » quand un set tourne et que sa carte n'est pas à l'écran */
-.mini{display:flex;align-items:center;gap:10px;position:relative;max-width:0;opacity:0;overflow:hidden;pointer-events:none;
-transition:max-width .45s cubic-bezier(.2,.8,.2,1),opacity .3s;padding:4px 0 6px}
-.mini.vu{max-width:300px;opacity:1;pointer-events:auto}
-.mini .play{flex:none;position:relative;width:34px;height:34px;border-radius:50%;border:0;background:var(--pink);cursor:pointer;font-size:0;transition:box-shadow .25s,background .25s}
-.mini .play::before,.mini .play::after{content:"";position:absolute;top:50%;left:50%;width:12px;height:14px;margin:-7px 0 0 -5px;background:#fff;
+/* Mini-lecteur dans la barre du haut : une petite gélule à côté d'« Aerobic », visible quand un set tourne et que sa carte n'est pas à l'écran */
+.mini{display:flex;align-items:center;gap:10px;position:relative;margin-left:22px;max-width:0;opacity:0;overflow:hidden;pointer-events:none;
+padding:5px 14px 5px 5px;border-radius:999px;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ff4fa84d,0 0 18px #ff2d9522;
+transition:max-width .5s cubic-bezier(.2,.8,.2,1),opacity .35s,margin .5s}
+.mini.vu{max-width:330px;opacity:1;pointer-events:auto}
+.mini:not(.vu){margin-left:0;padding-right:0}
+.mini .play{flex:none;position:relative;width:32px;height:32px;border-radius:50%;border:0;background:var(--pink);cursor:pointer;font-size:0;transition:box-shadow .25s,background .25s}
+.mini .play::before,.mini .play::after{content:"";position:absolute;top:50%;left:50%;width:11px;height:13px;margin:-6.5px 0 0 -4.5px;background:#fff;
 transition:clip-path .28s cubic-bezier(.4,0,.2,1),margin .28s}
 .mini .play::before{clip-path:polygon(0 0,50% 25%,50% 75%,0 100%)}
 .mini .play::after{clip-path:polygon(50% 25%,100% 50%,100% 50%,50% 75%)}
-.mini.on .play::before,.mini.on .play::after{margin-left:-6px}
+.mini.on .play::before,.mini.on .play::after{margin-left:-5.5px}
 .mini.on .play::before{clip-path:polygon(0 0,36% 0,36% 100%,0 100%)}
 .mini.on .play::after{clip-path:polygon(64% 0,100% 0,100% 100%,64% 100%)}
-.mini .play:hover{box-shadow:0 0 0 5px #ff4fa833,0 0 18px #ff2d9566;background:#ff5fb2}
+.mini .play:hover{box-shadow:0 0 0 4px #ff4fa833,0 0 16px #ff2d9566;background:#ff5fb2}
 .mini.attente .play{animation:attente 1s ease-in-out infinite}
-.mini .mtxt{display:flex;flex-direction:column;min-width:0;text-decoration:none;color:#fff;line-height:1.15}
-.mini .mtxt b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
-.mini .mtxt span{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
-.mini .mbar{position:absolute;left:44px;right:0;bottom:1px;height:2px;background:#ffffff1f;border-radius:2px;overflow:hidden}
-.mini .mbar i{display:block;height:100%;width:0;background:var(--pink)}
-@media(max-width:760px){.mini.vu{max-width:46px}.mini .mtxt,.mini .mbar{display:none}}
+.mini .mtxt{display:flex;flex-direction:column;min-width:0;width:220px;text-decoration:none;color:#fff;line-height:1.2}
+.mini .defile{display:block;overflow:hidden;white-space:nowrap;
+-webkit-mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 14px),transparent)}
+.mini .defile b{display:inline-block;font-size:13px;font-weight:700;padding-left:6px}
+.mini .defile b.long{animation:defile 10s ease-in-out infinite alternate}
+@keyframes defile{0%,15%{transform:none}85%,100%{transform:translateX(var(--d))}}
+.mini .mt{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px}
+.mini .mbar{position:absolute;left:46px;right:16px;bottom:3px;height:2px;background:#ffffff14;border-radius:2px;overflow:hidden}
+.mini .mbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),#ff8fcb)}
+/* Téléphone : juste le bouton rond, entouré d'un anneau qui montre l'avancée du set */
+@media(max-width:760px){.mini{margin-left:14px;padding:3px;box-shadow:0 0 14px #ff2d9533;background:conic-gradient(var(--pink) calc(var(--p,0) * 1%),#ffffff26 0)}
+.mini.vu{max-width:46px}.mini:not(.vu){padding:3px}.mini .mtxt,.mini .mbar{display:none}}
 nav.top .brand{display:inline-block;white-space:nowrap}
 
 /* Bannière : une seule vidéo (le dancefloor sous chapiteau), étalonnée rose / violet, en boucle sans coupure */

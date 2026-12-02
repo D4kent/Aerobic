@@ -49,31 +49,46 @@
     L.temps = () => L.cur < 0 ? 0 : L.offset() + (audio.currentTime || 0);
     L.charger = (p, t) => { L.part = p; audio.src = parts(TOUS[L.cur])[p].src; if (t) audio.addEventListener('loadedmetadata', () => { audio.currentTime = t; }, { once: true }); };
     L.choisir = i => { if (L.cur !== i) { audio.pause(); L.cur = i; L.charger(0); } };
-    // fondu(d) : le son monte de 0 au volume normal en d secondes (8 s au bouton play, très court ailleurs)
-    let ctx, gain;
+    // Fondus en douceur : la courbe du volume suit un quart de sinusoïde (ni début ni fin brusques)
+    let ctx, gain, tour = 0;                               // tour : chaque nouvelle action annule les fondus en cours
+    const brancher = () => {
+      if (IOS) return false;                               // iPhone/iPad : on laisse le son hors Web Audio pour qu'il continue écran verrouillé
+      if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); gain = ctx.createGain(); ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination); }
+      if (ctx.state === 'suspended') ctx.resume();
+      return true;
+    };
+    const courbe = (de, a, d) => {
+      const t = ctx.currentTime, n = 64, c = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const k = i / (n - 1); c[i] = Math.max(0.0001, de + (a - de) * (0.5 - 0.5 * Math.cos(Math.PI * k))); }
+      gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), t);
+      gain.gain.setValueCurveAtTime(c, t + 0.005, d);
+    };
+    // fondu(d) : le son monte jusqu'au volume normal en d secondes (8 s au bouton play)
     L.fondu = (d = 8) => {
-      try {
-        if (IOS) return;                                  // iPhone/iPad : on laisse le son hors Web Audio pour qu'il continue écran verrouillé
-        if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); gain = ctx.createGain(); ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination); }
-        if (ctx.state === 'suspended') ctx.resume();
-        const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(1, t + d);
-      } catch (e) {
+      try { if (!brancher()) return; courbe(0.0001, 1, d); }
+      catch (e) {
         const t0 = performance.now(); audio.volume = 0;
-        const pas = now => { const k = Math.min(1, (now - t0) / (d * 1000)); audio.volume = k * k; if (k < 1 && !audio.paused) requestAnimationFrame(pas); else audio.volume = 1; };
+        const pas = now => { const k = Math.min(1, (now - t0) / (d * 1000)); audio.volume = Math.sin(k * Math.PI / 2); if (k < 1 && !audio.paused) requestAnimationFrame(pas); else audio.volume = 1; };
         requestAnimationFrame(pas);
       }
     };
-    // fondu de sortie rapide (dur secondes), puis l'action ; avec reprise : petit fondu d'entrée derrière
-    const sortie = (dur, action, reprise) => {
-      if (audio.paused || !ctx) { action(); return; }
-      try {
-        const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), t);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      } catch { }
-      setTimeout(() => { action(); if (reprise) L.fondu(0.7); }, dur * 1000 + 10);
+    // Après un saut : on attend que le son soit vraiment là (sinon le début arrive d'un coup), puis il remonte doucement
+    const reprendre = (moi, d) => {
+      let fait = false;
+      const go = () => { if (fait || moi !== tour) return; fait = true; L.fondu(d); };
+      audio.addEventListener('playing', go, { once: true }); audio.addEventListener('seeked', () => setTimeout(go, 60), { once: true });
+      setTimeout(go, 1800);
     };
-    L.couper = action => sortie(0.12, action);            // pause, changement de set
-    L.sauter = action => sortie(0.15, action, true);      // saut dans le set
+    L.reprendre = d => reprendre(++tour, d);
+    // sortie : le son descend en douceur (dur secondes), puis l'action ; avec reprise, il remonte quand le son revient
+    const sortie = (dur, action, reprise) => {
+      const moi = ++tour;
+      if (audio.paused || !ctx || IOS) { action(); if (reprise) reprendre(moi, 1.2); return; }
+      try { courbe(Math.max(gain.gain.value, 0.0001), 0.0001, dur); } catch { }
+      setTimeout(() => { if (moi !== tour) return; action(); if (reprise) reprendre(moi, 1.2); }, dur * 1000 + 20);
+    };
+    L.couper = action => sortie(0.35, action);            // pause, changement de set
+    L.sauter = action => sortie(0.4, action, true);       // saut dans le set (barre, tracklist, ±30 s)
     // place la lecture à t (si le fichier n'est pas encore chargé, on attend qu'il le soit)
     const poser = t => { if (audio.readyState < 1) audio.addEventListener('loadedmetadata', () => { audio.currentTime = t; }, { once: true }); else audio.currentTime = t; };
     L.allerA = t => {
@@ -96,7 +111,7 @@
     };
     // Morceau de la tracklist
     L.piste = (i, t) => {
-      const demarrer = () => { L.choisir(i); L.allerA(t); L.attente = true; L.fondu(0.7); L.maj(); audio.play().catch(() => toast('Lecture impossible pour ce fichier.')); };
+      const demarrer = () => { L.choisir(i); L.allerA(t); L.attente = true; brancher(); try { courbe(0.0001, 0.0001, 0.01); } catch { } L.reprendre(1.2); L.maj(); audio.play().catch(() => toast('Lecture impossible pour ce fichier.')); };
       if (audio.paused) demarrer();
       else if (L.cur !== i) L.couper(demarrer);
       else L.sauter(() => L.allerA(t));
@@ -145,7 +160,7 @@
 
   /* Mini-lecteur dans la barre du haut, à côté d'« Aerobic » : visible quand un set tourne et que sa carte n'est pas à l'écran */
   const mini = document.createElement('div'); mini.className = 'mini';
-  mini.innerHTML = '<button type="button" class="play" aria-label="Lecture"></button><a class="mtxt" href="#sets"><b></b><span></span></a><i class="mbar"><i></i></i>';
+  mini.innerHTML = '<button type="button" class="play" aria-label="Lecture"></button><a class="mtxt" href="#sets"><span class="defile"><b></b></span><span class="mt"></span></a><i class="mbar"><i></i></i>';
   const placerMini = () => { const b = $('nav.top .brand'); if (b && mini.previousElementSibling !== b) b.after(mini); };
   placerMini();
   function miniMaj() {
@@ -153,9 +168,22 @@
     const x = TOUS[L.cur], T = L.total(), t = L.temps(), on = L.joue();
     mini.classList.toggle('on', on); mini.classList.toggle('attente', L.attente);
     mini.querySelector('.play').setAttribute('aria-label', (on ? 'Pause : ' : 'Lire ') + x.titre);
-    mini.querySelector('b').textContent = x.titre;
-    mini.querySelector('span').textContent = fmtT(t) + (T ? ' / ' + fmtT(T) : '');
-    mini.querySelector('.mbar i').style.width = (T ? t / T * 100 : 0) + '%';
+    // ligne du haut : le morceau en cours (d'après la tracklist), sinon le nom du set ; elle défile si elle est trop longue
+    const ps = x.pistes || []; let morceau = '';
+    ps.forEach(p => { if (!p.partie && t >= p.t) morceau = p.titre; });
+    const ligne = morceau || x.titre;
+    const bb = mini.querySelector('b');
+    if (bb.textContent !== ligne) {
+      bb.textContent = ligne; mini.querySelector('.defile').title = ligne;
+      requestAnimationFrame(() => {
+        const boite = mini.querySelector('.defile'), trop = bb.scrollWidth - boite.clientWidth;
+        bb.style.setProperty('--d', trop > 4 ? -(trop + 12) + 'px' : '0px');
+        bb.style.animationDuration = Math.max(6, (trop + 12) / 22 + 3) + 's';
+        bb.classList.toggle('long', trop > 4);
+      });
+    }
+    mini.querySelector('.mt').textContent = (morceau ? x.titre + ' · ' : '') + fmtT(t) + (T ? ' / ' + fmtT(T) : '');
+    mini.querySelector('.mbar i').style.width = (T ? t / T * 100 : 0) + '%'; mini.style.setProperty('--p', T ? (t / T * 100).toFixed(2) : 0);
     const c = document.querySelector(`#setsList .set[data-i="${L.cur}"]`), r = c?.getBoundingClientRect();
     const carteVisible = r && $('#vSite')?.classList.contains('on') && r.bottom > 70 && r.top < innerHeight;
     mini.classList.toggle('vu', !carteVisible); mini.inert = !!carteVisible;
