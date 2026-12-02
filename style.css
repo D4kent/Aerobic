@@ -1130,3 +1130,4 @@ transition:clip-path .28s cubic-bezier(.4,0,.2,1),margin .28s}
 .mini .mbar{position:absolute;left:44px;right:0;bottom:1px;height:2px;background:#ffffff1f;border-radius:2px;overflow:hidden}
 .mini .mbar i{display:block;height:100%;width:0;background:var(--pink)}
 @media(max-width:760px){.mini.vu{max-width:46px}.mini .mtxt,.mini .mbar{display:none}}
+nav.top .brand{display:inline-block;white-space:nowrap}

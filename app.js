@@ -100,6 +100,21 @@
       else L.sauter(() => L.allerA(t));
     };
     L.maj = () => { L.pageMaj(); miniMaj(); };
+    // Fin du set : le son descend doucement sur les 12 dernières secondes
+    const FIN = 12; let finFondu = false;
+    audio.addEventListener('timeupdate', () => {
+      if (finFondu || !ctx || L.cur < 0 || L.part !== parts(TOUS[L.cur]).length - 1 || !audio.duration) return;
+      const reste = audio.duration - audio.currentTime;
+      if (reste > FIN || reste <= 0) return;
+      finFondu = true;
+      try {
+        const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + reste);
+      } catch { }
+    });
+    audio.addEventListener('seeking', () => { finFondu = false; });
+    audio.addEventListener('emptied', () => { finFondu = false; });
+    audio.addEventListener('play', () => { finFondu = false; });
     ['play', 'pause', 'timeupdate', 'loadedmetadata'].forEach(ev => audio.addEventListener(ev, () => L.maj()));
     audio.addEventListener('playing', () => { L.attente = false; L.maj(); });
     audio.addEventListener('waiting', () => { L.attente = true; L.maj(); });
@@ -532,7 +547,20 @@
     if (doux) [...nLiens.children].forEach((a, k) => a.animate(
       [{ opacity: 0, transform: `translateX(${dx * 34}px)`, filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
       { duration: 420, delay: 40 + k * 55, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
-    if (doux) nav.querySelector('.brand').animate([{ textShadow: '0 0 30px #ff2d95, 0 0 6px #fff' }, { textShadow: '0 0 10px #ff2d9566' }], { duration: 700, easing: 'ease-out' });
+    // « Aerobic » en haut à gauche devient « Accueil » sur la page mariage (et inversement) ; le mini-lecteur glisse avec
+    const brand = nav.querySelector('.brand'), nBrand = nNav.querySelector('.brand');
+    if (brand.textContent !== nBrand.textContent) (async () => {
+      if (doux) {
+        const w0 = brand.getBoundingClientRect().width;
+        await brand.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(6px)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => { });
+        brand.textContent = nBrand.textContent; brand.setAttribute('aria-label', nBrand.getAttribute('aria-label') || nBrand.textContent);
+        const w1 = brand.getBoundingClientRect().width;
+        brand.getAnimations().forEach(a => a.cancel());
+        brand.animate([{ width: w0 + 'px', opacity: 0, filter: 'blur(6px)', transform: `translateY(${dx * 6}px)` },
+                       { width: w1 + 'px', opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        brand.animate([{ textShadow: '0 0 30px #ff2d95, 0 0 6px #fff' }, { textShadow: '0 0 10px #ff2d9566' }], { duration: 900, easing: 'ease-out' });
+      } else brand.textContent = nBrand.textContent;
+    })();
     const ref = document.querySelector('body > script');
     [...doc.body.children].filter(el => !el.matches('nav.top, script')).forEach(el => {
       const n = document.importNode(el, true); document.body.insertBefore(n, ref);
