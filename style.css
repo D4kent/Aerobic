@@ -1,13 +1,13 @@
 /* Aerobic Collective — feuille de style commune (accueil + mariage)
-   Couleurs : nuit aubergine #1b1420, néon rose #ff4fa8 / #ff8fcb
+   Couleurs : nuit aubergine #161618, néon rose #ff4fa8 / #ff8fcb
    Polices : Archivo (textes), Mr Dafoe (néon) */
 @font-face{font-family:Archivo;font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:block;src:url(fonts/archivo.woff2) format("woff2")}
 @font-face{font-family:"Mr Dafoe";font-style:normal;font-weight:400;font-display:block;src:url(fonts/mr-dafoe.woff2) format("woff2")}
 
 :root {
   color-scheme: dark;
-  --bg: #1b1420;
-  --bg2: #251a2d;
+  --bg: #161618;
+  --bg2: #1e1d21;
   --ink: #fbeef6;
   --mute: #c9b4c8;
   --pink: #ff4fa8;
@@ -16,7 +16,7 @@
   --green: #68b97a;
   --cream: #ffe8c6;
   --line: #ffffff1f;
-  --card: #2c2034
+  --card: #232226e6
 }
 * {
   box-sizing: border-box;
@@ -116,7 +116,7 @@ nav.top {
   align-items: center;
   gap: 18px;
   padding: 10px max(5vw,16px);
-  background: #1b1420e6;
+  background: #161618e6;
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line)
 }
@@ -160,7 +160,7 @@ nav.top .links a:hover {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg,#1b142066,#1b1420cc 80%,#1b1420)
+  background: linear-gradient(180deg,#16161866,#161618cc 80%,#161618)
 }
 .hero-in {
   display: grid;
@@ -237,7 +237,7 @@ nav.top .links a:hover {
     mask-image: linear-gradient(180deg,#000 70%,transparent)
   }
   .hero::after {
-    background: linear-gradient(180deg,#1b1420aa,#1b1420d9 70%,#1b1420)
+    background: linear-gradient(180deg,#161618aa,#161618d9 70%,#161618)
   }
 }
 @media (prefers-reduced-motion:reduce) {
@@ -1035,7 +1035,7 @@ nav.top .brand {
   width: auto
 }
 .lb::backdrop {
-  background: #0e0a12f0
+  background: #0c0c0df0
 }
 #lbMedia::after {
   content: "";
@@ -1099,7 +1099,7 @@ nav.top .links a.opt{padding:8px 2px}
 .hero .fgv{right:7%;width:min(60%,860px);
 -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 68%,transparent 100%),linear-gradient(180deg,#000 75%,transparent);
 mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 68%,transparent 100%),linear-gradient(180deg,#000 75%,transparent)}
-.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 90% at 30% 50%,transparent 55%,#0d0a10cc 100%)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 90% at 30% 50%,transparent 55%,#0c0c0dcc 100%)}
 }
 /* « Ce qu'on joue » : plus de coupures nettes, photo vignettée */
 .son{background:linear-gradient(180deg,var(--bg2) 0,var(--bg) 26%,var(--bg) 74%,var(--bg2) 100%)}
@@ -1125,10 +1125,10 @@ nav.top .links a.opt::after{background:var(--green)}
 .hero .fgv{left:0;right:0;width:100%;object-position:center 45%;
 -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 90%,transparent 100%),linear-gradient(180deg,#000 72%,transparent);
 mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 90%,transparent 100%),linear-gradient(180deg,#000 72%,transparent)}
-.hero::after{background:linear-gradient(90deg,#1b1420e0 0,#1b1420a8 32%,#1b142033 58%,transparent 72%)}}
+.hero::after{background:linear-gradient(90deg,#161618e0 0,#161618a8 32%,#16161833 58%,transparent 72%)}}
 /* Barre du haut : bord inférieur fondu au lieu d'un trait */
 nav.top{border-bottom:0}
-nav.top::after{content:"";position:absolute;left:0;right:0;top:100%;height:26px;pointer-events:none;background:linear-gradient(180deg,#1b1420e6,#1b142000)}
+nav.top::after{content:"";position:absolute;left:0;right:0;top:100%;height:26px;pointer-events:none;background:linear-gradient(180deg,#161618e6,#16161800)}
 .hero{background:linear-gradient(180deg,var(--bg) 78%,var(--bg2))}
 /* Bannière au format cinémascope (2.39:1), bandes noires en haut et en bas */
 @media(min-width:761px){
@@ -1142,3 +1142,10 @@ background:linear-gradient(135deg,#7a64d8 0%,#2a1d4d 50%,#3e8f6c 100%) fixed;mix
 /* Logo de la barre : lueur animée sur le texte (un filtre animé dessinait un rectangle visible sur la barre floutée) */
 @keyframes glowtxt{0%,100%{text-shadow:0 0 10px #ff2d9566}50%{text-shadow:0 0 22px #ff2d95cc,0 0 4px #ff2d95}}
 nav.top .brand{animation:glowtxt 3s ease-in-out infinite;filter:none}
+
+/* Fond du site : noir granuleux, comme les illustrations */
+body{background:#161618 url(img/grain.webp) 0 0/400px repeat}
+.band,.hero,.son{background:transparent!important}
+.photo.illu{border-radius:0;overflow:visible}
+.photo.illu img{aspect-ratio:1/1;object-fit:contain;
+-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent 100%);mask-image:radial-gradient(closest-side,#000 82%,transparent 100%)}
