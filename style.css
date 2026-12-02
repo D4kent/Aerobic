@@ -1195,3 +1195,4 @@ mask-composite:intersect}
 .mus .g span:nth-child(5){animation-delay:6s}
 .mus .g span:nth-child(6){animation-delay:7.5s}
 @keyframes genreLit{0%,18%,100%{color:var(--ink);text-shadow:none}4%,12%{color:#ff8fcb;text-shadow:0 0 14px #ff2d9599}}
+@media(min-width:761px){.hero .fgv{object-position:center 85%}}
