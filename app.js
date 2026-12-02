@@ -405,6 +405,21 @@
     $('#dCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#dText').value); toast('Demande copiée'); } catch { $('#dText').select(); } };
   }
 
+  /* Têtes dessinées : de temps en temps, un clin d'œil, un petit sourire, ou celui aux lunettes regarde ailleurs en sifflotant */
+  const duo = $('.duo-wrap');
+  if (duo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const MIMIQUES = { clin: 260, sourire: 1700, siffle: 3400 };
+    let derniere = '';
+    const suivante = () => {
+      if (!duo.isConnected || signal.aborted) return;
+      const choix = Object.keys(MIMIQUES).filter(m => m !== derniere);
+      const m = derniere = choix[Math.floor(Math.random() * choix.length)];
+      if (!document.hidden) { duo.classList.add('fait-' + m); setTimeout(() => duo.classList.remove('fait-' + m), MIMIQUES[m]); }
+      setTimeout(suivante, MIMIQUES[m] + 4000 + Math.random() * 4000);
+    };
+    setTimeout(suivante, 2500);
+  }
+
   /* Nos sets : les cartes de la page (le son, lui, vient du lecteur commun L) */
   const setsList = $('#setsList');
   L.pageMaj = () => { };
