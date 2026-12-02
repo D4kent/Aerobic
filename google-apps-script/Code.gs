@@ -295,7 +295,7 @@ function demanderLien_(x) {
         '<p>Voici votre lien pour retrouver et modifier votre fiche. Il est valable <b>30 minutes</b>.</p>' +
         '<p style="margin:26px 0"><a href="' + lien + '" style="background:#e0177e;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Ouvrir ma fiche</a></p>' +
         '<p style="color:#777;font-size:13px">Vous n\'avez rien demandé ? Ignorez simplement ce mail, personne d\'autre ne peut ouvrir votre fiche.</p>' +
-        '<p>Aymeric &amp; Vivien – Aerobic Collective</p></div>',
+        '<p>L'équipe Aerobic Collective</p></div>',
       body: 'Votre lien pour modifier votre fiche (valable 30 minutes) : ' + lien,
       name: 'Aerobic Collective',
       replyTo: MAIL_NOTIF,
@@ -372,13 +372,13 @@ function confirmerClient_(f, html, pdf) {
     'Vous trouverez ci-dessous le récapitulatif complet, et la même fiche en PDF en pièce jointe.</p>' +
     '<p>Un oubli, un titre à ajouter ou à bannir ? Vous pouvez modifier votre fiche quand vous voulez : <a href="' + SITE_MARIAGE + '#dossier">ouvrez votre dossier</a>, ' +
     'cliquez sur « Retrouver ma fiche » et entrez cette adresse mail, on vous envoie un lien. Ou répondez simplement à ce mail.</p>' +
-    '<p>À très vite sur le dancefloor,<br><b>Aymeric &amp; Vivien</b> – Aerobic Collective<br>06 19 45 56 92</p></div>';
+    '<p>À très vite sur le dancefloor,<br><b>L'équipe Aerobic Collective</b><br>06 19 45 56 92</p></div>';
   try {
     MailApp.sendEmail({
       to: adresses.join(','),
       subject: ligne_((f._test ? '[Aperçu côté couple] ' : '') + (f._modif ? 'Fiche mise à jour – ' : '') + (mariage ? 'Votre fiche mariage' : 'Votre fiche') + ' Aerobic Collective – ' + (f.titre || f.contact.noms || '')),
       htmlBody: intro + html,
-      body: 'Merci, on a bien reçu votre dossier. Le récapitulatif est en pièce jointe (PDF). Un changement ? Répondez à ce mail. Aymeric & Vivien – Aerobic Collective, 06 19 45 56 92',
+      body: 'Merci, on a bien reçu votre dossier. Le récapitulatif est en pièce jointe (PDF). Un changement ? Répondez à ce mail. L'équipe Aerobic Collective, 06 19 45 56 92',
       attachments: pdf ? [pdf.getBlob()] : [],
       name: 'Aerobic Collective',
       replyTo: MAIL_NOTIF,
@@ -406,14 +406,14 @@ function accuserDevis_(d) {
     ligne('Date', d.date ? dateLongue_(d.date) : 'À préciser') + ligne('Lieu et adresse', d.lieu) +
     ligne('Horaires dancefloor', d.horairesDancefloor) + ligne('Votre adresse', d.adresse) + ligne('Votre message', d.message) + '</table>' +
     '<p>Une précision à ajouter ? Répondez simplement à ce mail.</p>' +
-    '<p>À très vite,<br><b>Aymeric &amp; Vivien</b> – Aerobic Collective<br>06 19 45 56 92</p>' +
+    '<p>À très vite,<br><b>L'équipe Aerobic Collective</b><br>06 19 45 56 92</p>' +
     '<p style="font-size:12px;color:#999;border-top:1px solid #eee;padding-top:10px;margin-top:24px">Cet e-mail confirme seulement la bonne réception de votre demande : la date n\'est réservée qu\'à la signature du devis.</p></div>';
   try {
     MailApp.sendEmail({
       to: adresses.join(','),
       subject: (d._test ? '[Aperçu côté client] ' : '') + 'Votre demande de devis Aerobic Collective est bien reçue',
       htmlBody: html,
-      body: 'Merci pour votre demande de devis, elle est bien arrivée. On revient vers vous très vite. Aymeric & Vivien – Aerobic Collective, 06 19 45 56 92',
+      body: 'Merci pour votre demande de devis, elle est bien arrivée. On revient vers vous très vite. L'équipe Aerobic Collective, 06 19 45 56 92',
       name: 'Aerobic Collective',
       replyTo: MAIL_NOTIF,
     });
@@ -463,7 +463,7 @@ function ficheHtml_(f) {
     '<table style="width:100%;border-collapse:collapse;background:' + NUIT + ';color:#fff;border-radius:8px"><tr>' +
     '<td style="padding:18px 20px"><div style="font:italic bold 30px Georgia,serif;color:#ff7cc6">Aerobic</div>' +
     '<div style="font:bold 10px Arial,sans-serif;letter-spacing:6px;color:#fff">COLLECTIVE</div></td>' +
-    '<td style="padding:18px 20px;text-align:right;font:12px Arial,sans-serif;line-height:1.6;color:#e9d7e6">Aymeric Audour<br>06 19 45 56 92<br>Aerobicollective@gmail.com<br>SIRET 807 999 511 00015</td></tr></table>' +
+    '<td style="padding:18px 20px;text-align:right;font:12px Arial,sans-serif;line-height:1.6;color:#e9d7e6">Aerobic Collective<br>06 19 45 56 92<br>Aerobicollective@gmail.com<br>SIRET 807 999 511 00015</td></tr></table>' +
     '<h1 style="font:bold 26px Arial,sans-serif;margin:22px 0 2px;color:' + NUIT + '">' + esc_(f.titre || c.noms || 'Fiche client') + '</h1>' +
     '<div style="font:15px Arial,sans-serif;color:' + ROSE + ';margin-bottom:4px">' + esc_(f.type || '') + ' · ' + esc_(dateLongue_(f.date)) + '</div>' +
     '<div style="font:12px Arial,sans-serif;color:#888">Fiche reçue le ' + Utilities.formatDate(new Date(), 'Europe/Paris', "dd/MM/yyyy 'à' HH:mm") + '</div>' +

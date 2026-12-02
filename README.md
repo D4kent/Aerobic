@@ -1,6 +1,6 @@
 # Aerobic Collective
 
-Site vitrine d'Aerobic Collective (Aymeric & Vivien, DJ's pour mariages, soirées et lieux) avec un **dossier client** en ligne.
+Site vitrine d'Aerobic Collective (collectif de DJ's pour mariages, soirées et lieux) avec un **dossier client** en ligne.
 
 - `index.html` : la page d'accueil DJ (collectif, styles, soirées, lieux & pros, booking)
 - `mariage.html` : la page dédiée aux mariages (sets, lieux, déroulé) + la demande de devis (`mariage.html#devis`) et le dossier client (`mariage.html#dossier`)
