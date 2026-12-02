@@ -1167,3 +1167,4 @@ background:linear-gradient(270deg,#fff 0,#ffe3f2cc 18%,#ff8fcb55 55%,transparent
 }
 .contact .big{overflow-wrap:anywhere;max-width:100%}@media(max-width:420px){.contact .big{font-size:clamp(18px,5.6vw,24px)}}
 @media(max-width:860px){nav.top .links a.opt{padding:11px 0}}
+.btn.small{opacity:1}
