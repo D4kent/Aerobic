@@ -29,6 +29,7 @@ const COLONNES_DEVIS = [
   ['Message', d => d.message],
   ['Prix proposé (€)', d => ''],
   ['Notes internes', d => ''],
+  ['Adresse postale', d => d.adresse],
 ];
 
 const GENRES = ['Folk', 'Rock', 'Disco', 'Electro', "80's", "90's", "2000's", 'Musique du monde', 'Soul / Jazz / Blues', 'Inclassables'];
@@ -108,7 +109,7 @@ function doPost(e) {
 /* ---------- Sécurité : ce qui arrive du site n'est jamais pris tel quel ---------- */
 
 const CHAMPS_FICHE = ['type', 'titre', 'date', 'lieu', 'lieuAdresse', 'nbPersonnes', 'ages', 'horaires', 'formule', 'paiement', 'logistique', 'feuilleRoute', 'remarques', 'texte', 'site_web'];
-const CHAMPS_DEVIS = ['kind', 'noms', 'tel', 'mail', 'lieu', 'horairesDancefloor', 'date', 'message', 'texte', 'site_web'];
+const CHAMPS_DEVIS = ['kind', 'noms', 'tel', 'mail', 'adresse', 'lieu', 'horairesDancefloor', 'date', 'message', 'texte', 'site_web'];
 
 function texte_(v, max) {
   return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').slice(0, max || 3000).trim();
@@ -246,7 +247,7 @@ function accuserDevis_(d) {
     '<table style="width:100%;border-collapse:collapse;font:14px Arial,sans-serif;border:1px solid #eee">' +
     ligne('Vos besoins', (d.prestations || []).join(', ') || 'À définir ensemble') +
     ligne('Date', d.date ? dateLongue_(d.date) : 'À préciser') + ligne('Lieu et adresse', d.lieu) +
-    ligne('Horaires dancefloor', d.horairesDancefloor) + ligne('Votre message', d.message) + '</table>' +
+    ligne('Horaires dancefloor', d.horairesDancefloor) + ligne('Votre adresse', d.adresse) + ligne('Votre message', d.message) + '</table>' +
     '<p>Une précision à ajouter ? Répondez simplement à ce mail.</p>' +
     '<p>À très vite,<br><b>Aymeric &amp; Vivien</b> – Aerobic Collective<br>06 19 45 56 92</p>' +
     '<p style="font-size:12px;color:#999;border-top:1px solid #eee;padding-top:10px;margin-top:24px">Cet e-mail confirme seulement la bonne réception de votre demande : la date n\'est réservée qu\'à la signature du devis.</p></div>';
@@ -266,7 +267,7 @@ function accuserDevis_(d) {
 
 // Pour tester l'accusé de réception : ▶ Exécuter « testerDevis » (tu le reçois sur ta propre adresse).
 function testerDevis() {
-  accuserDevis_({ noms: 'Test – Camille & Léo', mail: MAIL_NOTIF, date: '2027-06-12', lieu: 'Château de Test, 33000 Bordeaux',
+  accuserDevis_({ noms: 'Test – Camille & Léo', mail: MAIL_NOTIF, adresse: '12 rue des Tests, 33000 Bordeaux', date: '2027-06-12', lieu: 'Château de Test, 33000 Bordeaux',
     horairesDancefloor: '23h - 04h', prestations: ['Location matériel', 'Sonorisation cocktail', 'Dancefloor'], message: 'Ceci est un test.', _test: true });
 }
 

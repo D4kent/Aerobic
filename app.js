@@ -108,11 +108,12 @@
     const devisText = d => ['DEMANDE DE DEVIS – AEROBIC COLLECTIVE', '',
       'Besoins : ' + (d.prestations.join(', ') || 'à définir'),
       'Lieu et adresse : ' + (d.lieu || '-'), 'Horaires dancefloor : ' + (d.horairesDancefloor || '-'), 'Date : ' + (fmtDate(d.date) || '-'), '',
-      'Noms : ' + d.noms, 'Téléphone : ' + (d.tel || '-'), 'E-mail : ' + (d.mail || '-'), d.message ? '\nMessage : ' + d.message : ''].join('\n').trim();
+      'Noms : ' + d.noms, 'Téléphone : ' + (d.tel || '-'), 'E-mail : ' + (d.mail || '-'), 'Adresse : ' + (d.adresse || '-'), d.message ? '\nMessage : ' + d.message : ''].join('\n').trim();
     dForm.addEventListener('submit', async e => {
       e.preventDefault();
       const d = readDevis();
       if (!d.noms || !(d.tel || d.mail)) { $('#dMsg').textContent = 'Il nous faut au moins vos noms et un téléphone ou un e-mail.'; dForm.noms.focus(); return; }
+      if (!d.adresse) { $('#dMsg').textContent = 'Il nous faut votre adresse postale pour établir le devis.'; dForm.adresse.focus(); return; }
       d.texte = devisText(d); d.envoyeLe = new Date().toISOString();
       const fallback = () => {
         $('#dText').value = d.texte;
