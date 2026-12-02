@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mariages – Aerobic Collective</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="img/favicon-512.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#1b1420">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Mr+Dafoe&display=swap" rel="stylesheet">
@@ -187,6 +192,14 @@ dialog::backdrop{background:#0009}
 .lieux ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .lieux li b{display:block;font-weight:700}
 .lieux li span{color:var(--mute);font-size:14px}
+.film{position:relative;height:clamp(300px,56vw,680px);overflow:hidden;background:var(--bg)}
+.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent),linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent),linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent);mask-composite:intersect}
+.film .cap{position:absolute;left:max(5vw,16px);bottom:clamp(20px,6vw,64px);z-index:1;text-shadow:0 2px 18px #000c}
+.film .cap p{margin:0;font-size:clamp(28px,4vw,48px);font-weight:800;font-stretch:112%;line-height:1.05;color:#fff}
+.film .cap span{font-family:"Mr Dafoe";font-size:clamp(28px,3vw,40px);color:#ff7cc6}
+@media (prefers-reduced-motion:reduce){.film video{display:none}.film{background:var(--bg) url(img/mariage-film.jpg) center/cover}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -217,6 +230,11 @@ dialog::backdrop{background:#0009}
         <div class="ctas" style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="#devis">Demander un devis</a><a class="btn ghost" href="#dossier">Remplir mon dossier</a></div>
       </div>
     </div>
+  </section>
+
+  <section class="film" aria-label="Un mariage en images, de la cérémonie au dancefloor">
+    <video autoplay muted loop playsinline preload="metadata" poster="img/mariage-film.jpg"><source src="img/mariage-film.mp4" type="video/mp4"></video>
+    <div class="cap"><span>Le jour J</span><p>Du oui au dernier slow.</p></div>
   </section>
 
   <section class="band" id="lieux" style="background:var(--bg2)">
