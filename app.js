@@ -144,7 +144,7 @@
     const lb = $('#lb'); let cur = 0;
     const show = i => {
       cur = (i + cells.length) % cells.length;
-      const c = cells[cur], f = c.dataset.f, cap = c.querySelector('.lab').firstChild.textContent;
+      const c = cells[cur], f = c.dataset.f, cap = (c.getAttribute('aria-label') || '').replace(/^Agrandir : /, '');
       $('#lbMedia').innerHTML = c.dataset.k === 'vid'
         ? `<video src="img/pf/${f}.mp4" poster="img/pf/${f}.webp" autoplay muted loop playsinline controls></video>`
         : `<img src="img/pf/${f}.webp" alt="${esc(cap)}">`;
