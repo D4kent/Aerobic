@@ -10,6 +10,127 @@
   const fmtDate = d => { if (!d) return ''; const t = new Date(d + 'T12:00'); return isNaN(t) ? d : t.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
   const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600); };
   const get = (o, p) => p.split('.').reduce((a, k) => a?.[k], o);
+  /* Étoiles filantes : une de temps en temps (toutes les 5 à 15 s), à un endroit et dans une direction au hasard */
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const ciel = document.createElement('div'); ciel.className = 'ciel'; ciel.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(ciel);
+    const filante = () => {
+      if (!document.hidden) {
+        const e = document.createElement('i'); ciel.appendChild(e);
+        const versDroite = Math.random() < 0.5;
+        const angle = (versDroite ? 1 : -1) * (18 + Math.random() * 22);          // 18° à 40° vers le bas
+        const x = innerWidth * (versDroite ? Math.random() * 0.6 : 0.4 + Math.random() * 0.6);
+        const y = innerHeight * Math.random() * 0.45;
+        const dist = 260 + Math.random() * 380, duree = 700 + Math.random() * 700;
+        const rad = angle * Math.PI / 180, dx = Math.cos(rad) * dist * (versDroite ? 1 : -1), dy = Math.abs(Math.sin(rad)) * dist;
+        const rot = Math.atan2(dy, dx) * 180 / Math.PI;
+        e.style.left = x + 'px'; e.style.top = y + 'px';
+        e.animate([
+          { transform: `rotate(${rot}deg) translateX(0) scaleX(.2)`, opacity: 0 },
+          { opacity: 1, offset: .15 },
+          { transform: `rotate(${rot}deg) translateX(${dist}px) scaleX(1)`, opacity: 0 },
+        ], { duration: duree, easing: 'cubic-bezier(.3,.1,.6,1)' }).onfinish = () => e.remove();
+      }
+      setTimeout(filante, 5000 + Math.random() * 10000);
+    };
+    setTimeout(filante, 2500 + Math.random() * 4000);
+  }
+
+  /* ===== Le lecteur des sets : créé une seule fois, il continue de jouer quand on change de page ===== */
+  const TOUS = window.AEROBIC_SETS || [];               // tous les sets (sets.js) ; un set = son numéro dans cette liste
+  const fmtT = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, '0'); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + ss; };
+  const L = (() => {
+    const audio = new Audio(); audio.preload = 'none';
+    const L = { audio, cur: -1, part: 0, attente: false, pageMaj: () => { } };   // pageMaj : mise à jour des cartes de la page affichée
+    const parts = x => x.parties && x.parties.length ? x.parties : [{ src: x.src, d: 0 }];
+    L.offset = () => parts(TOUS[L.cur]).slice(0, L.part).reduce((a, p) => a + (p.d || 0), 0);
+    L.total = () => { if (L.cur < 0) return 0; const ps = parts(TOUS[L.cur]); return ps.length > 1 ? ps.reduce((a, p) => a + (p.d || 0), 0) : audio.duration; };
+    L.temps = () => L.cur < 0 ? 0 : L.offset() + (audio.currentTime || 0);
+    L.charger = (p, t) => { L.part = p; audio.src = parts(TOUS[L.cur])[p].src; if (t) audio.addEventListener('loadedmetadata', () => { audio.currentTime = t; }, { once: true }); };
+    L.choisir = i => { if (L.cur !== i) { audio.pause(); L.cur = i; L.charger(0); } };
+    // fondu(d) : le son monte de 0 au volume normal en d secondes (8 s au bouton play, très court ailleurs)
+    let ctx, gain;
+    L.fondu = (d = 8) => {
+      try {
+        if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); gain = ctx.createGain(); ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination); }
+        if (ctx.state === 'suspended') ctx.resume();
+        const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(1, t + d);
+      } catch (e) {
+        const t0 = performance.now(); audio.volume = 0;
+        const pas = now => { const k = Math.min(1, (now - t0) / (d * 1000)); audio.volume = k * k; if (k < 1 && !audio.paused) requestAnimationFrame(pas); else audio.volume = 1; };
+        requestAnimationFrame(pas);
+      }
+    };
+    // fondu de sortie rapide (dur secondes), puis l'action ; avec reprise : petit fondu d'entrée derrière
+    const sortie = (dur, action, reprise) => {
+      if (audio.paused || !ctx) { action(); return; }
+      try {
+        const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      } catch { }
+      setTimeout(() => { action(); if (reprise) L.fondu(0.7); }, dur * 1000 + 10);
+    };
+    L.couper = action => sortie(0.12, action);            // pause, changement de set
+    L.sauter = action => sortie(0.15, action, true);      // saut dans le set
+    // place la lecture à t (si le fichier n'est pas encore chargé, on attend qu'il le soit)
+    const poser = t => { if (audio.readyState < 1) audio.addEventListener('loadedmetadata', () => { audio.currentTime = t; }, { once: true }); else audio.currentTime = t; };
+    L.allerA = t => {
+      const ps = parts(TOUS[L.cur]); t = Math.max(0, Math.min(t, (L.total() || 0) - 1));
+      if (ps.length === 1) { poser(t); return; }
+      let p = 0; while (p < ps.length - 1 && t >= ps[p].d) { t -= ps[p].d; p++; }
+      if (p === L.part) poser(t); else { const jouait = !audio.paused; L.charger(p, t); if (jouait) audio.play().catch(() => { }); }
+      L.maj();
+    };
+    L.joue = () => L.cur >= 0 && (!audio.paused || L.attente);
+    // Bouton play/pause (carte du set ou mini-lecteur de la barre du haut)
+    L.basculer = i => {
+      const lancer = () => {
+        L.choisir(i); L.attente = true; L.maj();
+        L.fondu(); audio.play().catch(() => { L.attente = false; L.maj(); toast('Lecture impossible pour ce fichier.'); });
+      };
+      if (!audio.paused && L.cur === i) { L.attente = false; L.couper(() => audio.pause()); L.maj(); }
+      else if (!audio.paused) L.couper(lancer);
+      else lancer();
+    };
+    // Morceau de la tracklist
+    L.piste = (i, t) => {
+      const demarrer = () => { L.choisir(i); L.allerA(t); L.attente = true; L.fondu(0.7); L.maj(); audio.play().catch(() => toast('Lecture impossible pour ce fichier.')); };
+      if (audio.paused) demarrer();
+      else if (L.cur !== i) L.couper(demarrer);
+      else L.sauter(() => L.allerA(t));
+    };
+    L.maj = () => { L.pageMaj(); miniMaj(); };
+    ['play', 'pause', 'timeupdate', 'loadedmetadata'].forEach(ev => audio.addEventListener(ev, () => L.maj()));
+    audio.addEventListener('playing', () => { L.attente = false; L.maj(); });
+    audio.addEventListener('waiting', () => { L.attente = true; L.maj(); });
+    audio.addEventListener('pause', () => { L.attente = false; L.maj(); });
+    audio.addEventListener('ended', () => { if (L.part + 1 < parts(TOUS[L.cur]).length) { L.charger(L.part + 1); audio.play().catch(() => { }); } L.maj(); });
+    return L;
+  })();
+
+  /* Mini-lecteur dans la barre du haut, à côté d'« Aerobic » : visible quand un set tourne et que sa carte n'est pas à l'écran */
+  const mini = document.createElement('div'); mini.className = 'mini';
+  mini.innerHTML = '<button type="button" class="play" aria-label="Lecture"></button><a class="mtxt" href="#sets"><b></b><span></span></a><i class="mbar"><i></i></i>';
+  const placerMini = () => { const b = $('nav.top .brand'); if (b && mini.previousElementSibling !== b) b.after(mini); };
+  placerMini();
+  function miniMaj() {
+    if (L.cur < 0) { mini.classList.remove('vu'); return; }
+    const x = TOUS[L.cur], T = L.total(), t = L.temps(), on = L.joue();
+    mini.classList.toggle('on', on); mini.classList.toggle('attente', L.attente);
+    mini.querySelector('.play').setAttribute('aria-label', (on ? 'Pause : ' : 'Lire ') + x.titre);
+    mini.querySelector('b').textContent = x.titre;
+    mini.querySelector('span').textContent = fmtT(t) + (T ? ' / ' + fmtT(T) : '');
+    mini.querySelector('.mbar i').style.width = (T ? t / T * 100 : 0) + '%';
+    const c = document.querySelector(`#setsList .set[data-i="${L.cur}"]`), r = c?.getBoundingClientRect();
+    const carteVisible = r && $('#vSite')?.classList.contains('on') && r.bottom > 70 && r.top < innerHeight;
+    mini.classList.toggle('vu', !carteVisible);
+    mini.querySelector('.mtxt').href = c ? '#sets' : ((x.page || 'dj') === 'mariage' ? 'mariage.html#sets' : 'index.html#sets');
+  }
+  mini.querySelector('.play').addEventListener('click', () => L.basculer(L.cur));
+  { let tic = false; addEventListener('scroll', () => { if (!tic) { tic = true; requestAnimationFrame(() => { tic = false; miniMaj(); }); } }, { passive: true }); }
+
+  /* ===== Tout ce qui dépend de la page affichée : relancé à chaque changement de page ===== */
+  function page(signal) {
   let ouvrirEspace = null; // défini plus bas, appelé par le routeur (lien #espace=… reçu par mail)
   const setp = (o, p, v) => { const ks = p.split('.'); let a = o; ks.slice(0, -1).forEach(k => a = a[k] ??= {}); a[ks.at(-1)] = v; };
 
@@ -221,32 +342,6 @@
     $('#dCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#dText').value); toast('Demande copiée'); } catch { $('#dText').select(); } };
   }
 
-  /* Étoiles filantes : une de temps en temps (toutes les 5 à 15 s), à un endroit et dans une direction au hasard */
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const ciel = document.createElement('div'); ciel.className = 'ciel'; ciel.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(ciel);
-    const filante = () => {
-      if (!document.hidden) {
-        const e = document.createElement('i'); ciel.appendChild(e);
-        const versDroite = Math.random() < 0.5;
-        const angle = (versDroite ? 1 : -1) * (18 + Math.random() * 22);          // 18° à 40° vers le bas
-        const x = innerWidth * (versDroite ? Math.random() * 0.6 : 0.4 + Math.random() * 0.6);
-        const y = innerHeight * Math.random() * 0.45;
-        const dist = 260 + Math.random() * 380, duree = 700 + Math.random() * 700;
-        const rad = angle * Math.PI / 180, dx = Math.cos(rad) * dist * (versDroite ? 1 : -1), dy = Math.abs(Math.sin(rad)) * dist;
-        const rot = Math.atan2(dy, dx) * 180 / Math.PI;
-        e.style.left = x + 'px'; e.style.top = y + 'px';
-        e.animate([
-          { transform: `rotate(${rot}deg) translateX(0) scaleX(.2)`, opacity: 0 },
-          { opacity: 1, offset: .15 },
-          { transform: `rotate(${rot}deg) translateX(${dist}px) scaleX(1)`, opacity: 0 },
-        ], { duration: duree, easing: 'cubic-bezier(.3,.1,.6,1)' }).onfinish = () => e.remove();
-      }
-      setTimeout(filante, 5000 + Math.random() * 10000);
-    };
-    setTimeout(filante, 2500 + Math.random() * 4000);
-  }
-
   /* Têtes dessinées : hochent la tête au rythme du scroll */
   const duo = $('.duo-wrap');
   if (duo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -261,18 +356,18 @@
       const sc = 0.94 + Math.sin(p * Math.PI) * 0.08;       // grossit au centre de l'écran
       duo.style.transform = `translateY(${y.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
     };
-    addEventListener('scroll', () => { if (!tic) { tic = true; requestAnimationFrame(bouge); } }, { passive: true });
-    addEventListener('resize', bouge); bouge();
+    addEventListener('scroll', () => { if (!tic) { tic = true; requestAnimationFrame(bouge); } }, { passive: true, signal });
+    addEventListener('resize', bouge, { signal }); bouge();
   }
 
 
 
-  /* Nos sets : lecteur MP3 maison + Mixcloud / SoundCloud */
+  /* Nos sets : les cartes de la page (le son, lui, vient du lecteur commun L) */
   const setsList = $('#setsList');
+  L.pageMaj = () => { };
   if (setsList) {
     const PAGE = setsList.dataset.page || 'dj';
-    const SETS = (window.AEROBIC_SETS || []).filter(x => x && x.titre && (x.page || 'dj') === PAGE);
-    const fmtT = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, '0'); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + ss; };
+    const SETS = TOUS.map((x, g) => ({ x, g })).filter(({ x }) => x && x.titre && (x.page || 'dj') === PAGE);
     const meta = x => [x.lieu, x.date ? fmtDate(x.date).replace(/^\w+ /, '') : '', x.duree].filter(Boolean).map(esc).join(' · ');
     if (!SETS.length) {
       setsList.innerHTML = '<div class="vide"><span class="neon">Bientôt</span><p style="margin:0;color:var(--mute)">Nos premiers enregistrements arrivent très vite. En attendant, venez nous écouter en vrai.</p></div>';
@@ -288,79 +383,29 @@
         x.pistes.map((p, k) => p.partie
           ? `<li class="partie"><button type="button" data-t="${+p.t || 0}">${esc(p.partie)}</button></li>`      // séparation : qui est aux platines
           : `<li><button type="button" data-t="${+p.t || 0}" data-k="${k}"><span>${fmtT(+p.t || 0)}</span>${esc(p.titre)}</button></li>`).join('')}</ol></details>`;
-      setsList.innerHTML = SETS.map((x, i) => {
-        if (x.type === 'mp3') return `<article class="set rv" data-i="${i}"><button class="play" type="button" aria-label="Lire ${esc(x.titre)}" data-titre="${esc(x.titre)}"></button>
+      setsList.innerHTML = SETS.map(({ x, g }) => {
+        if (x.type === 'mp3') return `<article class="set rv" data-i="${g}"><button class="play" type="button" aria-label="Lire ${esc(x.titre)}" data-titre="${esc(x.titre)}"></button>
           <div><h3>${esc(x.titre)}<span class="eqi" aria-hidden="true"><b></b><b></b><b></b></span></h3><div class="meta">${meta(x)}</div></div>
           <span class="t">0:00</span><div class="bar" role="slider" aria-label="Position dans le set" tabindex="0"><i></i></div>${tracklist(x)}</article>`;
         const src = embedSrc(x);
         return src ? `<article class="set embed rv"><div><h3>${esc(x.titre)}</h3><div class="meta">${meta(x)}</div></div><iframe src="${esc(src)}" loading="lazy" allow="autoplay" title="${esc(x.titre)}"></iframe></article>` : '';
       }).join('');
-      /* Un set = une ou plusieurs parties enchaînées ; le temps affiché couvre tout le set */
-      const parts = x => x.parties && x.parties.length ? x.parties : [{ src: x.src, d: 0 }];
-      const audio = new Audio(); audio.preload = 'none'; let cur = -1, part = 0;
-      const offset = () => parts(SETS[cur]).slice(0, part).reduce((a, p) => a + (p.d || 0), 0);
-      const total = () => { const ps = parts(SETS[cur]); return ps.length > 1 ? ps.reduce((a, p) => a + (p.d || 0), 0) : audio.duration; };
-      const charger = (p, t) => { part = p; audio.src = parts(SETS[cur])[p].src; if (t) audio.addEventListener('loadedmetadata', () => { audio.currentTime = t; }, { once: true }); };
       const card = i => setsList.querySelector(`.set[data-i="${i}"]`);
-      /* Fondu d'entrée de 5 s à chaque lancement (Web Audio, qui marche aussi sur iPhone ; sinon volume classique) */
-      let ctx, gain;
-      // fondu(d) : le son monte de 0 au volume normal en d secondes (8 s au bouton play, très court ailleurs)
-      const fondu = (d = 8) => {
-        try {
-          if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); gain = ctx.createGain(); ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination); }
-          if (ctx.state === 'suspended') ctx.resume();
-          const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(1, t + d);
-        } catch (e) {
-          const t0 = performance.now(); audio.volume = 0;
-          const pas = now => { const k = Math.min(1, (now - t0) / (d * 1000)); audio.volume = k * k; if (k < 1 && !audio.paused) requestAnimationFrame(pas); else audio.volume = 1; };
-          requestAnimationFrame(pas);
-        }
-      };
-      // couper : fondu de sortie très rapide (0,12 s), puis l'action (pause, changement de set…)
-      const couper = action => {
-        if (audio.paused || !ctx) { action(); return; }
-        try {
-          const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), t);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-        } catch { }
-        setTimeout(action, 130);
-      };
-      // sauter : petit fondu de sortie (0,15 s), saut dans le set, puis petit fondu d'entrée (0,7 s), pour ne pas couper net
-      const sauter = action => {
-        if (audio.paused || !ctx) { action(); return; }
-        try {
-          const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), t);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
-        } catch { }
-        setTimeout(() => { action(); fondu(0.7); }, 160);
-      };
-      const majUI = () => {
-        $$('#setsList .set[data-i]').forEach(c => {
-          const on = +c.dataset.i === cur && (!audio.paused || c.classList.contains('attente'));
-          c.classList.toggle('on', on);
+      L.pageMaj = () => {
+        setsList.querySelectorAll('.set[data-i]').forEach(c => {
+          const moi = +c.dataset.i === L.cur, on = moi && L.joue();
+          c.classList.toggle('on', on); c.classList.toggle('attente', moi && L.attente);
           const b = c.querySelector('.play'); b.setAttribute('aria-label', (on ? 'Pause : ' : 'Lire ') + b.dataset.titre);
         });
-        const c = card(cur); if (!c) return;
-        const T = total(), t = offset() + (audio.currentTime || 0);
+        const c = card(L.cur); if (!c) return;
+        const T = L.total(), t = L.temps();
         c.querySelector('.bar i').style.width = (T ? t / T * 100 : 0) + '%';
         c.querySelector('.t').textContent = fmtT(t) + (T ? ' / ' + fmtT(T) : '');
-        const ps = SETS[cur].pistes || [];
+        const ps = TOUS[L.cur].pistes || [];
         if (ps.length) {                                   // surligne le morceau en cours
           let k = -1; ps.forEach((p, j) => { if (!p.partie && t >= p.t) k = j; });
           c.querySelectorAll('.tl button').forEach(b => b.classList.toggle('on', +b.dataset.k === k));
         }
-      };
-      ['play', 'pause', 'timeupdate', 'loadedmetadata'].forEach(ev => audio.addEventListener(ev, majUI));
-      audio.addEventListener('playing', () => { $$('#setsList .attente').forEach(c => c.classList.remove('attente')); majUI(); });
-      audio.addEventListener('waiting', () => { card(cur)?.classList.add('attente'); });
-      audio.addEventListener('pause', () => { $$('#setsList .attente').forEach(c => c.classList.remove('attente')); majUI(); });
-      audio.addEventListener('ended', () => { if (part + 1 < parts(SETS[cur]).length) { charger(part + 1); audio.play().catch(() => {}); } majUI(); });
-      const allerA = t => {
-        const ps = parts(SETS[cur]); t = Math.max(0, Math.min(t, (total() || 0) - 1));
-        if (ps.length === 1) { audio.currentTime = t; return; }
-        let p = 0; while (p < ps.length - 1 && t >= ps[p].d) { t -= ps[p].d; p++; }
-        if (p === part) audio.currentTime = t; else { const jouait = !audio.paused; charger(p, t); if (jouait) audio.play().catch(() => {}); }
-        majUI();
       };
       // Tracklist : ouverture / fermeture animées
       const doux = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -401,40 +446,22 @@
         const resume = e.target.closest('.tl summary');
         if (resume) { e.preventDefault(); basculerTl(resume.parentElement, !resume.parentElement.open); return; }
         const piste = e.target.closest('.tl button[data-t]');
-        if (piste) {
-          const t = +piste.dataset.t;
-          const demarrer = () => {
-            if (cur !== i) { audio.pause(); cur = i; charger(0); }
-            allerA(t); card(i)?.classList.add('attente', 'on'); fondu(0.7);
-            audio.play().catch(() => toast('Lecture impossible pour ce fichier.'));
-          };
-          if (audio.paused) demarrer();
-          else if (cur !== i) couper(demarrer);               // un autre set jouait : fondu de sortie, puis ce morceau
-          else sauter(() => allerA(t));                       // même set : fondu de sortie, saut, petit fondu d'entrée
-          return;
-        }
-        if (e.target.closest('.play')) {
-          const lancer = () => {
-            if (cur !== i) { audio.pause(); cur = i; charger(0); }
-            c.classList.add('attente', 'on');                // le bouton passe tout de suite en « pause », avec un halo le temps que le son arrive
-            fondu(); audio.play().catch(() => { c.classList.remove('attente', 'on'); toast('Lecture impossible pour ce fichier.'); });
-          };
-          if (!audio.paused && cur === i) { c.classList.remove('on'); couper(() => audio.pause()); }   // pause avec fondu de sortie
-          else if (!audio.paused) couper(lancer);                                                   // un autre set jouait : on le coupe en douceur
-          else lancer();
-        } else if (e.target.closest('.bar') && cur === i && total()) {
+        if (piste) { L.piste(i, +piste.dataset.t); return; }
+        if (e.target.closest('.play')) L.basculer(i);
+        else if (e.target.closest('.bar') && L.cur === i && L.total()) {
           const r = c.querySelector('.bar').getBoundingClientRect();
-          const cible = (e.clientX - r.left) / r.width * total();
-          sauter(() => allerA(cible));
+          const cible = (e.clientX - r.left) / r.width * L.total();
+          L.sauter(() => L.allerA(cible));
         }
       });
       setsList.addEventListener('keydown', e => {
-        if (!e.target.classList.contains('bar') || !e.target.closest(`.set[data-i="${cur}"]`) || !total()) return;
-        const t = offset() + audio.currentTime;
-        if (e.key === 'ArrowRight') sauter(() => allerA(t + 30)); if (e.key === 'ArrowLeft') sauter(() => allerA(t - 30));
+        if (!e.target.classList.contains('bar') || !e.target.closest(`.set[data-i="${L.cur}"]`) || !L.total()) return;
+        const t = L.temps();
+        if (e.key === 'ArrowRight') L.sauter(() => L.allerA(t + 30)); if (e.key === 'ArrowLeft') L.sauter(() => L.allerA(t - 30));
       });
     }
   }
+  L.maj();
 
   /* Apparition des blocs au défilement (avec un petit décalage en cascade) */
   {
@@ -452,12 +479,12 @@
   function route() {
     let h = location.hash.slice(1);
     if (h.startsWith('espace=')) {
-      if (!form) { location.href = 'mariage.html' + location.hash; return; }
+      if (!form) { naviguer('mariage.html' + location.hash); return; }
       const j = h.slice(7); h = 'dossier';
       $$('.view').forEach(x => x.classList.toggle('on', x.id === 'vDossier')); scrollTo(0, 0);
       ouvrirEspace?.(j); return;
     }
-    if ((h === 'dossier' && !form) || (h === 'devis' && !dForm)) { location.href = 'mariage.html#' + h; return; }
+    if ((h === 'dossier' && !form) || (h === 'devis' && !dForm)) { naviguer('mariage.html#' + h); return; }
     const v = h === 'dossier' ? 'vDossier' : h === 'devis' ? 'vDevis' : 'vSite';
     $$('.view').forEach(x => x.classList.toggle('on', x.id === v));
     if (v === 'vDossier' && form) { form.hidden = false; $('#recap').hidden = true; $('#merci').hidden = true; scrollTo(0, 0); }
@@ -465,5 +492,69 @@
     else if (h && h !== 'accueil') requestAnimationFrame(() => document.getElementById(h)?.scrollIntoView());
     else scrollTo(0, 0);
   }
-  addEventListener('hashchange', route); route();
+  addEventListener('hashchange', route, { signal }); route();
+  }
+
+  /* ===== Changement de page sans recharger, pour que la musique continue =====
+     Un clic vers l'autre page (accueil ↔ mariage) va chercher la nouvelle page,
+     remplace le contenu sous la barre du haut, et relance page() : le lecteur, lui, n'est jamais recréé. */
+  const norm = p => p.replace(/\/$/, '/index.html');
+  let chemin = norm(location.pathname);
+  let ctl = new AbortController();
+  const nosPages = u => u.origin === location.origin && /\/(index|mariage)\.html$/.test(norm(u.pathname));
+  let enCours = false;
+  async function changer(url, empiler) {
+    if (enCours) return; enCours = true;
+    try { await changer_(url, empiler); } finally { enCours = false; }
+  }
+  async function changer_(url, empiler) {
+    let doc;
+    try {
+      const r = await fetch(url.pathname, { credentials: 'same-origin' }); if (!r.ok) throw 0;
+      doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+    } catch { location.href = url.href; return; }
+    document.title = doc.title;
+    ['meta[name="description"]', 'link[rel="canonical"]'].forEach(q => { const a = $(q), b = doc.querySelector(q); if (a && b) a.replaceWith(b.cloneNode(true)); });
+    const nav = $('nav.top'), nNav = doc.querySelector('nav.top');
+    const versMariage = /mariage\.html$/.test(norm(url.pathname));
+    const vieux = $$('body > :not(nav.top):not(.ciel):not(script)');
+    const sortieContenu = vieux.map(el => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }).finished.catch(() => { }));
+    // Barre du haut : les anciens liens s'envolent, les nouveaux arrivent un par un
+    // (vers la page mariage ils viennent de la droite, au retour vers l'accueil de la gauche)
+    const doux = !matchMedia('(prefers-reduced-motion: reduce)').matches, dx = versMariage ? 1 : -1;
+    const liens = nav.querySelector('.links');
+    if (doux) await Promise.all([...liens.children].map((a, k) => a.animate(
+      [{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: `translateX(${-dx * 24}px)`, filter: 'blur(4px)' }],
+      { duration: 160, delay: k * 18, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => { })));
+    await Promise.all(sortieContenu); vieux.forEach(el => el.remove());
+    const nLiens = document.importNode(nNav.querySelector('.links'), true);
+    liens.replaceWith(nLiens);
+    if (doux) [...nLiens.children].forEach((a, k) => a.animate(
+      [{ opacity: 0, transform: `translateX(${dx * 34}px)`, filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
+      { duration: 420, delay: 40 + k * 55, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+    if (doux) nav.querySelector('.brand').animate([{ textShadow: '0 0 30px #ff2d95, 0 0 6px #fff' }, { textShadow: '0 0 10px #ff2d9566' }], { duration: 700, easing: 'ease-out' });
+    const ref = document.querySelector('body > script');
+    [...doc.body.children].filter(el => !el.matches('nav.top, script')).forEach(el => {
+      const n = document.importNode(el, true); document.body.insertBefore(n, ref);
+      n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+    });
+    if (empiler) history.pushState({}, '', url.href);
+    chemin = norm(url.pathname);
+    ctl.abort(); ctl = new AbortController(); page(ctl.signal);
+    if (!url.hash) scrollTo(0, 0);
+  }
+  window.naviguer = href => {
+    const u = new URL(href, location.href);
+    if (nosPages(u) && norm(u.pathname) !== chemin) changer(u, true); else location.href = u.href;
+  };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download')) return;
+    const u = new URL(a.href, location.href);
+    if (!nosPages(u) || norm(u.pathname) === chemin) return;     // lien dans la même page : comportement normal
+    e.preventDefault(); changer(u, true);
+  });
+  addEventListener('popstate', () => { if (norm(location.pathname) !== chemin) changer(new URL(location.href), false); });
+
+  page(ctl.signal);
 }
