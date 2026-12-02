@@ -1242,3 +1242,11 @@ body::after{background:url(img/etoiles.webp) 0 0/600px repeat;opacity:.35;animat
 .polaroid figcaption{position:absolute;left:0;right:0;bottom:6.5%;padding:0}
 .polaroid::before{top:-10px}
 @media(max-width:760px){.polaroid{width:min(260px,64vw)}}
+/* Scintillement plus marqué : deux couches d'étoiles qui s'allument en décalé */
+body::after{background:url(img/etoiles.webp) 0 0/600px repeat,url(img/etoiles2.webp) 130px 90px/520px repeat;opacity:1;animation:none}
+html::before,html::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+html::before{background:url(img/etoiles.webp) 300px 200px/600px repeat;animation:scintilleA 3.2s ease-in-out infinite}
+html::after{background:url(img/etoiles2.webp) 60px 310px/520px repeat;animation:scintilleA 4.1s ease-in-out infinite 1.6s}
+body::after{animation:scintilleB 5.3s ease-in-out infinite}
+@keyframes scintilleA{0%,100%{opacity:.05}50%{opacity:.95}}
+@keyframes scintilleB{0%,100%{opacity:.35}40%{opacity:.9}70%{opacity:.5}}
