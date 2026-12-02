@@ -1250,3 +1250,8 @@ html::after{background:url(img/etoiles2.webp) 60px 310px/520px repeat;animation:
 body::after{animation:scintilleB 5.3s ease-in-out infinite}
 @keyframes scintilleA{0%,100%{opacity:.05}50%{opacity:.95}}
 @keyframes scintilleB{0%,100%{opacity:.35}40%{opacity:.9}70%{opacity:.5}}
+
+/* Étoiles filantes */
+.ciel{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.ciel i{position:absolute;width:130px;height:2px;border-radius:2px;transform-origin:0 50%;opacity:0;
+background:linear-gradient(270deg,#fff 0,#ffe3f2cc 18%,#ff8fcb55 55%,transparent 100%);filter:drop-shadow(0 0 4px #ffd6ec)}
