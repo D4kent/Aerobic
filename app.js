@@ -166,7 +166,8 @@
   /* Nos sets : lecteur MP3 maison + Mixcloud / SoundCloud */
   const setsList = $('#setsList');
   if (setsList) {
-    const SETS = (window.AEROBIC_SETS || []).filter(x => x && x.titre);
+    const PAGE = setsList.dataset.page || 'dj';
+    const SETS = (window.AEROBIC_SETS || []).filter(x => x && x.titre && (x.page || 'dj') === PAGE);
     const fmtT = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, '0'); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + ss; };
     const meta = x => [x.lieu, x.date ? fmtDate(x.date).replace(/^\w+ /, '') : '', x.duree].filter(Boolean).map(esc).join(' · ');
     if (!SETS.length) {

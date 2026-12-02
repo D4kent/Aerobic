@@ -25,7 +25,7 @@
 <meta name="theme-color" content="#161618">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/mr-dafoe.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261202x">
+<link rel="stylesheet" href="style.css?v=20261202y">
 <noscript><style>.rv{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
@@ -34,6 +34,7 @@
   <a class="brand neon" href="index.html">Aerobic</a>
   <div class="links">
     <a class="opt" href="mariage.html#portfolio">Portfolio</a>
+    <a class="opt" href="mariage.html#sets">Écouter</a>
     <a class="opt" href="mariage.html#lieux">Lieux</a>
     <a class="opt" href="mariage.html#deroule">Déroulé</a>
     <a class="opt" href="mariage.html#contact">Contact</a>
@@ -51,9 +52,9 @@
       <div>
         <p class="neon" style="font-size:44px;margin:0 0 6px;line-height:1">Mariages</p>
         <h1 style="font-size:clamp(32px,4.4vw,52px)">Vous avez dit oui ? Fêtons ça.</h1>
-        <p class="lead">Vous vous lancez dans la grande aventure ? On se charge de tout : musique, lumière et sono.</p>
-        <p>Aymeric et Vivien, deux joyeux lurons au parcours musical sensiblement similaire, définissent avec vous les tubes qui feront lever les foules, du cocktail jusqu'au bout de la nuit. Votre entrée, ouverture du bal, incontournables, interdits, feuille de route : tout passe par votre dossier client en ligne.</p>
-        <p>Une vingtaine de mariages depuis 2019, du Pays basque à la Bretagne, en passant par la Dordogne, le Bordelais et même la Corse.</p>
+        <p class="lead">Cérémonie, cocktail, dîner, soirée : on s'occupe du son et de la lumière, vous profitez.</p>
+        <p>Aymeric et Vivien préparent avec vous la bande-son de la journée : votre entrée, l'ouverture du bal, les incontournables et les interdits, le tout réglé dans votre dossier client en ligne. Le jour J, on lit la salle pour garder la piste pleine jusqu'au bout de la nuit.</p>
+        <p>Plus de vingt mariages depuis 2019, du Pays basque à la Bretagne, en passant par le Bordelais, la Dordogne et même la Corse.</p>
         <p>Notre mot d'ordre : créer la surprise sans tomber dans le ringard, sauf sur demande expresse du couple, par mandat validé par le comité très privé de Patrick Sébastien.</p>
         <div class="ctas" style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="#devis">Demander un devis</a><a class="btn ghost" href="#dossier">Remplir mon dossier</a></div>
       </div>
@@ -76,6 +77,14 @@
     </div>
   </section>
 
+  <section class="band" id="sets">
+    <div class="wrap">
+      <h2 class="rv">Ça sonne comment ?</h2>
+      <p class="lead">Un mariage au Château de Puyrigaud, enregistré en live. Mettez le casque, vous y êtes.</p>
+      <div class="sets" id="setsList" data-page="mariage"></div>
+    </div>
+  </section>
+
   <section class="band" id="lieux" >
     <div class="wrap">
       <h2 class="rv">Les lieux où on a fait danser</h2>
@@ -88,7 +97,7 @@
     <div class="wrap">
       <h2 class="rv">Comment ça se passe</h2>
       <div class="steps rv">
-        <div class="step"><b>On s'appelle</b>Vous nous racontez votre événement : date, lieu, ambiance.</div>
+        <div class="step"><b>On s'appelle</b>Vous nous racontez votre projet : date, lieu, ambiance.</div>
         <div class="step"><b>Le devis</b>On vous envoie un devis détaillé, valable un mois.</div>
         <div class="step"><b>La date est bloquée</b>Un acompte à la signature, et la date est à vous.</div>
         <div class="step"><b>Votre dossier</b>Vous remplissez votre fiche en ligne : musique, interdits, feuille de route.</div>
@@ -250,7 +259,8 @@
 </dialog>
 <div class="status" id="toast" role="status"></div>
 
-<script src="config.js?v=20261202x"></script>
-<script src="app.js?v=20261202x"></script>
+<script src="config.js?v=20261202y"></script>
+<script src="sets.js?v=20261202y"></script>
+<script src="app.js?v=20261202y"></script>
 </body>
 </html>

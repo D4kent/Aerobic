@@ -1147,5 +1147,7 @@ nav.top .brand{animation:glowtxt 3s ease-in-out infinite;filter:none}
 body{background:#161618 url(img/grain.webp) 0 0/400px repeat}
 .band,.hero,.son{background:transparent!important}
 .photo.illu{border-radius:0;overflow:visible}
-.photo.illu img{aspect-ratio:1/1;object-fit:contain;
--webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent 100%);mask-image:radial-gradient(closest-side,#000 82%,transparent 100%)}
+.photo.illu img{aspect-ratio:1/1;object-fit:contain}
+
+/* Plus de petits logos en surimpression */
+.hero .wm,.son .wm{display:none}
