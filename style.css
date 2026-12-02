@@ -1130,10 +1130,3 @@ transition:clip-path .28s cubic-bezier(.4,0,.2,1),margin .28s}
 .mini .mbar{position:absolute;left:44px;right:0;bottom:1px;height:2px;background:#ffffff1f;border-radius:2px;overflow:hidden}
 .mini .mbar i{display:block;height:100%;width:0;background:var(--pink)}
 @media(max-width:760px){.mini.vu{max-width:46px}.mini .mtxt,.mini .mbar{display:none}}
-
-/* Palmiers verts derrière la section pros (bars, clubs, guinguettes, festivals), fondus en haut et en bas dans le ciel */
-#pros{position:relative;isolation:isolate}
-#pros::before{content:"";position:absolute;inset:-60px 0;z-index:-1;pointer-events:none;
-background:linear-gradient(#16161870,#16161870),url(img/palmiers.webp) center/cover no-repeat;
--webkit-mask-image:linear-gradient(180deg,transparent,#000 28%,#000 72%,transparent),linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
--webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent,#000 28%,#000 72%,transparent),linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-composite:intersect}
