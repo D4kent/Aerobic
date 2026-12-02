@@ -84,3 +84,8 @@ Ce dépôt est public : n'y mets jamais de fiches clients (noms, téléphones, m
 
 ## Bannière vidéo
 - `img/header.mp4` (ordinateur) et `img/header-mobile.mp4` (téléphone, plus léger) : le navigateur choisit tout seul selon la largeur de l'écran.
+
+## Direction artistique
+
+- Depuis décembre 2026 : « programme imprimé » (papier crème, encre noire, rose fluo et bordeaux). Typos : Redaction (titres), Schibsted Grotesk (texte), Martian Mono (infos pratiques), toutes hébergées dans `fonts/`.
+- L'ancienne version (néon, fond étoilé) est gardée telle quelle sur la branche `version-neon` : pour y revenir, il suffit de remettre cette branche sur `main`.

@@ -10,32 +10,6 @@
   const fmtDate = d => { if (!d) return ''; const t = new Date(d + 'T12:00'); return isNaN(t) ? d : t.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
   const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600); };
   const get = (o, p) => p.split('.').reduce((a, k) => a?.[k], o);
-  /* Étoiles filantes : une de temps en temps (toutes les 5 à 15 s), à un endroit et dans une direction au hasard */
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const ciel = document.createElement('div'); ciel.className = 'ciel'; ciel.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(ciel);
-    const filante = () => {
-      if (!document.hidden) {
-        const e = document.createElement('i'); ciel.appendChild(e);
-        const versDroite = Math.random() < 0.5;
-        const angle = (versDroite ? 1 : -1) * (18 + Math.random() * 22);          // 18° à 40° vers le bas
-        const x = innerWidth * (versDroite ? Math.random() * 0.6 : 0.4 + Math.random() * 0.6);
-        const y = innerHeight * Math.random() * 0.45;
-        const dist = 260 + Math.random() * 380, duree = 700 + Math.random() * 700;
-        const rad = angle * Math.PI / 180, dx = Math.cos(rad) * dist * (versDroite ? 1 : -1), dy = Math.abs(Math.sin(rad)) * dist;
-        const rot = Math.atan2(dy, dx) * 180 / Math.PI;
-        e.style.left = x + 'px'; e.style.top = y + 'px';
-        e.animate([
-          { transform: `rotate(${rot}deg) translateX(0) scaleX(.2)`, opacity: 0 },
-          { opacity: 1, offset: .15 },
-          { transform: `rotate(${rot}deg) translateX(${dist}px) scaleX(1)`, opacity: 0 },
-        ], { duration: duree, easing: 'cubic-bezier(.3,.1,.6,1)' }).onfinish = () => e.remove();
-      }
-      setTimeout(filante, 5000 + Math.random() * 10000);
-    };
-    setTimeout(filante, 2500 + Math.random() * 4000);
-  }
-
   /* ===== Le lecteur des sets : créé une seule fois, il continue de jouer quand on change de page ===== */
   const TOUS = window.AEROBIC_SETS || [];               // tous les sets (sets.js) ; un set = son numéro dans cette liste
   const fmtT = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, '0'); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + ss; };
