@@ -3,9 +3,9 @@
 Site vitrine d'Aerobic Collective (Aymeric & Vivien, DJ's pour mariages, soirées et lieux) avec un **dossier client** en ligne.
 
 - `index.html` : la page d'accueil DJ (collectif, styles, soirées, lieux & pros, booking)
-- `mariage.html` : la page dédiée aux mariages (portfolio, lieux, déroulé) + la demande de devis (`mariage.html#devis`) et le dossier client (`mariage.html#dossier`)
+- `mariage.html` : la page dédiée aux mariages (sets, lieux, déroulé) + la demande de devis (`mariage.html#devis`) et le dossier client (`mariage.html#dossier`)
 - `style.css` : la feuille de style commune aux pages (après une modif, change le `?v=` dans les deux pages pour vider le cache)
-- `app.js` : formulaires (brouillon automatique, envoi), portfolio, lecteur de sets, animations
+- `app.js` : formulaires (brouillon automatique, envoi), lecteur de sets, animations
 - `sets.js` : **la liste de vos enregistrements DJ** (exemples en commentaire dedans)
 - `fonts/` : les polices (Archivo, Mr Dafoe) hébergées sur le site, sans passer par Google Fonts
 - `404.html`, `robots.txt`, `sitemap.xml` : page d'erreur et référencement
