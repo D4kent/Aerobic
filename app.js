@@ -391,25 +391,42 @@
         if (p === part) audio.currentTime = t; else { const jouait = !audio.paused; charger(p, t); if (jouait) audio.play().catch(() => {}); }
         majUI();
       };
+      // Tracklist : ouverture / fermeture animées
+      const doux = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const basculerTl = (d, ouvrir) => {
+        if (!d || d.open === ouvrir || d._anim) return;
+        const ol = d.querySelector('ol');
+        if (!doux) { d.open = ouvrir; return; }
+        if (ouvrir) {
+          d.open = true;
+          const h = ol.offsetHeight;
+          d._anim = ol.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+          [...ol.children].slice(0, 14).forEach((li, k) => li.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 320, delay: 60 + k * 28, easing: 'ease-out', fill: 'backwards' }));
+        } else {
+          d._anim = ol.animate([{ height: ol.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 280, easing: 'ease-in' });
+          d._anim.onfinish = () => { d.open = false; };
+        }
+        d._anim.addEventListener('finish', () => { d._anim = null; });
+      };
+      // Sur ordinateur : s'ouvre au survol du mot « Tracklist », se referme quand la souris quitte la carte du set
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        setsList.addEventListener('mouseover', e => {
+          const s = e.target.closest('.tl summary'); if (!s) return;
+          const d = s.parentElement; clearTimeout(d._ferme); basculerTl(d, true);
+        });
+        setsList.addEventListener('mouseover', e => { const c = e.target.closest('.set'); const d = c?.querySelector('.tl'); if (d) clearTimeout(d._ferme); });
+        setsList.addEventListener('mouseout', e => {
+          const c = e.target.closest('.set'); if (!c || c.contains(e.relatedTarget)) return;
+          const d = c.querySelector('.tl'); if (!d || !d.open) return;
+          d._ferme = setTimeout(() => basculerTl(d, false), 250);
+        });
+      }
       setsList.addEventListener('click', e => {
         const c = e.target.closest('.set[data-i]'); if (!c) return;
         const i = +c.dataset.i;
         const resume = e.target.closest('.tl summary');
-        if (resume) {                                          // ouverture / fermeture animée de la tracklist
-          e.preventDefault();
-          const d = resume.parentElement, ol = d.querySelector('ol');
-          if (matchMedia('(prefers-reduced-motion: reduce)').matches) { d.open = !d.open; return; }
-          if (!d.open) {
-            d.open = true;
-            const h = ol.offsetHeight;
-            ol.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
-            [...ol.children].slice(0, 14).forEach((li, k) => li.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
-              { duration: 320, delay: 60 + k * 28, easing: 'ease-out', fill: 'backwards' }));
-          } else {
-            ol.animate([{ height: ol.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 280, easing: 'ease-in' }).onfinish = () => { d.open = false; };
-          }
-          return;
-        }
+        if (resume) { e.preventDefault(); basculerTl(resume.parentElement, !resume.parentElement.open); return; }
         const piste = e.target.closest('.tl button[data-t]');
         if (piste) {
           const t = +piste.dataset.t;
