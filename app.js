@@ -331,16 +331,26 @@
       const card = i => setsList.querySelector(`.set[data-i="${i}"]`);
       /* Fondu d'entrée de 5 s à chaque lancement (Web Audio, qui marche aussi sur iPhone ; sinon volume classique) */
       let ctx, gain;
-      const fondu = () => {
+      // fondu(d) : le son monte de 0 au volume normal en d secondes (8 s au bouton play, très court ailleurs)
+      const fondu = (d = 8) => {
         try {
           if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); gain = ctx.createGain(); ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination); }
           if (ctx.state === 'suspended') ctx.resume();
-          const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(1, t + 5);
+          const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(1, t + d);
         } catch (e) {
           const t0 = performance.now(); audio.volume = 0;
-          const pas = now => { const k = Math.min(1, (now - t0) / 5000); audio.volume = k * k; if (k < 1 && !audio.paused) requestAnimationFrame(pas); else audio.volume = 1; };
+          const pas = now => { const k = Math.min(1, (now - t0) / (d * 1000)); audio.volume = k * k; if (k < 1 && !audio.paused) requestAnimationFrame(pas); else audio.volume = 1; };
           requestAnimationFrame(pas);
         }
+      };
+      // sauter : petit fondu de sortie (0,15 s), saut dans le set, puis petit fondu d'entrée (0,7 s), pour ne pas couper net
+      const sauter = action => {
+        if (audio.paused || !ctx) { action(); return; }
+        try {
+          const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), t);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+        } catch { }
+        setTimeout(() => { action(); fondu(0.7); }, 160);
       };
       const majUI = () => {
         $$('#setsList .set[data-i]').forEach(c => {
@@ -392,8 +402,8 @@
         const piste = e.target.closest('.tl button[data-t]');
         if (piste) {
           if (cur !== i) { audio.pause(); cur = i; charger(0); }
-          allerA(+piste.dataset.t);
-          if (audio.paused) { fondu(); audio.play().catch(() => toast('Lecture impossible pour ce fichier.')); }
+          if (audio.paused) { allerA(+piste.dataset.t); card(i)?.classList.add('attente', 'on'); fondu(0.7); audio.play().catch(() => toast('Lecture impossible pour ce fichier.')); }
+          else sauter(() => allerA(+piste.dataset.t));
           return;
         }
         if (e.target.closest('.play')) {
@@ -404,13 +414,14 @@
           } else audio.pause();
         } else if (e.target.closest('.bar') && cur === i && total()) {
           const r = c.querySelector('.bar').getBoundingClientRect();
-          allerA((e.clientX - r.left) / r.width * total());
+          const cible = (e.clientX - r.left) / r.width * total();
+          sauter(() => allerA(cible));
         }
       });
       setsList.addEventListener('keydown', e => {
         if (!e.target.classList.contains('bar') || !e.target.closest(`.set[data-i="${cur}"]`) || !total()) return;
         const t = offset() + audio.currentTime;
-        if (e.key === 'ArrowRight') allerA(t + 30); if (e.key === 'ArrowLeft') allerA(t - 30);
+        if (e.key === 'ArrowRight') sauter(() => allerA(t + 30)); if (e.key === 'ArrowLeft') sauter(() => allerA(t - 30));
       });
     }
   }
