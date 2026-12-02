@@ -1228,3 +1228,9 @@ background:#ff8fcbb3;box-shadow:0 1px 3px #0004;mix-blend-mode:normal}
 }
 @media(min-width:761px){.polaroid{top:72%}}
 .espace{max-width:860px;box-sizing:border-box}
+/* Fond étoilé fixe (ne défile pas avec la page) + quelques étoiles qui scintillent très légèrement */
+body{background:#161618}
+body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+body::before{background:url(img/grain.webp) 0 0/400px repeat}
+body::after{background:url(img/etoiles.webp) 0 0/600px repeat;opacity:.35;animation:scintille 7s ease-in-out infinite alternate}
+@keyframes scintille{0%{opacity:.18}45%{opacity:.5}60%{opacity:.3}100%{opacity:.55}}
