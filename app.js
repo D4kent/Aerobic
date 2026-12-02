@@ -268,13 +268,57 @@
   /* Portfolio : vidéos jouées seulement quand elles sont visibles + agrandissement au clic */
   const pf = $('#pf');
   if (pf) {
-    const cells = $$('#pf button');
+    const piste = pf.querySelector('.piste');
+    const cells = $$('#pf button');                 // les 7 vraies cases (pour l'agrandissement)
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // On duplique la série une fois pour que la bande tourne en boucle sans à-coup
+    [...piste.children].forEach((fig, i) => {
+      fig.classList.toggle('bas', i % 2 === 1);
+      const c = fig.cloneNode(true); c.setAttribute('aria-hidden', 'true');
+      c.querySelector('button').tabIndex = -1; piste.append(c);
+    });
+    const toutes = $$('#pf button');
     const io = new IntersectionObserver(entries => entries.forEach(en => {
       const v = en.target.querySelector('video'); if (!v) return;
       if (en.isIntersecting && !reduce) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => { }); } else v.pause();
     }), { threshold: .35 });
-    cells.forEach(c => io.observe(c));
+    toutes.forEach(c => io.observe(c));
+
+    // Défilement automatique lent ; pause au survol, quand on glisse, hors de l'écran ou si l'agrandissement est ouvert
+    const VITESSE = 30;                              // pixels par seconde
+    let pos = 0, avant = 0, survol = false, tient = false, visible = false, repos = 0;
+    const moitie = () => piste.children[cells.length].offsetLeft - piste.children[0].offsetLeft;
+    const boucler = () => { const m = moitie(); if (pf.scrollLeft >= m) pf.scrollLeft -= m; else if (pf.scrollLeft <= 0) pf.scrollLeft += m; };
+    const enPause = () => reduce || survol || tient || !visible || Date.now() < repos || $('#lb')?.open;
+    const tic = t => {
+      const dt = Math.min((t - avant) / 1000, .05); avant = t;
+      if (enPause()) pos = pf.scrollLeft;
+      else { pos += VITESSE * dt; pf.scrollLeft = pos; if (Math.abs(pf.scrollLeft - pos) > 2) pos = pf.scrollLeft; }
+      boucler(); requestAnimationFrame(tic);
+    };
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(pf);
+    requestAnimationFrame(t => { avant = t; requestAnimationFrame(tic); });
+    pf.addEventListener('mouseenter', () => { survol = true; });
+    pf.addEventListener('mouseleave', () => { survol = false; });
+    // Doigt : le défilement natif fait le travail, on reprend 2,5 s après
+    pf.addEventListener('touchstart', () => { tient = true; }, { passive: true });
+    pf.addEventListener('touchend', () => { tient = false; repos = Date.now() + 2500; }, { passive: true });
+    pf.addEventListener('scroll', boucler, { passive: true });
+    // Souris : on attrape la bande et on la fait glisser
+    let gx0 = null, s0 = 0, bouge = false;
+    pf.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      gx0 = e.clientX; s0 = pf.scrollLeft; bouge = false; tient = true;
+    });
+    addEventListener('pointermove', e => {
+      if (gx0 == null) return;
+      const dx = e.clientX - gx0; if (Math.abs(dx) > 5) { bouge = true; pf.classList.add('glisse'); }
+      pf.scrollLeft = s0 - dx; boucler(); if (pf.scrollLeft !== s0 - dx) { s0 = pf.scrollLeft + dx; }
+    });
+    addEventListener('pointerup', () => { if (gx0 == null) return; gx0 = null; tient = false; pf.classList.remove('glisse'); repos = Date.now() + 1500; });
+    // Un glisser ne doit pas ouvrir l'agrandissement
+    pf.addEventListener('click', e => { if (bouge) { e.stopPropagation(); e.preventDefault(); bouge = false; } }, true);
+
     const lb = $('#lb'); let cur = 0;
     const show = i => {
       cur = (i + cells.length) % cells.length;
@@ -284,7 +328,7 @@
         : `<img src="img/pf/${f}.webp" alt="${esc(cap)}">`;
       $('#lbCap').textContent = cap;
     };
-    cells.forEach((c, i) => c.addEventListener('click', () => { show(i); lb.showModal(); }));
+    toutes.forEach(c => c.addEventListener('click', () => { show(+c.dataset.i); lb.showModal(); }));
     $('#lbPrev').onclick = () => show(cur - 1);
     $('#lbNext').onclick = () => show(cur + 1);
     $('#lbClose').onclick = () => lb.close();
@@ -467,7 +511,7 @@
 
   /* Apparition des blocs au défilement (avec un petit décalage en cascade) */
   {
-    $$('#pf button, .lieux > div, .steps > .step, .cards > .card').forEach((el, i, all) => {
+    $$('.lieux > div, .steps > .step, .cards > .card').forEach((el, i, all) => {
       el.classList.add('rv'); el.style.transitionDelay = ((i % 4) * 0.08) + 's';
     });
     const els = $$('.rv');
