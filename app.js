@@ -191,6 +191,19 @@
       const total = () => { const ps = parts(SETS[cur]); return ps.length > 1 ? ps.reduce((a, p) => a + (p.d || 0), 0) : audio.duration; };
       const charger = (p, t) => { part = p; audio.src = parts(SETS[cur])[p].src; if (t) audio.addEventListener('loadedmetadata', () => { audio.currentTime = t; }, { once: true }); };
       const card = i => setsList.querySelector(`.set[data-i="${i}"]`);
+      /* Fondu d'entrée de 5 s à chaque lancement (Web Audio, qui marche aussi sur iPhone ; sinon volume classique) */
+      let ctx, gain;
+      const fondu = () => {
+        try {
+          if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); gain = ctx.createGain(); ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination); }
+          if (ctx.state === 'suspended') ctx.resume();
+          const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(1, t + 5);
+        } catch (e) {
+          const t0 = performance.now(); audio.volume = 0;
+          const pas = now => { const k = Math.min(1, (now - t0) / 5000); audio.volume = k * k; if (k < 1 && !audio.paused) requestAnimationFrame(pas); else audio.volume = 1; };
+          requestAnimationFrame(pas);
+        }
+      };
       const majUI = () => {
         $$('#setsList .set[data-i]').forEach(c => { const on = +c.dataset.i === cur && !audio.paused; c.classList.toggle('on', on); c.querySelector('.play').textContent = on ? '❚❚' : '▶'; });
         const c = card(cur); if (!c) return;
@@ -212,7 +225,7 @@
         const i = +c.dataset.i;
         if (e.target.closest('.play')) {
           if (cur !== i) { cur = i; charger(0); }
-          audio.paused ? audio.play().catch(() => toast('Lecture impossible pour ce fichier.')) : audio.pause();
+          if (audio.paused) { fondu(); audio.play().catch(() => toast('Lecture impossible pour ce fichier.')); } else audio.pause();
         } else if (e.target.closest('.bar') && cur === i && total()) {
           const r = c.querySelector('.bar').getBoundingClientRect();
           allerA((e.clientX - r.left) / r.width * total());
