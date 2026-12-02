@@ -92,6 +92,7 @@ function doPost(e) {
     }));
     notifier_(f, html, pdf);
     confirmerClient_(f, html, pdf);
+    try { actualiser(); } catch (err) { console.error(err); }
     return reponse_({ ok: true });
   } catch (err) {
     return reponse_({ ok: false, erreur: String(err) });
@@ -398,11 +399,10 @@ function formaterAgenda_() {
 function mettreEnForme() {
   formaterOnglet_(feuille_(), COLONNES, STATUTS_FICHES, '#7a2a8a');
   formaterOnglet_(onglet_(ONGLET_DEVIS, COLONNES_DEVIS), COLONNES_DEVIS, STATUTS_DEVIS, '#2f9a53');
-  formaterAgenda_();
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const def = ss.getSheetByName('Feuille 1') || ss.getSheetByName('Sheet1');
   if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);
-  ss.setActiveSheet(ss.getSheetByName('Agenda'));
+  actualiser();
 }
 
 // Pour tester la mise en page sans passer par le site : ▶ Exécuter « testerFiche ».
@@ -437,4 +437,315 @@ function installer() {
   MailApp.getRemainingDailyQuota();
   DriveApp.getRootFolder(); // autorisation pour ranger les fiches PDF dans le Drive
   mettreEnForme();
+}
+
+/* =====================================================================
+   TABLEAUX LISIBLES : « À venir », « Historique », « Fiche client »
+   Construits à partir de l'onglet « Fiches » (les données brutes).
+   Mis à jour tout seuls : à l'ouverture du Sheet, à chaque nouvelle fiche,
+   et via le menu « Aerobic » > « Actualiser les tableaux ».
+   ===================================================================== */
+
+const ONGLET_AVENIR = 'À venir';
+const ONGLET_HISTO = 'Historique';
+const ONGLET_FICHE = 'Fiche client';
+const NUIT = '#1b1420', ROSE_VIF = '#e0177e', ROSE_PALE = '#fff4f9';
+
+// --- Lecture et nettoyage des données (fonctions « pures », sans Google) ---
+
+function lireDate_(v) {
+  if (v instanceof Date && !isNaN(v)) return v;
+  const s = String(v || '').trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3], 12);
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1], 12);
+  return null;
+}
+
+function lireNombre_(v) {
+  if (typeof v === 'number') return v;
+  const s = String(v || '').replace(/\s|€/g, '').replace(',', '.');
+  return s === '' || isNaN(+s) ? null : +s;
+}
+
+// Transforme les lignes de l'onglet « Fiches » en objets faciles à manipuler.
+function lireFiches_(valeurs) {
+  if (!valeurs || valeurs.length < 2) return [];
+  const t = valeurs[0].map(String);
+  return valeurs.slice(1).map((r, i) => {
+    const d = {}; t.forEach((k, j) => { d[k] = r[j]; });
+    return {
+      ligne: i + 2, d,
+      date: lireDate_(d['Date événement']),
+      nom: String(d['Nom de la fiche'] || d['Contact'] || '').trim(),
+      statut: String(d['Statut'] || '').trim(),
+      prix: lireNombre_(d['Prix (€)']), acompte: lireNombre_(d['Acompte (€)']),
+    };
+  }).filter(f => f.nom || f.date);
+}
+
+function minuit_(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+
+// Fiches traitées = date passée, ou statut « Terminé » / « Annulé »
+function estTraitee_(f, auj) {
+  return f.statut === 'Terminé' || f.statut === 'Annulé' || (f.date && f.date < minuit_(auj));
+}
+
+function lieuCourt_(v) { return String(v || '').split('\n').map(s => s.trim()).filter(String).join(', '); }
+function contactCourt_(d) { return [d['Téléphone'], d['E-mail']].map(v => String(v || '').trim()).filter(String).join('\n'); }
+
+function vueAVenir_(fiches, auj) {
+  return fiches.filter(f => !estTraitee_(f, auj))
+    .sort((a, b) => (a.date ? a.date.getTime() : 9e15) - (b.date ? b.date.getTime() : 9e15))
+    .map(f => [f.date || 'À fixer', f.nom, f.d['Type'] || '', lieuCourt_(f.d['Lieu']), contactCourt_(f.d), f.d['Prestations'] || '',
+      f.prix == null ? '' : f.prix, f.acompte == null ? '' : f.acompte,
+      f.prix == null ? '' : f.prix - (f.acompte || 0), f.statut, f.d['Fiche PDF'] || '']);
+}
+
+function vueHistorique_(fiches, auj) {
+  const faites = fiches.filter(f => estTraitee_(f, auj)).sort((a, b) => (b.date ? b.date.getTime() : 0) - (a.date ? a.date.getTime() : 0));
+  const parAnnee = {};
+  faites.forEach(f => {
+    const an = f.date ? f.date.getFullYear() : 'Sans date';
+    (parAnnee[an] = parAnnee[an] || { n: 0, ca: 0, mariages: 0, fiches: [] });
+    const a = parAnnee[an]; a.fiches.push(f);
+    if (f.statut !== 'Annulé') { a.n++; a.ca += f.prix || 0; if (f.d['Type'] === 'Mariage') a.mariages++; }
+  });
+  const annees = Object.keys(parAnnee).sort((x, y) => (y === 'Sans date' ? -1 : x === 'Sans date' ? 1 : y - x));
+  const valides = faites.filter(f => f.statut !== 'Annulé');
+  const avecPrix = valides.filter(f => f.prix != null);
+  return {
+    total: valides.length,
+    mariages: valides.filter(f => f.d['Type'] === 'Mariage').length,
+    ca: avecPrix.reduce((s, f) => s + f.prix, 0),
+    moyen: avecPrix.length ? Math.round(avecPrix.reduce((s, f) => s + f.prix, 0) / avecPrix.length) : 0,
+    annees: annees.map(an => ({
+      an, n: parAnnee[an].n, ca: parAnnee[an].ca, mariages: parAnnee[an].mariages,
+      lignes: parAnnee[an].fiches.map(f => [f.date || '', f.nom, f.d['Type'] || '', lieuCourt_(f.d['Lieu']), contactCourt_(f.d),
+        f.d['Prestations'] || '', f.prix == null ? '' : f.prix, f.statut, f.d['Fiche PDF'] || '']),
+    })),
+  };
+}
+
+// Contenu de la fiche lisible d'un client : [titre de bloc, [[libellé, valeur], ...]]
+function blocsFiche_(f) {
+  const d = f.d, v = k => String(d[k] == null ? '' : d[k]).trim();
+  const date = f.date ? dateLongue_(Utilities.formatDate(f.date, 'Europe/Paris', 'yyyy-MM-dd')) : 'Date à fixer';
+  const genres = GENRES.map(g => [g, v(g)]).filter(([, x]) => x);
+  return [
+    ['Infos', [['Date', date], ['Type', v('Type')], ['Contact', v('Contact')], ['Téléphone', v('Téléphone')], ['E-mail', v('E-mail')],
+      ['Adresse postale', v('Adresse postale')], ['Contact orga', [v('Contact orga'), v('Tél. orga'), v('Mail orga')].filter(String).join(' · ')],
+      ['Lieu', [v('Lieu'), v('Adresse du lieu')].filter(String).join('\n')], ['Horaires', v('Horaires')], ['Personnes', v('Personnes')],
+      ["Tranche d'âge", v("Tranche d'âge")], ['Prestations', v('Prestations')], ['Paiement', v('Paiement')], ['Logistique', v('Logistique')]]],
+    ['Musique', [['Entrée des mariés', v('Entrée des mariés')], ['Ouverture du bal', v('Ouverture du bal')], ['Entrée du gâteau', v('Entrée du gâteau')],
+      ['Incontournables', v('Incontournables')], ['Interdits', v('Interdits')], ...genres]],
+    ['Feuille de route', [['', v('Feuille de route')]]],
+    ['Remarques', [['', v('Remarques')]]],
+    ['Suivi', [['Statut', f.statut], ['Prix', f.prix == null ? '' : f.prix + ' €'], ['Acompte', f.acompte == null ? '' : f.acompte + ' €'],
+      ['Reste dû', f.prix == null ? '' : (f.prix - (f.acompte || 0)) + ' €'], ['Notes internes', v('Notes internes')], ['Fiche PDF', v('Fiche PDF')]]],
+  ].map(([t, l]) => [t, l.filter(([, x]) => x)]).filter(([, l]) => l.length);
+}
+
+function libelleFiche_(f) {
+  const dt = f.date ? Utilities.formatDate(f.date, 'Europe/Paris', 'dd/MM/yyyy') : 'sans date';
+  return dt + ' – ' + (f.nom || 'Sans nom');
+}
+
+// --- Écriture dans le Sheet ---
+
+function ongletPropre_(nom, position) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(nom);
+  if (!sh) sh = ss.insertSheet(nom, position);
+  sh.getBandings().forEach(b => b.remove());
+  if (sh.getFilter()) sh.getFilter().remove();
+  sh.clear(); sh.clearConditionalFormatRules();
+  sh.getDataRange().clearDataValidations();
+  sh.setHiddenGridlines(true);
+  return sh;
+}
+
+function titreOnglet_(sh, titre, sousTitre, largeurCols) {
+  sh.getRange(1, 1).setValue(titre).setFontSize(20).setFontWeight('bold').setFontColor(NUIT).setFontFamily('Arial');
+  sh.getRange(2, 1).setValue(sousTitre).setFontColor('#888888').setFontFamily('Arial').setFontSize(10);
+  sh.setRowHeight(1, 40);
+  largeurCols.forEach((w, i) => sh.setColumnWidth(i + 1, w));
+}
+
+function enteteTableau_(sh, ligne, titres) {
+  sh.getRange(ligne, 1, 1, titres.length).setValues([titres]).setBackground(NUIT).setFontColor('#ffffff')
+    .setFontWeight('bold').setFontFamily('Arial').setFontSize(10).setVerticalAlignment('middle');
+  sh.setRowHeight(ligne, 32);
+}
+
+function lignesTableau_(sh, ligne, lignes, cols) {
+  if (!lignes.length) return;
+  const r = sh.getRange(ligne, 1, lignes.length, cols);
+  r.setValues(lignes).setFontFamily('Arial').setFontSize(10).setVerticalAlignment('middle')
+    .setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP).setBorder(null, null, true, null, false, true, '#eeeeee', SpreadsheetApp.BorderStyle.SOLID);
+  sh.setRowHeights(ligne, lignes.length, 44);
+  lignes.forEach((_, i) => { if (i % 2) sh.getRange(ligne + i, 1, 1, cols).setBackground(ROSE_PALE); });
+}
+
+function colorerStatut_(sh, plage) {
+  const regles = Object.keys(COULEURS_STATUT).map(s => SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(s)
+    .setBackground(COULEURS_STATUT[s][0]).setFontColor(COULEURS_STATUT[s][1]).setBold(true).setRanges([plage]).build());
+  sh.setConditionalFormatRules(sh.getConditionalFormatRules().concat(regles));
+  plage.setHorizontalAlignment('center');
+}
+
+function ecrireAVenir_(fiches) {
+  const sh = ongletPropre_(ONGLET_AVENIR, 0);
+  const auj = new Date(), lignes = vueAVenir_(fiches, auj);
+  const titres = ['Date', 'Client', 'Type', 'Lieu', 'Contact', 'Prestations', 'Prix', 'Acompte', 'Reste dû', 'Statut', 'Fiche PDF'];
+  titreOnglet_(sh, 'Prochaines dates', lignes.length + ' événement(s) à venir · mis à jour le ' + Utilities.formatDate(auj, 'Europe/Paris', "dd/MM/yyyy 'à' HH:mm"),
+    [120, 190, 100, 220, 190, 220, 80, 85, 85, 120, 90]);
+  enteteTableau_(sh, 4, titres);
+  if (!lignes.length) { sh.getRange(5, 1).setValue('Aucune date à venir pour l\'instant.').setFontColor('#888888'); }
+  lignesTableau_(sh, 5, lignes, titres.length);
+  if (lignes.length) {
+    sh.getRange(5, 1, lignes.length, 1).setNumberFormat('ddd dd/mm/yyyy').setFontWeight('bold');
+    sh.getRange(5, 2, lignes.length, 1).setFontWeight('bold');
+    sh.getRange(5, 7, lignes.length, 3).setNumberFormat('#,##0 €').setHorizontalAlignment('right');
+    colorerStatut_(sh, sh.getRange(5, 10, lignes.length, 1));
+    lienPdf_(sh, 5, 11, lignes.map(l => l[10]));
+  }
+  sh.setFrozenRows(4);
+  sh.setTabColor('#ff4fa8');
+}
+
+function lienPdf_(sh, ligne, col, urls) {
+  urls.forEach((u, i) => {
+    const c = sh.getRange(ligne + i, col);
+    if (/^https:\/\//.test(String(u))) c.setRichTextValue(SpreadsheetApp.newRichTextValue().setText('📄 PDF').setLinkUrl(String(u)).build());
+    else c.setValue('');
+  });
+}
+
+function ecrireHistorique_(fiches) {
+  const sh = ongletPropre_(ONGLET_HISTO, 1);
+  const h = vueHistorique_(fiches, new Date());
+  const titres = ['Date', 'Client', 'Type', 'Lieu', 'Contact', 'Prestations', 'Prix', 'Statut', 'Fiche PDF'];
+  titreOnglet_(sh, 'Historique des clients', 'Toutes les prestations passées ou terminées, de la plus récente à la plus ancienne.',
+    [120, 190, 100, 230, 190, 230, 85, 110, 90]);
+  // chiffres clés
+  const cles = [['Prestations', h.total], ['dont mariages', h.mariages], ['Chiffre d\'affaires', h.ca], ['Prix moyen', h.moyen]];
+  cles.forEach(([k, v], i) => {
+    const c = 1 + i * 2;
+    sh.getRange(4, c).setValue(v).setFontSize(18).setFontWeight('bold').setFontColor(ROSE_VIF).setNumberFormat(i >= 2 ? '#,##0 €' : '0');
+    sh.getRange(5, c).setValue(k).setFontColor('#777777').setFontSize(9);
+  });
+  sh.setRowHeight(4, 34);
+  // tableau par année
+  enteteTableau_(sh, 7, ['Année', 'Prestations', 'dont mariages', 'Chiffre d\'affaires']);
+  const parAn = h.annees.map(a => [a.an, a.n, a.mariages, a.ca]);
+  if (parAn.length) {
+    sh.getRange(8, 1, parAn.length, 4).setValues(parAn).setFontFamily('Arial').setFontSize(10)
+      .setBorder(null, null, true, null, false, true, '#eeeeee', SpreadsheetApp.BorderStyle.SOLID);
+    sh.getRange(8, 4, parAn.length, 1).setNumberFormat('#,##0 €');
+    sh.getRange(8, 1, parAn.length, 1).setFontWeight('bold').setHorizontalAlignment('left');
+  }
+  // détail, année par année
+  let l = 8 + parAn.length + 2;
+  enteteTableau_(sh, l, titres); l++;
+  h.annees.forEach(a => {
+    sh.getRange(l, 1, 1, titres.length).merge().setValue(a.an + '   ·   ' + a.n + ' prestation(s)   ·   ' + Utilities.formatString('%s €', Math.round(a.ca).toLocaleString('fr-FR')))
+      .setBackground('#ffe0ef').setFontColor(ROSE_VIF).setFontWeight('bold').setFontSize(11).setFontFamily('Arial');
+    sh.setRowHeight(l, 30); l++;
+    lignesTableau_(sh, l, a.lignes, titres.length);
+    sh.getRange(l, 1, a.lignes.length, 1).setNumberFormat('ddd dd/mm/yyyy');
+    sh.getRange(l, 2, a.lignes.length, 1).setFontWeight('bold');
+    sh.getRange(l, 7, a.lignes.length, 1).setNumberFormat('#,##0 €').setHorizontalAlignment('right');
+    colorerStatut_(sh, sh.getRange(l, 8, a.lignes.length, 1));
+    lienPdf_(sh, l, 9, a.lignes.map(x => x[8]));
+    l += a.lignes.length;
+  });
+  if (!h.annees.length) sh.getRange(l, 1).setValue('Aucune prestation passée pour l\'instant.').setFontColor('#888888');
+  sh.setTabColor('#7a2a8a');
+}
+
+// Onglet « Fiche client » : on choisit un client dans la liste (case B3), la fiche s'affiche dessous.
+function ecrireFicheClient_(fiches, choix) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(ONGLET_FICHE);
+  if (!sh) sh = ss.insertSheet(ONGLET_FICHE, 2);
+  const tries = fiches.slice().sort((a, b) => (b.date ? b.date.getTime() : 0) - (a.date ? a.date.getTime() : 0));
+  const libelles = tries.map(libelleFiche_);
+  if (choix == null) choix = String(sh.getRange('B3').getValue() || '');
+  if (!libelles.includes(choix)) choix = libelles[0] || '';
+  sh.clear(); sh.clearConditionalFormatRules(); sh.getDataRange().clearDataValidations(); sh.setHiddenGridlines(true);
+  [170, 330, 30, 170, 330].forEach((w, i) => sh.setColumnWidth(i + 1, w));
+  sh.getRange('A1').setValue('Fiche client').setFontSize(20).setFontWeight('bold').setFontColor(NUIT).setFontFamily('Arial');
+  sh.setRowHeight(1, 40);
+  sh.getRange('A3').setValue('Choisir un client ▸').setFontWeight('bold').setFontColor('#777777').setHorizontalAlignment('right');
+  const sel = sh.getRange('B3:D3').merge();
+  sel.setValue(choix).setFontSize(12).setFontWeight('bold').setBackground('#ffe0ef').setFontColor(ROSE_VIF)
+    .setBorder(true, true, true, true, false, false, ROSE_VIF, SpreadsheetApp.BorderStyle.SOLID);
+  if (libelles.length) sel.setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(libelles, true).setAllowInvalid(false).build());
+  sh.setRowHeight(3, 32);
+  const f = tries[libelles.indexOf(choix)];
+  if (!f) { sh.getRange('A5').setValue('Aucune fiche pour l\'instant.').setFontColor('#888888'); return; }
+  const blocs = blocsFiche_(f);
+  // colonne gauche : Infos + Suivi ; colonne droite : Musique + Feuille de route + Remarques
+  const gauche = blocs.filter(([t]) => t === 'Infos' || t === 'Suivi');
+  const droite = blocs.filter(([t]) => t !== 'Infos' && t !== 'Suivi');
+  const poser = (liste, col) => {
+    let l = 5;
+    liste.forEach(([titre, lignes]) => {
+      sh.getRange(l, col, 1, 2).merge().setValue(titre).setBackground(ROSE_VIF).setFontColor('#ffffff').setFontWeight('bold').setFontSize(11);
+      sh.setRowHeight(l, 28); l++;
+      lignes.forEach(([k, v], i) => {
+        const pleine = k === '';
+        const r = pleine ? sh.getRange(l, col, 1, 2).merge() : sh.getRange(l, col + 1);
+        if (!pleine) sh.getRange(l, col).setValue(k).setFontWeight('bold').setFontColor('#6e5470');
+        if (k === 'Fiche PDF' && /^https:\/\//.test(v)) r.setRichTextValue(SpreadsheetApp.newRichTextValue().setText('📄 Ouvrir la fiche PDF').setLinkUrl(v).build());
+        else r.setValue(v);
+        sh.getRange(l, col, 1, 2).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP).setVerticalAlignment('top').setFontFamily('Arial').setFontSize(10)
+          .setBackground(i % 2 ? ROSE_PALE : '#ffffff').setBorder(null, null, true, null, null, null, '#eeeeee', SpreadsheetApp.BorderStyle.SOLID);
+        l++;
+      });
+      l++;
+    });
+  };
+  poser(gauche, 1); poser(droite, 4);
+  sh.getRange(1, 4).setValue(f.d['Type'] || '').setFontColor('#888888');
+  sh.setTabColor('#2f6fd6');
+}
+
+// Reconstruit les 3 tableaux à partir de l'onglet « Fiches ».
+function actualiser() {
+  const fiches = lireFiches_(feuille_().getDataRange().getValues());
+  ecrireAVenir_(fiches);
+  ecrireHistorique_(fiches);
+  ecrireFicheClient_(fiches);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ancien = ss.getSheetByName('Agenda'); if (ancien) ss.deleteSheet(ancien);
+  // ordre des onglets
+  [ONGLET_AVENIR, ONGLET_HISTO, ONGLET_FICHE, ONGLET, ONGLET_DEVIS].forEach((n, i) => {
+    const s = ss.getSheetByName(n); if (s) { ss.setActiveSheet(s); ss.moveActiveSheet(i + 1); }
+  });
+  ss.setActiveSheet(ss.getSheetByName(ONGLET_AVENIR));
+}
+
+// Menu « Aerobic » dans le Sheet + tableaux à jour à chaque ouverture.
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Aerobic')
+    .addItem('Actualiser les tableaux', 'actualiser')
+    .addItem('Refaire la mise en forme', 'mettreEnForme')
+    .addToUi();
+  try { actualiser(); } catch (e) { console.error(e); }
+}
+
+// Quand on choisit un client dans « Fiche client », la fiche s'affiche ; quand on change un statut ou un prix, les tableaux suivent.
+function onEdit(e) {
+  try {
+    const sh = e.range.getSheet(), nom = sh.getName();
+    if (nom === ONGLET_FICHE && e.range.getA1Notation() === 'B3') {
+      ecrireFicheClient_(lireFiches_(feuille_().getDataRange().getValues()), String(e.value || ''));
+    } else if (nom === ONGLET) {
+      const fiches = lireFiches_(sh.getDataRange().getValues());
+      ecrireAVenir_(fiches); ecrireHistorique_(fiches);
+    }
+  } catch (err) { console.error(err); }
 }
