@@ -1196,3 +1196,17 @@ mask-composite:intersect}
 .mus .g span:nth-child(6){animation-delay:7.5s}
 @keyframes genreLit{0%,18%,100%{color:var(--ink);text-shadow:none}4%,12%{color:#ff8fcb;text-shadow:0 0 14px #ff2d9599}}
 @media(min-width:761px){.hero .fgv{object-position:center 85%}}
+
+/* « Ce qu'on joue » : la photo en polaroid scotché */
+.polaroid{position:absolute;right:max(6vw,24px);top:50%;width:min(420px,36vw);margin:0;padding:14px 14px 0;background:#f4f0ea;
+border-radius:3px;box-shadow:0 18px 40px #000a,0 2px 6px #0006;transform:translateY(-50%) rotate(3.5deg);transition:transform .4s ease;z-index:0}
+.polaroid img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;filter:saturate(.95)}
+.polaroid figcaption{font-family:"Mr Dafoe",cursive;font-size:clamp(24px,2.4vw,32px);color:#2a2230;text-align:center;padding:10px 0 14px;line-height:1}
+.polaroid::before{content:"";position:absolute;top:-14px;left:50%;width:120px;height:30px;transform:translateX(-50%) rotate(-4deg);
+background:#ff8fcbb3;box-shadow:0 1px 3px #0004;mix-blend-mode:normal}
+.polaroid:hover{transform:translateY(-50%) rotate(0deg) scale(1.02)}
+@media(max-width:760px){
+.polaroid{position:relative;right:auto;top:auto;width:min(320px,78vw);margin:34px auto 8px;transform:rotate(-3deg)}
+.polaroid:hover{transform:rotate(0)}
+}
+@media(max-width:760px){.son .txt{margin-top:0}.son>.wrap{padding-top:8px}}
