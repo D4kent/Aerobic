@@ -10,6 +10,7 @@
   const fmtDate = d => { if (!d) return ''; const t = new Date(d + 'T12:00'); return isNaN(t) ? d : t.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
   const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600); };
   const get = (o, p) => p.split('.').reduce((a, k) => a?.[k], o);
+  let ouvrirEspace = null; // défini plus bas, appelé par le routeur (lien #espace=… reçu par mail)
   const setp = (o, p, v) => { const ks = p.split('.'); let a = o; ks.slice(0, -1).forEach(k => a = a[k] ??= {}); a[ks.at(-1)] = v; };
 
   /* Formulaire (uniquement sur la page mariage) */
@@ -72,11 +73,52 @@
     form.hidden = true; $('#merci').hidden = true; $('#recap').hidden = false; $('#recap').scrollIntoView({ behavior: 'smooth' });
   }
 
+  /* Espace client : retrouver sa fiche grâce à un lien reçu par mail */
+  let jeton = '';
+  const appel = async corps => { // requête dont on peut lire la réponse (le script Google autorise la lecture)
+    const r = await fetch(CFG.SCRIPT_URL, { method: 'POST', body: JSON.stringify(corps) });
+    return r.json();
+  };
+  $('#lienForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const mail = e.target.mail.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { $('#lienMsg').textContent = 'Vérifiez votre adresse e-mail.'; return; }
+    const b = e.target.querySelector('button'); b.disabled = true;
+    try { await appel({ kind: 'lien', mail }); } catch { }
+    b.disabled = false;
+    $('#lienMsg').textContent = "C'est envoyé ! Si cette adresse correspond à une fiche, vous allez recevoir un lien valable 30 minutes (pensez aux spams).";
+  });
+  ouvrirEspace = async j => {
+    history.replaceState(null, '', location.pathname + '#dossier');   // le lien ne reste pas dans la barre d'adresse
+    $('#lienMsg').textContent = 'Ouverture de votre fiche…';
+    try {
+      const r = await appel({ kind: 'ouvrir', jeton: j });
+      if (!r.ok) throw new Error('expire');
+      jeton = j; fillForm(r.fiche || {});
+      $('#espaceBox').hidden = true; $('#espaceOn').hidden = false; $('#lienMsg').textContent = '';
+      $('#fTitle').textContent = 'Modifier votre fiche';
+    } catch {
+      $('#lienMsg').textContent = "Ce lien a expiré ou n'est plus valable. Entrez votre e-mail pour en recevoir un nouveau.";
+    }
+  };
+
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const f = readForm();
     if (!f.contact.noms || !(f.contact.tel || f.contact.mail)) { $('#fMsg').textContent = 'Il nous faut au moins vos noms et un téléphone ou un e-mail.'; form['contact.noms'].focus(); return; }
     if (!CFG.SCRIPT_URL) { showRecap(f); return; }
+    if (jeton) {                                                     // modification d'une fiche déjà envoyée
+      const btn = $('#fSubmit'); btn.disabled = true; btn.textContent = 'Envoi…';
+      try {
+        const r = await appel({ ...f, jeton, texte: ficheText(f), envoyeLe: new Date().toISOString() });
+        if (!r.ok) { $('#fMsg').textContent = r.expire ? "Votre session a expiré : demandez un nouveau lien en haut de la page (vos changements sont gardés sur cet appareil)." : "L'envoi n'a pas marché, réessayez dans un instant."; if (r.expire) { jeton = ''; $('#espaceBox').hidden = false; $('#espaceOn').hidden = true; scrollTo(0, 0); } return; }
+        try { localStorage.removeItem(DKEY); } catch { }
+        form.hidden = true; $('#recap').hidden = true; $('#merci').hidden = false; $('#merci').scrollIntoView({ behavior: 'smooth' });
+      } catch {
+        $('#fMsg').textContent = "L'envoi n'a pas marché (connexion ?). Réessayez dans un instant.";
+      } finally { btn.disabled = false; btn.textContent = 'Envoyer ma fiche'; }
+      return;
+    }
     const btn = $('#fSubmit'); btn.disabled = true; btn.textContent = 'Envoi…';
     try {
       // text/plain évite la requête « preflight » que Google refuse ; la réponse n'est pas lisible (no-cors).
@@ -273,7 +315,13 @@
 
   /* Navigation : #dossier ouvre le formulaire, le reste est la page */
   function route() {
-    const h = location.hash.slice(1);
+    let h = location.hash.slice(1);
+    if (h.startsWith('espace=')) {
+      if (!form) { location.href = 'mariage.html' + location.hash; return; }
+      const j = h.slice(7); h = 'dossier';
+      $$('.view').forEach(x => x.classList.toggle('on', x.id === 'vDossier')); scrollTo(0, 0);
+      ouvrirEspace?.(j); return;
+    }
     if ((h === 'dossier' && !form) || (h === 'devis' && !dForm)) { location.href = 'mariage.html#' + h; return; }
     const v = h === 'dossier' ? 'vDossier' : h === 'devis' ? 'vDevis' : 'vSite';
     $$('.view').forEach(x => x.classList.toggle('on', x.id === v));

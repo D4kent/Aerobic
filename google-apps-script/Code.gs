@@ -68,7 +68,20 @@ const COLONNES = [
   ['Acompte (€)', f => ''],
   ['Notes internes', f => ''],
   ['Fiche PDF', f => f._pdfUrl || ''],
+  ['ID', f => f._id || ''],                       // identifiant secret de la fiche (colonne masquée)
+  ['Données', f => JSON.stringify(donnees_(f))],  // la fiche complète, pour que le client puisse la rouvrir (colonne masquée)
 ];
+
+const SITE_MARIAGE = 'https://aerobic-collective.fr/mariage.html';
+// Colonnes qu'une modification par le client ne touche jamais (ton suivi à toi).
+const COLONNES_INTERNES = ['Reçue le', 'Statut', 'Prix (€)', 'Acompte (€)', 'Notes internes'];
+
+// Ce qu'on garde de la fiche pour pouvoir la rouvrir : tout sauf le texte récap et les champs internes.
+function donnees_(f) {
+  const d = {};
+  Object.keys(f).forEach(k => { if (k[0] !== '_' && k !== 'texte' && k !== 'site_web') d[k] = f[k]; });
+  return d;
+}
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -76,8 +89,12 @@ function doPost(e) {
   try {
     const brut = (e && e.postData && e.postData.contents) || '';
     if (brut.length > 60000) return reponse_({ ok: false });            // envoi anormalement gros
-    const f = nettoyer_(JSON.parse(brut));
-    if (f.site_web) return reponse_({ ok: true });                       // piège à robots (champ invisible rempli)
+    const brutObj = JSON.parse(brut) || {};
+    if (brutObj.site_web) return reponse_({ ok: true });                 // piège à robots (champ invisible rempli)
+    if (brutObj.kind === 'lien') return demanderLien_(brutObj);          // « Retrouver ma fiche » : envoie un lien par mail
+    if (brutObj.kind === 'ouvrir') return ouvrirFiche_(brutObj);         // le client clique sur le lien reçu
+    const jeton = texte_(brutObj.jeton, 100);
+    const f = nettoyer_(brutObj);
     if (!autoriser_(f.kind === 'devis' ? f.mail : (f.contact || {}).mail)) return reponse_({ ok: false });
     if (f.kind === 'devis') {
       if (!f.noms || !(f.tel || f.mail)) return reponse_({ ok: false });
@@ -91,9 +108,26 @@ function doPost(e) {
     f.contact = f.contact || {}; f.temoin = f.temoin || {}; f.musique = f.musique || {};
     if (!f.contact.noms || !(f.contact.tel || f.contact.mail)) return reponse_({ ok: false });
     const sheet = feuille_();
+    let ligneExistante = 0;
+    if (jeton) {                               // modification d'une fiche déjà envoyée
+      const id = CacheService.getScriptCache().get('jeton-' + jeton);
+      ligneExistante = id ? trouverLigne_(sheet, id) : 0;
+      if (!ligneExistante) return reponse_({ ok: false, expire: true });
+      f._id = id; f._modif = true;
+    } else {
+      f._id = Utilities.getUuid();
+    }
     const html = ficheHtml_(f);
     const pdf = fichePdf_(f, html);           // crée la fiche PDF et la range dans le Drive
-    sheet.appendRow(COLONNES.map(([, get]) => cellule_(get(f))));
+    const valeurs = COLONNES.map(([, get]) => cellule_(get(f)));
+    if (ligneExistante) {
+      const titres = sheet.getRange(1, 1, 1, COLONNES.length).getValues()[0];
+      const avant = sheet.getRange(ligneExistante, 1, 1, COLONNES.length).getValues()[0];
+      titres.forEach((t, i) => { if (COLONNES_INTERNES.includes(t)) valeurs[i] = avant[i]; });
+      sheet.getRange(ligneExistante, 1, 1, valeurs.length).setValues([valeurs]);
+    } else {
+      sheet.appendRow(valeurs);
+    }
     notifier_(f, html, pdf);
     confirmerClient_(f, html, pdf);
     try { actualiser(); } catch (err) { console.error(err); }
@@ -167,6 +201,66 @@ function autoriser_(mail) {
   return m ? compter('envois-' + Utilities.base64EncodeWebSafe(m).slice(0, 200), 3) : true;
 }
 
+/* ---------- Espace client : retrouver et modifier sa fiche avec un lien reçu par mail ---------- */
+
+function trouverLigne_(sheet, id) {
+  const titres = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  const col = titres.indexOf('ID') + 1;
+  if (!col || sheet.getLastRow() < 2) return 0;
+  const ids = sheet.getRange(2, col, sheet.getLastRow() - 1, 1).getValues();
+  for (let i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === id) return i + 2;
+  return 0;
+}
+
+// Le client tape son e-mail : s'il correspond à une fiche, on lui envoie un lien valable 30 minutes.
+// La réponse est toujours la même, pour ne pas révéler quelles adresses existent.
+function demanderLien_(x) {
+  const mail = mailValide_(x.mail).toLowerCase();
+  if (!mail || !autoriser_(mail)) return reponse_({ ok: true });
+  const sheet = feuille_();
+  if (sheet.getLastRow() < 2) return reponse_({ ok: true });
+  const donnees = sheet.getRange(1, 1, sheet.getLastRow(), sheet.getLastColumn()).getValues();
+  const t = donnees[0], cMail = t.indexOf('E-mail'), cId = t.indexOf('ID'), cNom = t.indexOf('Nom de la fiche');
+  for (let i = donnees.length - 1; i >= 1; i--) {
+    const id = String(donnees[i][cId] || '');
+    if (!id || String(donnees[i][cMail] || '').toLowerCase().indexOf(mail) < 0) continue;
+    const jeton = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+    CacheService.getScriptCache().put('jeton-' + jeton, id, 1800);
+    const lien = SITE_MARIAGE + '#espace=' + jeton;
+    MailApp.sendEmail({
+      to: mail,
+      subject: 'Votre lien pour modifier votre fiche – Aerobic Collective',
+      htmlBody: '<div style="max-width:560px;font:15px/1.6 Arial,sans-serif;color:#222">' +
+        '<p>Bonjour ' + esc_(donnees[i][cNom] || '') + ',</p>' +
+        '<p>Voici votre lien pour retrouver et modifier votre fiche. Il est valable <b>30 minutes</b>.</p>' +
+        '<p style="margin:26px 0"><a href="' + lien + '" style="background:#e0177e;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Ouvrir ma fiche</a></p>' +
+        '<p style="color:#777;font-size:13px">Vous n\'avez rien demandé ? Ignorez simplement ce mail, personne d\'autre ne peut ouvrir votre fiche.</p>' +
+        '<p>Aymeric &amp; Vivien – Aerobic Collective</p></div>',
+      body: 'Votre lien pour modifier votre fiche (valable 30 minutes) : ' + lien,
+      name: 'Aerobic Collective',
+      replyTo: MAIL_NOTIF,
+    });
+    break;
+  }
+  return reponse_({ ok: true });
+}
+
+// Le client clique sur le lien : on renvoie sa fiche au site pour qu'il la retrouve pré-remplie.
+function ouvrirFiche_(x) {
+  const jeton = texte_(x.jeton, 100);
+  const cache = CacheService.getScriptCache();
+  const id = jeton && cache.get('jeton-' + jeton);
+  if (!id) return reponse_({ ok: false, expire: true });
+  const sheet = feuille_();
+  const ligne = trouverLigne_(sheet, id);
+  if (!ligne) return reponse_({ ok: false, expire: true });
+  const t = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  let fiche = {};
+  try { fiche = JSON.parse(sheet.getRange(ligne, t.indexOf('Données') + 1).getValue() || '{}'); } catch (err) { }
+  cache.put('jeton-' + jeton, id, 3600);     // 1 h pour faire ses modifications
+  return reponse_({ ok: true, fiche: fiche });
+}
+
 // Permet de vérifier que le déploiement répond (ouvrir l'URL /exec dans le navigateur).
 function doGet() {
   return reponse_({ ok: true, message: 'Le script Aerobic Collective est en ligne.' });
@@ -192,7 +286,7 @@ function onglet_(nom, colonnes) {
 
 function notifier_(f, html, pdf) {
   const nom = f.titre || f.contact.noms || 'Sans nom';
-  const sujet = ligne_('Nouvelle fiche client : ' + nom + ' (' + dateCourte_(f.date) + ')');
+  const sujet = ligne_((f._modif ? 'Fiche modifiée par le client : ' : 'Nouvelle fiche client : ') + nom + ' (' + dateCourte_(f.date) + ')');
   const lienSheet = SpreadsheetApp.getActiveSpreadsheet().getUrl();
   const opts = {
     htmlBody: html + '<p style="font:13px Arial,sans-serif;color:#777;margin:18px 0 0">Toutes les fiches : <a href="' + lienSheet + '">ouvrir le Google Sheet</a>' +
@@ -212,14 +306,15 @@ function confirmerClient_(f, html, pdf) {
   const prenoms = esc_(f.titre || f.contact.noms || '');
   const intro = '<div style="max-width:720px;margin:0 auto 18px;font:15px/1.6 Arial,sans-serif;color:#222">' +
     '<p>Bonjour ' + prenoms + ',</p>' +
-    '<p>Merci, on a bien reçu votre dossier ' + (mariage ? 'pour le mariage' : 'pour votre événement') + ' du <b>' + esc_(dateLongue_(f.date)) + '</b>. ' +
-    'Vous trouverez ci-dessous le récapitulatif de tout ce que vous nous avez transmis, et la même fiche en PDF en pièce jointe.</p>' +
-    '<p>Un oubli, un changement de dernière minute, un titre à ajouter ou à bannir ? Répondez simplement à ce mail.</p>' +
+    '<p>' + (f._modif ? 'Votre fiche est bien mise à jour' : 'Merci, on a bien reçu votre dossier') + ' ' + (mariage ? 'pour le mariage' : 'pour votre événement') + ' du <b>' + esc_(dateLongue_(f.date)) + '</b>. ' +
+    'Vous trouverez ci-dessous le récapitulatif complet, et la même fiche en PDF en pièce jointe.</p>' +
+    '<p>Un oubli, un titre à ajouter ou à bannir ? Vous pouvez modifier votre fiche quand vous voulez : <a href="' + SITE_MARIAGE + '#dossier">ouvrez votre dossier</a>, ' +
+    'cliquez sur « Retrouver ma fiche » et entrez cette adresse mail, on vous envoie un lien. Ou répondez simplement à ce mail.</p>' +
     '<p>À très vite sur le dancefloor,<br><b>Aymeric &amp; Vivien</b> – Aerobic Collective<br>06 19 45 56 92</p></div>';
   try {
     MailApp.sendEmail({
       to: adresses.join(','),
-      subject: ligne_((f._test ? '[Aperçu côté couple] ' : '') + (mariage ? 'Votre fiche mariage' : 'Votre fiche') + ' Aerobic Collective – ' + (f.titre || f.contact.noms || '')),
+      subject: ligne_((f._test ? '[Aperçu côté couple] ' : '') + (f._modif ? 'Fiche mise à jour – ' : '') + (mariage ? 'Votre fiche mariage' : 'Votre fiche') + ' Aerobic Collective – ' + (f.titre || f.contact.noms || '')),
       htmlBody: intro + html,
       body: 'Merci, on a bien reçu votre dossier. Le récapitulatif est en pièce jointe (PDF). Un changement ? Répondez à ce mail. Aymeric & Vivien – Aerobic Collective, 06 19 45 56 92',
       attachments: pdf ? [pdf.getBlob()] : [],
@@ -464,6 +559,8 @@ function formaterAgenda_() {
 // À lancer à la main (▶ Exécuter « mettreEnForme ») pour (re)faire la mise en forme. Ne touche pas aux données.
 function mettreEnForme() {
   formaterOnglet_(feuille_(), COLONNES, STATUTS_FICHES, '#7a2a8a');
+  const fiches = feuille_();                                   // colonnes techniques masquées
+  ['ID', 'Données'].forEach(t => { const c = COLONNES.findIndex(([x]) => x === t) + 1; if (c) fiches.hideColumns(c); });
   formaterOnglet_(onglet_(ONGLET_DEVIS, COLONNES_DEVIS), COLONNES_DEVIS, STATUTS_DEVIS, '#2f9a53');
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const def = ss.getSheetByName('Feuille 1') || ss.getSheetByName('Sheet1');

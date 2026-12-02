@@ -25,7 +25,7 @@
 <meta name="theme-color" content="#161618">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/mr-dafoe.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261203c">
+<link rel="stylesheet" href="style.css?v=20261203d">
 <noscript><style>.rv{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
@@ -176,6 +176,12 @@
       <a class="btn ghost small" href="#mariages">← Retour à la page mariage</a>
     </div>
     <p class="lead" id="fLead">Prenez dix minutes pour nous raconter votre événement. Plus c'est précis, plus la soirée vous ressemblera. Rien n'est obligatoire sauf vos noms et un moyen de vous joindre.</p>
+    <div class="espace" id="espaceBox">
+      <p><b>Vous avez déjà envoyé votre fiche ?</b> Entrez votre e-mail, on vous envoie un lien pour la retrouver et la modifier, depuis n'importe quel appareil.</p>
+      <form id="lienForm" novalidate><input type="email" name="mail" autocomplete="email" placeholder="votre@email.fr" aria-label="Votre e-mail"><button class="btn small" type="submit">Recevoir le lien</button></form>
+      <p class="msg" id="lienMsg" aria-live="polite"></p>
+    </div>
+    <p class="espace on" id="espaceOn" hidden>Vous modifiez la fiche que vous nous avez envoyée. Pensez à cliquer sur « Envoyer ma fiche » en bas pour enregistrer vos changements.</p>
     <form class="fiche" id="form" novalidate>
       <div class="hp" aria-hidden="true"><label>Ne pas remplir<input name="site_web" tabindex="-1" autocomplete="off"></label></div>
       <fieldset>
@@ -240,7 +246,7 @@
     </form>
     <div class="recap" id="merci" hidden>
       <h2 style="font-size:32px">Merci, c'est reçu !</h2>
-      <p>Votre fiche est bien arrivée chez nous. Vous allez recevoir une copie par e-mail, avec le PDF (pensez à regarder vos spams). Un changement ? Répondez simplement à ce mail, ou appelez-nous au 06 19 45 56 92.</p>
+      <p>Votre fiche est bien arrivée chez nous. Vous allez recevoir une copie par e-mail, avec le PDF (pensez à regarder vos spams). Un changement ? Revenez ici et cliquez sur « Recevoir le lien » avec votre e-mail, répondez simplement au mail, ou appelez-nous au 06 19 45 56 92.</p>
       <div class="acts"><a class="btn" href="#mariages">Retour à la page mariage</a><button class="btn ghost" type="button" id="mBack">Modifier ma fiche</button></div>
     </div>
     <div class="recap" id="recap" hidden>
@@ -259,8 +265,8 @@
 </dialog>
 <div class="status" id="toast" role="status"></div>
 
-<script src="config.js?v=20261203c"></script>
-<script src="sets.js?v=20261203c"></script>
-<script src="app.js?v=20261203c"></script>
+<script src="config.js?v=20261203d"></script>
+<script src="sets.js?v=20261203d"></script>
+<script src="app.js?v=20261203d"></script>
 </body>
 </html>

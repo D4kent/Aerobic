@@ -1167,3 +1167,12 @@ mask-composite:intersect}
 
 /* Têtes dessinées : bougent au rythme du scroll */
 .duo-wrap{will-change:transform;transform-origin:50% 85%}
+
+/* Espace client : retrouver sa fiche */
+.espace{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:16px 18px;margin:0 0 22px}
+.espace p{margin:0 0 10px}
+.espace form{display:flex;gap:10px;flex-wrap:wrap}
+.espace input{flex:1 1 220px;min-width:0}
+.espace .msg{margin:10px 0 0;color:var(--pink2);font-size:14px}
+.espace .msg:empty{display:none}
+.espace.on{border-color:var(--green);color:var(--ink)}

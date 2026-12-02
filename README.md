@@ -69,3 +69,9 @@ Après une modification de `Code.gs` : **Déployer > Gérer les déploiements > 
 
 ## Confidentialité
 Ce dépôt est public : n'y mets jamais de fiches clients (noms, téléphones, mails). Elles vivent uniquement dans ton Google Sheet.
+
+## Espace client (retrouver et modifier sa fiche)
+- Dans le dossier client, le couple tape son e-mail : s'il correspond à une fiche, il reçoit un lien valable 30 minutes.
+- Le lien rouvre la fiche pré-remplie, sur n'importe quel appareil. Une fois renvoyée, la même ligne du Sheet est mise à jour
+  (Statut, Prix, Acompte et Notes internes ne bougent pas), un nouveau PDF est créé et tu reçois « Fiche modifiée par le client ».
+- La fiche complète est gardée dans les colonnes masquées « ID » et « Données » de l'onglet Fiches. Les fiches importées de l'historique n'en ont pas.
