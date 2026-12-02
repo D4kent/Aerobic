@@ -1227,3 +1227,4 @@ background:#ff8fcbb3;box-shadow:0 1px 3px #0004;mix-blend-mode:normal}
 .polaroid:hover{transform:translateY(-50%) rotate(8deg) scale(1.02)}
 }
 @media(min-width:761px){.polaroid{top:72%}}
+.espace{max-width:860px;box-sizing:border-box}
