@@ -79,6 +79,7 @@ function doPost(e) {
       const opts = {};
       if (f.mail && /@/.test(f.mail)) opts.replyTo = f.mail;
       MailApp.sendEmail(MAIL_NOTIF, 'Demande de devis : ' + (f.noms || 'Sans nom'), (f.texte || JSON.stringify(f, null, 2)) + '\n\n---\nToutes les demandes : ' + SpreadsheetApp.getActiveSpreadsheet().getUrl(), opts);
+      accuserDevis_(f);
       return reponse_({ ok: true });
     }
     f.contact = f.contact || {}; f.temoin = f.temoin || {}; f.musique = f.musique || {};
@@ -161,6 +162,46 @@ function confirmerClient_(f, html, pdf) {
   } catch (err) {
     console.error('Copie client impossible : ' + err);
   }
+}
+
+// Accusé de réception envoyé à la personne qui demande un devis.
+function accuserDevis_(d) {
+  const adresses = (String(d.mail || '').match(/[^\s/;,<>]+@[^\s/;,<>]+\.[a-z]{2,}/gi) || []).slice(0, 3);
+  if (!adresses.length) return;
+  const ROSE = '#e0177e', NUIT = '#1b1420';
+  const ligne = (k, v) => v ? '<tr><td style="padding:7px 10px;width:38%;color:#6e5470;font-weight:bold;border-bottom:1px solid #eee;vertical-align:top">' + esc_(k) +
+    '</td><td style="padding:7px 10px;border-bottom:1px solid #eee;vertical-align:top">' + esc_(v) + '</td></tr>' : '';
+  const html = '<div style="max-width:620px;margin:0 auto;font:15px/1.6 Arial,sans-serif;color:#222">' +
+    '<table style="width:100%;border-collapse:collapse;background:' + NUIT + ';border-radius:8px"><tr><td style="padding:16px 20px">' +
+    '<div style="font:italic bold 28px Georgia,serif;color:#ff7cc6">Aerobic</div><div style="font:bold 10px Arial,sans-serif;letter-spacing:6px;color:#fff">COLLECTIVE</div></td></tr></table>' +
+    '<p style="margin-top:20px">Bonjour ' + esc_(d.noms || '') + ',</p>' +
+    '<p>Merci pour votre demande de devis, elle est bien arrivée chez nous ! On l\'étudie et on revient vers vous <b>très vite</b> avec une proposition détaillée.</p>' +
+    '<p>Pour mémoire, voici ce que vous nous avez demandé :</p>' +
+    '<table style="width:100%;border-collapse:collapse;font:14px Arial,sans-serif;border:1px solid #eee">' +
+    ligne('Vos besoins', (d.prestations || []).join(', ') || 'À définir ensemble') +
+    ligne('Date', d.date ? dateLongue_(d.date) : 'À préciser') + ligne('Lieu et adresse', d.lieu) +
+    ligne('Horaires dancefloor', d.horairesDancefloor) + ligne('Votre message', d.message) + '</table>' +
+    '<p>Une précision à ajouter ? Répondez simplement à ce mail.</p>' +
+    '<p>À très vite,<br><b>Nem &amp; Vivien</b> – Aerobic Collective<br>06 19 45 56 92</p>' +
+    '<p style="font-size:12px;color:#999;border-top:1px solid #eee;padding-top:10px;margin-top:24px">Cet e-mail confirme seulement la bonne réception de votre demande : la date n\'est réservée qu\'à la signature du devis.</p></div>';
+  try {
+    MailApp.sendEmail({
+      to: adresses.join(','),
+      subject: 'Votre demande de devis Aerobic Collective est bien reçue',
+      htmlBody: html,
+      body: 'Merci pour votre demande de devis, elle est bien arrivée. On revient vers vous très vite. Nem & Vivien – Aerobic Collective, 06 19 45 56 92',
+      name: 'Aerobic Collective',
+      replyTo: MAIL_NOTIF,
+    });
+  } catch (err) {
+    console.error('Accusé de réception impossible : ' + err);
+  }
+}
+
+// Pour tester l'accusé de réception : ▶ Exécuter « testerDevis » (tu le reçois sur ta propre adresse).
+function testerDevis() {
+  accuserDevis_({ noms: 'Test – Camille & Léo', mail: MAIL_NOTIF, date: '2027-06-12', lieu: 'Château de Test, 33000 Bordeaux',
+    horairesDancefloor: '23h - 04h', prestations: ['Location matériel', 'Sonorisation cocktail', 'Dancefloor'], message: 'Ceci est un test.' });
 }
 
 /* ---------- La fiche mise en page (même structure que la fiche Excel) ---------- */
