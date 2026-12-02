@@ -19,7 +19,7 @@ const PRESTAS = ['Location matériel', 'Sonorisation cérémonie', 'Sonorisation
 const COLONNES_DEVIS = [
   ['Reçue le', d => new Date()],
   ['Statut', d => 'À traiter'],
-  ['Date du mariage', d => d.date || ''],
+  ['Date du mariage', d => vraieDate_(d.date)],
   ['Noms', d => d.noms],
   ['Téléphone', d => d.tel],
   ['E-mail', d => d.mail],
@@ -37,7 +37,7 @@ const GENRES = ['Folk', 'Rock', 'Disco', 'Electro', "80's", "90's", "2000's", 'M
 const COLONNES = [
   ['Reçue le', f => new Date()],
   ['Statut', f => 'Demande'],
-  ['Date événement', f => f.date || ''],
+  ['Date événement', f => vraieDate_(f.date)],
   ['Type', f => f.type],
   ['Nom de la fiche', f => f.titre],
   ['Contact', f => f.contact.noms],
@@ -112,12 +112,11 @@ function onglet_(nom, colonnes) {
   let sheet = ss.getSheetByName(nom);
   if (!sheet) sheet = ss.insertSheet(nom);
   const titres = colonnes.map(([titre]) => titre);
+  if (sheet.getMaxColumns() < titres.length) sheet.insertColumnsAfter(sheet.getMaxColumns(), titres.length - sheet.getMaxColumns());
   const entete = sheet.getRange(1, 1, 1, titres.length);
   if (entete.getValues()[0].join('|') !== titres.join('|')) {
-    entete.setValues([titres]);
+    entete.setValues([titres]).setFontWeight('bold').setBackground('#1b1420').setFontColor('#ffffff');
     sheet.setFrozenRows(1);
-    entete.setFontWeight('bold').setBackground('#ff4fa8').setFontColor('#ffffff');
-    sheet.getRange('A:A').setNumberFormat('dd/mm/yyyy hh:mm');
   }
   return sheet;
 }
@@ -137,6 +136,10 @@ function notifier_(f, html, pdf) {
 }
 
 /* ---------- La fiche mise en page (même structure que la fiche Excel) ---------- */
+
+function vraieDate_(d) {
+  return d ? new Date(d + 'T12:00:00') : '';
+}
 
 function dateCourte_(d) {
   return d ? Utilities.formatDate(new Date(d + 'T12:00:00'), 'Europe/Paris', 'dd/MM/yyyy') : 'date à fixer';
@@ -202,6 +205,137 @@ function fichePdf_(f, html) {
   }
 }
 
+/* ---------- Mise en forme du Google Sheet ---------- */
+
+const STATUTS_FICHES = ['Demande', 'Devis envoyé', 'Devis signé', 'Acompte reçu', 'Terminé', 'Annulé'];
+const STATUTS_DEVIS = ['À traiter', 'Devis envoyé', 'Accepté', 'Refusé'];
+const COULEURS_STATUT = { // fond, texte
+  'Demande': ['#fff1cc', '#8a5a00'], 'À traiter': ['#fff1cc', '#8a5a00'],
+  'Devis envoyé': ['#dce9ff', '#1d4ea3'],
+  'Devis signé': ['#ffe0ef', '#b0105e'], 'Accepté': ['#ffe0ef', '#b0105e'],
+  'Acompte reçu': ['#dcf5e3', '#1f7a3d'],
+  'Terminé': ['#eeeeee', '#666666'],
+  'Annulé': ['#fde2e2', '#a12626'], 'Refusé': ['#fde2e2', '#a12626'],
+};
+// Largeur (px) par colonne ; « long » = texte long affiché sur une ligne (cliquer la cellule pour tout lire)
+const LARGEURS = {
+  'Reçue le': 125, 'Statut': 125, 'Date événement': 115, 'Date du mariage': 115, 'Type': 105, 'Nom de la fiche': 190, 'Noms': 190,
+  'Contact': 190, 'Téléphone': 125, 'E-mail': 210, 'Adresse postale': 210, 'Contact orga': 160, 'Tél. orga': 125, 'Mail orga': 190,
+  'Lieu': 210, 'Lieu et adresse': 230, 'Adresse du lieu': 190, 'Horaires': 120, 'Horaires dancefloor': 130, 'Personnes': 85, "Tranche d'âge": 120,
+  'Prestations': 230, 'Paiement': 105, 'Logistique': 240, 'Entrée des mariés': 200, 'Ouverture du bal': 200, 'Entrée du gâteau': 180,
+  'Incontournables': 260, 'Interdits': 220, 'Feuille de route': 300, 'Remarques': 260, 'Message': 260,
+  'Prix (€)': 85, 'Prix proposé (€)': 95, 'Acompte (€)': 95, 'Notes internes': 240, 'Fiche PDF': 110,
+};
+
+function lettre_(n) { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+
+function formaterOnglet_(sheet, colonnes, statuts, couleurOnglet) {
+  const n = colonnes.length, titres = colonnes.map(([t]) => t);
+  const col = t => titres.indexOf(t) + 1;
+  if (sheet.getMaxRows() < 1000) sheet.insertRowsAfter(sheet.getMaxRows(), 1000 - sheet.getMaxRows());
+  if (sheet.getMaxColumns() > n) sheet.deleteColumns(n + 1, sheet.getMaxColumns() - n);
+  const rows = sheet.getMaxRows();
+  const tout = sheet.getRange(1, 1, rows, n);
+
+  // police, alignement, une ligne par fiche
+  tout.setFontFamily('Arial').setFontSize(10).setVerticalAlignment('middle').setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+  sheet.setRowHeights(2, rows - 1, 30);
+
+  // en-tête
+  const entete = sheet.getRange(1, 1, 1, n);
+  entete.setValues([titres]).setBackground('#1b1420').setFontColor('#ffffff').setFontWeight('bold').setFontSize(10)
+    .setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP).setVerticalAlignment('middle').setHorizontalAlignment('left');
+  sheet.setRowHeight(1, 42);
+  sheet.setFrozenRows(1);
+  const nomCol = Math.max(col('Nom de la fiche'), col('Noms'));
+  sheet.setFrozenColumns(nomCol > 0 ? nomCol : 2);
+
+  // lignes alternées
+  sheet.getBandings().forEach(b => b.remove());
+  tout.applyRowBanding(SpreadsheetApp.BandingTheme.PINK, true, false)
+    .setHeaderRowColor('#1b1420').setFirstRowColor('#ffffff').setSecondRowColor('#fff4f9');
+
+  // largeurs
+  titres.forEach((t, i) => sheet.setColumnWidth(i + 1, LARGEURS[t] || 200));
+
+  // formats
+  sheet.getRange(2, 1, rows - 1, 1).setNumberFormat('dd/mm/yyyy hh:mm').setFontColor('#777777');
+  ['Date événement', 'Date du mariage'].forEach(t => { if (col(t)) sheet.getRange(2, col(t), rows - 1, 1).setNumberFormat('ddd dd/mm/yyyy').setFontWeight('bold'); });
+  ['Prix (€)', 'Prix proposé (€)', 'Acompte (€)'].forEach(t => { if (col(t)) sheet.getRange(2, col(t), rows - 1, 1).setNumberFormat('#,##0 €').setHorizontalAlignment('right'); });
+  ['Nom de la fiche', 'Noms'].forEach(t => { if (col(t)) sheet.getRange(2, col(t), rows - 1, 1).setFontWeight('bold'); });
+  ['Téléphone', 'Tél. orga'].forEach(t => { if (col(t)) sheet.getRange(2, col(t), rows - 1, 1).setNumberFormat('@'); });
+
+  // statut : liste déroulante + couleurs
+  const cStat = col('Statut');
+  const plage = sheet.getRange(2, cStat, rows - 1, 1);
+  plage.setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(statuts, true).setAllowInvalid(true).build())
+    .setFontWeight('bold').setHorizontalAlignment('center');
+  const regles = statuts.filter(s => COULEURS_STATUT[s]).map(s => SpreadsheetApp.newConditionalFormatRule()
+    .whenTextEqualTo(s).setBackground(COULEURS_STATUT[s][0]).setFontColor(COULEURS_STATUT[s][1]).setRanges([plage]).build());
+  // les dates passées en gris
+  const cDate = col('Date événement') || col('Date du mariage');
+  if (cDate) {
+    const L = lettre_(cDate);
+    regles.push(SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=AND($' + L + '2<>"",$' + L + '2<TODAY())')
+      .setFontColor('#9a9a9a').setRanges([sheet.getRange(2, cDate, rows - 1, 1)]).build());
+  }
+  sheet.setConditionalFormatRules(regles);
+
+  // filtre sur l'en-tête
+  if (sheet.getFilter()) sheet.getFilter().remove();
+  sheet.getRange(1, 1, rows, n).createFilter();
+
+  // colonnes repliables : contact orga, musique (bouton « + » au-dessus des colonnes)
+  try { sheet.getRange(1, 1, 1, n).shiftColumnGroupDepth(-3); } catch (e) { }
+  const grouper = (de, a) => {
+    if (!col(de) || !col(a)) return;
+    sheet.getRange(1, col(de), 1, col(a) - col(de) + 1).shiftColumnGroupDepth(1);
+    try { sheet.getColumnGroup(col(de), 1).collapse(); } catch (e) { }
+  };
+  sheet.setColumnGroupControlPosition(SpreadsheetApp.GroupControlTogglePosition.BEFORE);
+  grouper('Tél. orga', 'Mail orga');
+  grouper('Ouverture du bal', 'Inclassables');
+
+  sheet.setTabColor(couleurOnglet);
+}
+
+function formaterAgenda_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let a = ss.getSheetByName('Agenda');
+  if (!a) a = ss.insertSheet('Agenda', 0);
+  a.clear(); a.getBandings().forEach(b => b.remove());
+  const t = COLONNES.map(([x]) => x), L = x => lettre_(t.indexOf(x) + 1);
+  const cols = ['Date événement', 'Nom de la fiche', 'Type', 'Lieu', 'Horaires', 'Prestations', 'Téléphone', 'Statut', 'Prix (€)', 'Acompte (€)'];
+  a.getRange('A1').setValue('Prochaines dates').setFontSize(18).setFontWeight('bold').setFontColor('#1b1420');
+  a.getRange('A2').setValue('Se met à jour tout seul à partir de l\'onglet « Fiches » (dates à venir, hors annulées).').setFontColor('#777777');
+  a.getRange(4, 1, 1, cols.length).setValues([cols]).setBackground('#1b1420').setFontColor('#ffffff').setFontWeight('bold');
+  const plages = cols.map(c => 'Fiches!' + L(c) + '2:' + L(c));
+  const d = 'Fiches!' + L('Date événement') + '2:' + L('Date événement'), s = 'Fiches!' + L('Statut') + '2:' + L('Statut');
+  a.getRange('A5').setFormula('=IFERROR(SORT(FILTER({' + plages.join(',') + '},' + d + '>=TODAY(),' + s + '<>"Annulé"),1,TRUE),"Aucune date à venir pour l\'instant.")');
+  a.getRange('A5:A').setNumberFormat('ddd dd/mm/yyyy').setFontWeight('bold');
+  a.getRange('I5:J').setNumberFormat('#,##0 €');
+  a.getRange('G5:G').setNumberFormat('@');
+  [120, 200, 110, 230, 120, 240, 125, 120, 90, 95].forEach((w, i) => a.setColumnWidth(i + 1, w));
+  a.getRange(4, 1, 300, cols.length).applyRowBanding(SpreadsheetApp.BandingTheme.PINK, true, false)
+    .setHeaderRowColor('#1b1420').setFirstRowColor('#ffffff').setSecondRowColor('#fff4f9');
+  a.getRange(4, 1, 300, cols.length).setFontFamily('Arial').setVerticalAlignment('middle');
+  a.setRowHeights(5, 200, 28);
+  a.setFrozenRows(4);
+  a.setTabColor('#ff4fa8');
+  a.setHiddenGridlines(true);
+}
+
+// À lancer à la main (▶ Exécuter « mettreEnForme ») pour (re)faire la mise en forme. Ne touche pas aux données.
+function mettreEnForme() {
+  formaterOnglet_(feuille_(), COLONNES, STATUTS_FICHES, '#7a2a8a');
+  formaterOnglet_(onglet_(ONGLET_DEVIS, COLONNES_DEVIS), COLONNES_DEVIS, STATUTS_DEVIS, '#2f9a53');
+  formaterAgenda_();
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const def = ss.getSheetByName('Feuille 1') || ss.getSheetByName('Sheet1');
+  if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);
+  ss.setActiveSheet(ss.getSheetByName('Agenda'));
+}
+
 // Pour tester la mise en page sans passer par le site : ▶ Exécuter « testerFiche ».
 function testerFiche() {
   const f = {
@@ -231,4 +365,5 @@ function installer() {
   onglet_(ONGLET_DEVIS, COLONNES_DEVIS);
   MailApp.getRemainingDailyQuota();
   DriveApp.getRootFolder(); // autorisation pour ranger les fiches PDF dans le Drive
+  mettreEnForme();
 }

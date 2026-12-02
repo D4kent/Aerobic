@@ -48,9 +48,12 @@ Liens à donner :
 - demande de devis : `https://d4kent.github.io/Aerobic/mariage.html#devis`
 - dossier client direct : `https://d4kent.github.io/Aerobic/mariage.html#dossier`
 
+### Mise en forme du Sheet
+Dans Apps Script, ▶ Exécuter `mettreEnForme` (déjà lancé par `installer`) : en-têtes, couleurs de statut, colonnes repliables, onglet *Agenda* des prochaines dates. Sans risque pour les données, relançable à tout moment.
+
 ### 4. Importer l'historique (optionnel)
 Le fichier `Aerobic_historique_fiches.csv` (envoyé à part, **jamais dans ce dépôt public**) contient les 29 fiches 2019-2025.
-Dans le Sheet : onglet *Fiches* > **Fichier > Importer > Importer** le CSV > **Ajouter à la feuille actuelle**.
+Dans le Sheet : onglet *Fiches* > **Fichier > Importer > Importer** le CSV > **Ajouter à la feuille actuelle**, puis relancer `mettreEnForme`.
 
 ## Si tu modifies le script Google
 Après une modification de `Code.gs` : **Déployer > Gérer les déploiements > ✏️ > Version : Nouvelle version > Déployer**. L'URL reste la même.
