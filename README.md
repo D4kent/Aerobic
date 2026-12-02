@@ -36,10 +36,10 @@ Tant que `SCRIPT_URL` est vide, le formulaire marche quand même : le client cop
 
 ### 3. Mettre le site en ligne (GitHub Pages)
 Dans le dépôt GitHub : **Settings > Pages > Source : Deploy from a branch**, branche `main`, dossier `/ (root)`, **Save**.
-Le site est en ligne au bout d'une minute à l'adresse indiquée (du type `https://d4kent.github.io/aerobic/`).
+Le site est en ligne au bout d'une minute à l'adresse indiquée (du type `https://d4kent.github.io/Aerobic/`).
 Liens à donner :
-- page mariage : `https://d4kent.github.io/aerobic/mariage.html`
-- dossier client direct : `https://d4kent.github.io/aerobic/mariage.html#dossier`
+- page mariage : `https://d4kent.github.io/Aerobic/mariage.html`
+- dossier client direct : `https://d4kent.github.io/Aerobic/mariage.html#dossier`
 
 ### 4. Importer l'historique (optionnel)
 Le fichier `Aerobic_historique_fiches.csv` (envoyé à part, **jamais dans ce dépôt public**) contient les 29 fiches 2019-2025.
