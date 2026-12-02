@@ -1234,3 +1234,11 @@ body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-ev
 body::before{background:url(img/grain.webp) 0 0/400px repeat}
 body::after{background:url(img/etoiles.webp) 0 0/600px repeat;opacity:.35;animation:scintille 7s ease-in-out infinite alternate}
 @keyframes scintille{0%{opacity:.18}45%{opacity:.5}60%{opacity:.3}100%{opacity:.55}}
+
+/* Polaroid : vrai cadre instantané (image composée), légende écrite à la main dans la bande du bas */
+.polaroid{padding:0;background:none;box-shadow:none;filter:drop-shadow(0 18px 30px #000b) drop-shadow(0 2px 4px #0007);aspect-ratio:1173/1857}
+@media(min-width:761px){.polaroid{width:min(380px,24vw)}}
+.polaroid img{aspect-ratio:auto;height:auto;object-fit:contain;filter:none}
+.polaroid figcaption{position:absolute;left:0;right:0;bottom:6.5%;padding:0}
+.polaroid::before{top:-10px}
+@media(max-width:760px){.polaroid{width:min(260px,64vw)}}
