@@ -56,7 +56,7 @@ const COLONNES = [
   ['Prestations', f => f.formule],
   ['Paiement', f => f.paiement],
   ['Logistique', f => f.logistique],
-  ['Entrée des mariés', f => f.musique.entree],
+  ['Entrée du couple', f => f.musique.entree],
   ['Ouverture du bal', f => f.musique.bal],
   ['Entrée du gâteau', f => f.musique.gateau],
   ['Incontournables', f => f.musique.incontournables],
@@ -204,7 +204,7 @@ function notifier_(f, html, pdf) {
   MailApp.sendEmail(MAIL_NOTIF, sujet, f.texte || nom, opts);
 }
 
-// Envoie aux mariés (ou au client) une copie de leur fiche, avec le PDF.
+// Envoie au couple (ou au client) une copie de leur fiche, avec le PDF.
 function confirmerClient_(f, html, pdf) {
   const adresses = (String(f.contact.mail || '').match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || []).slice(0, 3);
   if (!adresses.length) return;
@@ -219,7 +219,7 @@ function confirmerClient_(f, html, pdf) {
   try {
     MailApp.sendEmail({
       to: adresses.join(','),
-      subject: ligne_((f._test ? '[Aperçu côté mariés] ' : '') + (mariage ? 'Votre fiche mariage' : 'Votre fiche') + ' Aerobic Collective – ' + (f.titre || f.contact.noms || '')),
+      subject: ligne_((f._test ? '[Aperçu côté couple] ' : '') + (mariage ? 'Votre fiche mariage' : 'Votre fiche') + ' Aerobic Collective – ' + (f.titre || f.contact.noms || '')),
       htmlBody: intro + html,
       body: 'Merci, on a bien reçu votre dossier. Le récapitulatif est en pièce jointe (PDF). Un changement ? Répondez à ce mail. Aymeric & Vivien – Aerobic Collective, 06 19 45 56 92',
       attachments: pdf ? [pdf.getBlob()] : [],
@@ -311,13 +311,13 @@ function ficheHtml_(f) {
     '<div style="font:15px Arial,sans-serif;color:' + ROSE + ';margin-bottom:4px">' + esc_(f.type || '') + ' · ' + esc_(dateLongue_(f.date)) + '</div>' +
     '<div style="font:12px Arial,sans-serif;color:#888">Fiche reçue le ' + Utilities.formatDate(new Date(), 'Europe/Paris', "dd/MM/yyyy 'à' HH:mm") + '</div>' +
     bloc('Infos',
-      ligne(mariage ? 'Contact mariés' : 'Contact', c.noms) + ligne('Téléphone', c.tel) + ligne('E-mail', c.mail) + ligne('Adresse postale', c.adresse) +
+      ligne(mariage ? 'Contact du couple' : 'Contact', c.noms) + ligne('Téléphone', c.tel) + ligne('E-mail', c.mail) + ligne('Adresse postale', c.adresse) +
       ligne('Contact orga', t.nom) + ligne('Tél. orga', t.tel) + ligne('Mail orga', t.mail) +
       ligne('Date', dateLongue_(f.date)) + ligne('Lieu', [f.lieu, f.lieuAdresse].filter(String).join('\n')) +
       ligne('Nombre de personnes', f.nbPersonnes) + ligne("Tranche d'âge", f.ages) + ligne('Horaires', f.horaires) +
       ligne('Prestations', f.formule) + ligne('Moyen de paiement', f.paiement) + ligne('Logistique', f.logistique)) +
     bloc('Musique',
-      ligne('Entrée des mariés', m.entree) + ligne('Ouverture du bal', m.bal) + ligne('Entrée du gâteau', m.gateau) +
+      ligne('Entrée du couple', m.entree) + ligne('Ouverture du bal', m.bal) + ligne('Entrée du gâteau', m.gateau) +
       ligne('Les incontournables', m.incontournables) + ligne('Les interdits', m.interdits) + genres) +
     (f.feuilleRoute ? bloc('Feuille de route', '<tr><td style="padding:10px 12px;line-height:1.6">' + esc_(f.feuilleRoute) + '</td></tr>') : '') +
     (f.remarques ? bloc('Infos supplémentaires ou remarques', '<tr><td style="padding:10px 12px;line-height:1.6">' + esc_(f.remarques) + '</td></tr>') : '') +
@@ -358,7 +358,7 @@ const LARGEURS = {
   'Reçue le': 125, 'Statut': 125, 'Date événement': 115, 'Date du mariage': 115, 'Type': 105, 'Nom de la fiche': 190, 'Noms': 190,
   'Contact': 190, 'Téléphone': 125, 'E-mail': 210, 'Adresse postale': 210, 'Contact orga': 160, 'Tél. orga': 125, 'Mail orga': 190,
   'Lieu': 210, 'Lieu et adresse': 230, 'Adresse du lieu': 190, 'Horaires': 120, 'Horaires dancefloor': 130, 'Personnes': 85, "Tranche d'âge": 120,
-  'Prestations': 230, 'Paiement': 105, 'Logistique': 240, 'Entrée des mariés': 200, 'Ouverture du bal': 200, 'Entrée du gâteau': 180,
+  'Prestations': 230, 'Paiement': 105, 'Logistique': 240, 'Entrée du couple': 200, 'Ouverture du bal': 200, 'Entrée du gâteau': 180,
   'Incontournables': 260, 'Interdits': 220, 'Feuille de route': 300, 'Remarques': 260, 'Message': 260,
   'Prix (€)': 85, 'Prix proposé (€)': 95, 'Acompte (€)': 95, 'Notes internes': 240, 'Fiche PDF': 110,
 };
@@ -605,7 +605,7 @@ function blocsFiche_(f) {
       ['Adresse postale', v('Adresse postale')], ['Contact orga', [v('Contact orga'), v('Tél. orga'), v('Mail orga')].filter(String).join(' · ')],
       ['Lieu', [v('Lieu'), v('Adresse du lieu')].filter(String).join('\n')], ['Horaires', v('Horaires')], ['Personnes', v('Personnes')],
       ["Tranche d'âge", v("Tranche d'âge")], ['Prestations', v('Prestations')], ['Paiement', v('Paiement')], ['Logistique', v('Logistique')]]],
-    ['Musique', [['Entrée des mariés', v('Entrée des mariés')], ['Ouverture du bal', v('Ouverture du bal')], ['Entrée du gâteau', v('Entrée du gâteau')],
+    ['Musique', [['Entrée du couple', v('Entrée du couple')], ['Ouverture du bal', v('Ouverture du bal')], ['Entrée du gâteau', v('Entrée du gâteau')],
       ['Incontournables', v('Incontournables')], ['Interdits', v('Interdits')], ...genres]],
     ['Feuille de route', [['', v('Feuille de route')]]],
     ['Remarques', [['', v('Remarques')]]],

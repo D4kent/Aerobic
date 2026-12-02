@@ -19,7 +19,7 @@
   $('#formR').innerHTML = checks('formule', PRESTAS);
   const drawGenres = list => { $('#genres').innerHTML = list.map(g => `<label>${esc(g.g)}<input data-name="${esc(g.g)}" value="${esc(g.txt)}"></label>`).join(''); };
   drawGenres(GENRES.map(g => ({ g, txt: '' })));
-  const syncType = () => { const wed = form.type.value === 'Mariage'; $$('.wed').forEach(e => e.hidden = !wed); $('#lNoms').textContent = wed ? 'Noms des mariés' : 'Nom du contact'; };
+  const syncType = () => { const wed = form.type.value === 'Mariage'; $$('.wed').forEach(e => e.hidden = !wed); $('#lNoms').textContent = wed ? 'Vos noms' : 'Nom du contact'; };
   form.addEventListener('change', e => { if (e.target.name === 'type') syncType(); });
   syncType();
 
@@ -55,7 +55,7 @@
     add('Événement', f.type); add('Nom de la fiche', f.titre); add('Contact', f.contact.noms); add('Téléphone', f.contact.tel); add('E-mail', f.contact.mail); add('Adresse', f.contact.adresse);
     add('Contact orga', [f.temoin.nom, f.temoin.tel, f.temoin.mail].filter(Boolean).join(' / '));
     add('Date', fmtDate(f.date)); add('Horaires', f.horaires); add('Lieu', [f.lieu, f.lieuAdresse].filter(Boolean).join(', ')); add('Personnes', f.nbPersonnes); add("Tranche d'âge", f.ages); add('Prestations', f.formule); add('Paiement', f.paiement); add('Logistique', f.logistique);
-    L.push('', '--- MUSIQUE ---'); add('Entrée des mariés', f.musique.entree); add('Ouverture du bal', f.musique.bal); add('Entrée du gâteau', f.musique.gateau);
+    L.push('', '--- MUSIQUE ---'); add('Entrée du couple', f.musique.entree); add('Ouverture du bal', f.musique.bal); add('Entrée du gâteau', f.musique.gateau);
     if (f.musique.incontournables) L.push('Incontournables :', f.musique.incontournables);
     if (f.musique.interdits) L.push('Interdits :', f.musique.interdits);
     (f.musique.genres || []).forEach(g => add(g.g, g.txt));
