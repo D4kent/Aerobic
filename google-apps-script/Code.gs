@@ -71,34 +71,99 @@ const COLONNES = [
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+  if (!lock.tryLock(20000)) return reponse_({ ok: false });
   try {
-    const f = JSON.parse(e.postData.contents);
+    const brut = (e && e.postData && e.postData.contents) || '';
+    if (brut.length > 60000) return reponse_({ ok: false });            // envoi anormalement gros
+    const f = nettoyer_(JSON.parse(brut));
+    if (f.site_web) return reponse_({ ok: true });                       // piège à robots (champ invisible rempli)
+    if (!autoriser_(f.kind === 'devis' ? f.mail : (f.contact || {}).mail)) return reponse_({ ok: false });
     if (f.kind === 'devis') {
-      onglet_(ONGLET_DEVIS, COLONNES_DEVIS).appendRow(COLONNES_DEVIS.map(([, get]) => { const v = get(f); return v == null ? '' : v; }));
-      const opts = {};
-      if (f.mail && /@/.test(f.mail)) opts.replyTo = f.mail;
-      MailApp.sendEmail(MAIL_NOTIF, 'Demande de devis : ' + (f.noms || 'Sans nom'), (f.texte || JSON.stringify(f, null, 2)) + '\n\n---\nToutes les demandes : ' + SpreadsheetApp.getActiveSpreadsheet().getUrl(), opts);
+      if (!f.noms || !(f.tel || f.mail)) return reponse_({ ok: false });
+      onglet_(ONGLET_DEVIS, COLONNES_DEVIS).appendRow(COLONNES_DEVIS.map(([, get]) => cellule_(get(f))));
+      const opts = { name: 'Site Aerobic Collective' };
+      if (mailValide_(f.mail)) opts.replyTo = mailValide_(f.mail);
+      MailApp.sendEmail(MAIL_NOTIF, ligne_('Demande de devis : ' + (f.noms || 'Sans nom')), (f.texte || '') + '\n\n---\nToutes les demandes : ' + SpreadsheetApp.getActiveSpreadsheet().getUrl(), opts);
       accuserDevis_(f);
       return reponse_({ ok: true });
     }
     f.contact = f.contact || {}; f.temoin = f.temoin || {}; f.musique = f.musique || {};
+    if (!f.contact.noms || !(f.contact.tel || f.contact.mail)) return reponse_({ ok: false });
     const sheet = feuille_();
     const html = ficheHtml_(f);
     const pdf = fichePdf_(f, html);           // crée la fiche PDF et la range dans le Drive
-    sheet.appendRow(COLONNES.map(([, get]) => {
-      const v = get(f);
-      return v == null ? '' : v;
-    }));
+    sheet.appendRow(COLONNES.map(([, get]) => cellule_(get(f))));
     notifier_(f, html, pdf);
     confirmerClient_(f, html, pdf);
     try { actualiser(); } catch (err) { console.error(err); }
     return reponse_({ ok: true });
   } catch (err) {
-    return reponse_({ ok: false, erreur: String(err) });
+    console.error(err);                      // le détail reste dans le journal, pas dans la réponse
+    return reponse_({ ok: false });
   } finally {
     lock.releaseLock();
   }
+}
+
+/* ---------- Sécurité : ce qui arrive du site n'est jamais pris tel quel ---------- */
+
+const CHAMPS_FICHE = ['type', 'titre', 'date', 'lieu', 'lieuAdresse', 'nbPersonnes', 'ages', 'horaires', 'formule', 'paiement', 'logistique', 'feuilleRoute', 'remarques', 'texte', 'site_web'];
+const CHAMPS_DEVIS = ['kind', 'noms', 'tel', 'mail', 'lieu', 'horairesDancefloor', 'date', 'message', 'texte', 'site_web'];
+
+function texte_(v, max) {
+  return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').slice(0, max || 3000).trim();
+}
+
+// Ne garde que les champs attendus, coupe les textes trop longs, ignore tout le reste (dont les champs internes « _… »).
+function nettoyer_(x) {
+  x = x && typeof x === 'object' ? x : {};
+  if (x.kind === 'devis') {
+    const d = {};
+    CHAMPS_DEVIS.forEach(k => { d[k] = texte_(x[k], k === 'texte' ? 8000 : 2000); });
+    d.kind = 'devis';
+    d.prestations = (Array.isArray(x.prestations) ? x.prestations : []).map(p => texte_(p, 60)).filter(p => PRESTAS.includes(p));
+    d.date = /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : '';
+    return d;
+  }
+  const f = {};
+  CHAMPS_FICHE.forEach(k => { f[k] = texte_(x[k], k === 'texte' ? 20000 : 4000); });
+  f.date = /^\d{4}-\d{2}-\d{2}$/.test(f.date) ? f.date : '';
+  const sous = (o, cles) => { const r = {}; o = o && typeof o === 'object' ? o : {}; cles.forEach(k => { r[k] = texte_(o[k], 4000); }); return r; };
+  f.contact = sous(x.contact, ['noms', 'tel', 'mail', 'adresse']);
+  f.temoin = sous(x.temoin, ['nom', 'tel', 'mail']);
+  const m = x.musique && typeof x.musique === 'object' ? x.musique : {};
+  f.musique = sous(m, ['entree', 'bal', 'gateau', 'incontournables', 'interdits']);
+  f.musique.genres = (Array.isArray(m.genres) ? m.genres : []).slice(0, 20)
+    .map(g => ({ g: texte_(g && g.g, 40), txt: texte_(g && g.txt, 2000) })).filter(g => GENRES.includes(g.g));
+  return f;
+}
+
+// Une cellule qui commence par = + - @ serait lue comme une formule par Google Sheets : on la force en texte.
+function cellule_(v) {
+  if (v == null) return '';
+  if (typeof v === 'string' && /^[=+\-@]/.test(v)) return "'" + v;
+  return v;
+}
+
+function ligne_(v) { return texte_(v, 200).replace(/[\r\n]+/g, ' '); }
+
+function mailValide_(v) {
+  const m = String(v || '').match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+  return m ? m[0] : '';
+}
+
+// Anti-abus : au plus 20 envois par heure au total, et 3 par heure pour une même adresse mail.
+function autoriser_(mail) {
+  const cache = CacheService.getScriptCache();
+  const compter = (cle, max) => {
+    const n = Number(cache.get(cle) || 0);
+    if (n >= max) return false;
+    cache.put(cle, String(n + 1), 3600);
+    return true;
+  };
+  if (!compter('envois-total', 20)) return false;
+  const m = mailValide_(mail).toLowerCase();
+  return m ? compter('envois-' + Utilities.base64EncodeWebSafe(m).slice(0, 200), 3) : true;
 }
 
 // Permet de vérifier que le déploiement répond (ouvrir l'URL /exec dans le navigateur).
@@ -126,7 +191,7 @@ function onglet_(nom, colonnes) {
 
 function notifier_(f, html, pdf) {
   const nom = f.titre || f.contact.noms || 'Sans nom';
-  const sujet = 'Nouvelle fiche client : ' + nom + ' (' + dateCourte_(f.date) + ')';
+  const sujet = ligne_('Nouvelle fiche client : ' + nom + ' (' + dateCourte_(f.date) + ')');
   const lienSheet = SpreadsheetApp.getActiveSpreadsheet().getUrl();
   const opts = {
     htmlBody: html + '<p style="font:13px Arial,sans-serif;color:#777;margin:18px 0 0">Toutes les fiches : <a href="' + lienSheet + '">ouvrir le Google Sheet</a>' +
@@ -134,13 +199,13 @@ function notifier_(f, html, pdf) {
     attachments: pdf ? [pdf.getBlob()] : [],
     name: 'Site Aerobic Collective',
   };
-  if (f.contact.mail && /@/.test(f.contact.mail)) opts.replyTo = f.contact.mail; // « Répondre » écrit directement au client
+  if (mailValide_(f.contact.mail)) opts.replyTo = mailValide_(f.contact.mail); // « Répondre » écrit directement au client
   MailApp.sendEmail(MAIL_NOTIF, sujet, f.texte || nom, opts);
 }
 
 // Envoie aux mariés (ou au client) une copie de leur fiche, avec le PDF.
 function confirmerClient_(f, html, pdf) {
-  const adresses = (String(f.contact.mail || '').match(/[^\s/;,<>]+@[^\s/;,<>]+\.[a-z]{2,}/gi) || []).slice(0, 3);
+  const adresses = (String(f.contact.mail || '').match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || []).slice(0, 3);
   if (!adresses.length) return;
   const mariage = f.type === 'Mariage';
   const prenoms = esc_(f.titre || f.contact.noms || '');
@@ -153,7 +218,7 @@ function confirmerClient_(f, html, pdf) {
   try {
     MailApp.sendEmail({
       to: adresses.join(','),
-      subject: (f._test ? '[Aperçu côté mariés] ' : '') + (mariage ? 'Votre fiche mariage' : 'Votre fiche') + ' Aerobic Collective – ' + (f.titre || f.contact.noms || ''),
+      subject: ligne_((f._test ? '[Aperçu côté mariés] ' : '') + (mariage ? 'Votre fiche mariage' : 'Votre fiche') + ' Aerobic Collective – ' + (f.titre || f.contact.noms || '')),
       htmlBody: intro + html,
       body: 'Merci, on a bien reçu votre dossier. Le récapitulatif est en pièce jointe (PDF). Un changement ? Répondez à ce mail. Nem & Vivien – Aerobic Collective, 06 19 45 56 92',
       attachments: pdf ? [pdf.getBlob()] : [],
@@ -167,7 +232,7 @@ function confirmerClient_(f, html, pdf) {
 
 // Accusé de réception envoyé à la personne qui demande un devis.
 function accuserDevis_(d) {
-  const adresses = (String(d.mail || '').match(/[^\s/;,<>]+@[^\s/;,<>]+\.[a-z]{2,}/gi) || []).slice(0, 3);
+  const adresses = (String(d.mail || '').match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || []).slice(0, 3);
   if (!adresses.length) return;
   const ROSE = '#e0177e', NUIT = '#1b1420';
   const ligne = (k, v) => v ? '<tr><td style="padding:7px 10px;width:38%;color:#6e5470;font-weight:bold;border-bottom:1px solid #eee;vertical-align:top">' + esc_(k) +

@@ -12,9 +12,6 @@
   const get = (o, p) => p.split('.').reduce((a, k) => a?.[k], o);
   const setp = (o, p, v) => { const ks = p.split('.'); let a = o; ks.slice(0, -1).forEach(k => a = a[k] ??= {}); a[ks.at(-1)] = v; };
 
-  /* Carrousel des affiches */
-  $$('.railnav button').forEach(b => b.onclick = () => { const r = $('#rail'); r.scrollBy({ left: +b.dataset.d * r.clientWidth * .8, behavior: 'smooth' }); });
-
   /* Formulaire (uniquement sur la page mariage) */
   const form = $('#form');
   if (form) {
@@ -96,6 +93,9 @@
 
   } // fin du formulaire
 
+  /* Pas de date dans le passé */
+  { const auj = new Date(); const iso = new Date(auj.getTime() - auj.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); $$('input[type=date]').forEach(i => i.min = iso); }
+
   /* Demande de devis (page mariage) */
   const dForm = $('#devisForm');
   if (dForm) {
@@ -157,6 +157,9 @@
     lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
     lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
     lb.addEventListener('close', () => { $('#lbMedia').innerHTML = ''; });
+    let x0 = null;
+    lb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); x0 = null; });
   }
 
   /* Nos sets : lecteur MP3 maison + Mixcloud / SoundCloud */
@@ -215,7 +218,7 @@
     });
     const els = $$('.rv');
     if ('IntersectionObserver' in window) {
-      const ob = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ob.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+      const ob = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ob.unobserve(e.target); } }), { threshold: 0, rootMargin: '0px 0px -8% 0px' });
       els.forEach(el => ob.observe(el));
     } else els.forEach(el => el.classList.add('in'));
   }
