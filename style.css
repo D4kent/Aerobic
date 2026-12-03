@@ -517,3 +517,5 @@ input:focus,select:focus,textarea:focus{border-color:var(--bleu);box-shadow:4px 
 /* bannière moins haute */
 @media(min-width:861px){.une{min-height:0;height:auto}.une h1{font-size:clamp(40px,5vw,80px);margin:22px 0 24px}.une-txt{padding-top:clamp(30px,4vw,52px);padding-bottom:clamp(30px,4vw,52px)}}
 @media(max-width:860px){.une .video{aspect-ratio:1/1}}
+@media(min-width:861px){.une .video{position:relative;min-height:0}.une .video video{position:absolute;inset:0}}
+.video::after{opacity:.45}
