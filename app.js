@@ -411,7 +411,7 @@
       const embedSrc = x => {
         const u = String(x.url || '');
         if (x.type === 'mixcloud' && /^https:\/\/(www\.)?mixcloud\.com\//.test(u)) return 'https://player-widget.mixcloud.com/widget/iframe/?hide_cover=1&light=0&feed=' + encodeURIComponent(u.replace(/^https:\/\/(www\.)?mixcloud\.com/, ''));
-        if (x.type === 'soundcloud' && /^https:\/\/(www\.)?soundcloud\.com\//.test(u)) return 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(u) + '&color=%23ff4fa8&visual=false&show_comments=false';
+        if (x.type === 'soundcloud' && /^https:\/\/(www\.)?soundcloud\.com\//.test(u)) return 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(u) + '&color=%231d3fd8&visual=false&show_comments=false';
         return '';
       };
       // Tracklist dépliable : chaque morceau est cliquable et lance le set à ce moment-là
@@ -589,11 +589,11 @@
           l.textContent = apres[i] || '';
           l.getAnimations().forEach(a => a.cancel());
           await l.animate([{ transform: `rotateX(${-90 * r}deg)`, filter: 'blur(2px)', opacity: .3, textShadow: '0 0 0 transparent' },
-                           { transform: 'rotateX(0)', filter: 'blur(0)', opacity: 1, textShadow: '0 0 24px #ff2d95, 0 0 4px #fff' }],
+                           { transform: 'rotateX(0)', filter: 'blur(0)', opacity: 1, textShadow: '0 0 20px #1d3fd8aa' }],
             { duration: DEMI + 60, easing: 'cubic-bezier(.2,.8,.2,1.2)' }).finished.catch(() => { });
         }));
         brand.textContent = apres;
-        brand.animate([{ textShadow: '0 0 30px #ff2d95, 0 0 6px #fff' }, { textShadow: '0 0 10px #ff2d9566' }], { duration: 700, easing: 'ease-out' });
+        brand.animate([{ textShadow: '0 0 26px #1d3fd8aa' }, { textShadow: '0 0 0 #1d3fd800' }], { duration: 700, easing: 'ease-out' });
       } else brand.textContent = nBrand.textContent;
     })();
     const ref = document.querySelector('body > script');
