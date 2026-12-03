@@ -400,11 +400,11 @@ nav.top .links .vers{color:var(--orange)}
 .note{font:400 italic clamp(20px,1.8vw,26px)/1.3 var(--serif);color:var(--bleu)}
 
 /* le collectif : dessin sur aplat orange, texte sur encre */
-#collectif .deux{gap:0;align-items:stretch;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:linear-gradient(90deg,var(--orange) 50%,var(--encre) 50%)}
-#collectif .texte{order:2;color:var(--papier);padding:clamp(30px,4vw,60px)}
-#collectif .texte p:not(.grand){color:#f1ede4cc}
-#collectif .duo-wrap{order:1;align-self:center;margin:clamp(24px,4vw,56px) auto;width:calc(100% - 2*clamp(24px,4vw,56px));max-width:400px}
-@media(max-width:860px){#collectif .deux{background:none}#collectif .texte{background:var(--encre)}#collectif .duo-wrap{margin:24px auto;width:calc(100% - 48px);max-width:none;box-shadow:0 0 0 24px var(--orange);background:var(--orange)}}
+#aerobic .deux{gap:0;align-items:stretch;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:linear-gradient(90deg,var(--orange) 50%,var(--encre) 50%)}
+#aerobic .texte{order:2;color:var(--papier);padding:clamp(30px,4vw,60px)}
+#aerobic .texte p:not(.grand){color:#f1ede4cc}
+#aerobic .duo-wrap{order:1;align-self:center;margin:clamp(24px,4vw,56px) auto;width:calc(100% - 2*clamp(24px,4vw,56px));max-width:400px}
+@media(max-width:860px){#aerobic .deux{background:none}#aerobic .texte{background:var(--encre)}#aerobic .duo-wrap{margin:24px auto;width:calc(100% - 48px);max-width:none;box-shadow:0 0 0 24px var(--orange);background:var(--orange)}}
 
 /* ce qu'on joue : grille 3 colonnes, deux styles en couleur */
 .styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:3px solid var(--encre);font:700 clamp(24px,2.4vw,34px)/1.1 var(--serif);letter-spacing:-.02em}
@@ -490,7 +490,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--bleu);box-shadow:4px 
 @media(max-width:860px){
   .une{grid-template-columns:minmax(0,1fr)}
   .video{aspect-ratio:16/10;min-height:0}
-  #collectif .deux{grid-template-columns:minmax(0,1fr)}
+  #aerobic .deux{grid-template-columns:minmax(0,1fr)}
   .styles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mini{background:conic-gradient(var(--bleu) calc(var(--p,0) * 1%),var(--filet) 0)}
 }

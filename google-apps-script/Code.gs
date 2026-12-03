@@ -1,5 +1,5 @@
 /**
- * Aerobic Collective : réception des dossiers clients.
+ * Aerobic : réception des dossiers clients.
  *
  * À coller dans le Google Sheet « Aerobic – Fiches clients » :
  * Extensions > Apps Script, remplacer tout le contenu par ce fichier, Enregistrer,
@@ -149,7 +149,7 @@ function doPost(e) {
     if (f.kind === 'devis') {
       if (!f.noms || !(f.tel || f.mail)) return reponse_({ ok: false });
       onglet_(ONGLET_DEVIS, COLONNES_DEVIS).appendRow(COLONNES_DEVIS.map(([, get]) => cellule_(get(f))));
-      const opts = { name: 'Site Aerobic Collective' };
+      const opts = { name: 'Site Aerobic' };
       if (mailValide_(f.mail)) opts.replyTo = mailValide_(f.mail);
       MailApp.sendEmail(MAIL_NOTIF, ligne_('Demande de devis : ' + (f.noms || 'Sans nom')), (f.texte || '') + '\n\n---\nToutes les demandes : ' + SpreadsheetApp.getActiveSpreadsheet().getUrl(), opts);
       accuserDevis_(f);
@@ -289,15 +289,15 @@ function demanderLien_(x) {
     const lien = SITE_MARIAGE + '#espace=' + jeton;
     MailApp.sendEmail({
       to: mail,
-      subject: 'Votre lien pour modifier votre fiche – Aerobic Collective',
+      subject: 'Votre lien pour modifier votre fiche – Aerobic',
       htmlBody: '<div style="max-width:560px;font:15px/1.6 Arial,sans-serif;color:#222">' +
         '<p>Bonjour ' + esc_(donnees[i][cNom] || '') + ',</p>' +
         '<p>Voici votre lien pour retrouver et modifier votre fiche. Il est valable <b>30 minutes</b>.</p>' +
-        '<p style="margin:26px 0"><a href="' + lien + '" style="background:#e0177e;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Ouvrir ma fiche</a></p>' +
+        '<p style="margin:26px 0"><a href="' + lien + '" style="background:#1d3fd8;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Ouvrir ma fiche</a></p>' +
         '<p style="color:#777;font-size:13px">Vous n\'avez rien demandé ? Ignorez simplement ce mail, personne d\'autre ne peut ouvrir votre fiche.</p>' +
-        '<p>L’équipe Aerobic Collective</p></div>',
+        '<p>Aerobic</p></div>',
       body: 'Votre lien pour modifier votre fiche (valable 30 minutes) : ' + lien,
-      name: 'Aerobic Collective',
+      name: 'Aerobic',
       replyTo: MAIL_NOTIF,
     });
     break;
@@ -323,7 +323,7 @@ function ouvrirFiche_(x) {
 
 // Permet de vérifier que le déploiement répond (ouvrir l'URL /exec dans le navigateur).
 function doGet() {
-  return reponse_({ ok: true, message: 'Le script Aerobic Collective est en ligne.' });
+  return reponse_({ ok: true, message: 'Le script Aerobic est en ligne.' });
 }
 
 function feuille_() {
@@ -354,7 +354,7 @@ function notifier_(f, html, pdf) {
       '<p style="font:13px Arial,sans-serif;color:#777;margin:18px 0 0">Toutes les fiches : <a href="' + lienSheet + '">ouvrir le Google Sheet</a>' +
       (pdf ? ' · <a href="' + pdf.getUrl() + '">la fiche PDF dans le Drive</a>' : '') + '</p>',
     attachments: pdf ? [pdf.getBlob()] : [],
-    name: 'Site Aerobic Collective',
+    name: 'Site Aerobic',
   };
   if (mailValide_(f.contact.mail)) opts.replyTo = mailValide_(f.contact.mail); // « Répondre » écrit directement au client
   MailApp.sendEmail(MAIL_NOTIF, sujet, f.texte || nom, opts);
@@ -372,15 +372,15 @@ function confirmerClient_(f, html, pdf) {
     'Vous trouverez ci-dessous le récapitulatif complet, et la même fiche en PDF en pièce jointe.</p>' +
     '<p>Un oubli, un titre à ajouter ou à bannir ? Vous pouvez modifier votre fiche quand vous voulez : <a href="' + SITE_MARIAGE + '#dossier">ouvrez votre dossier</a>, ' +
     'cliquez sur « Retrouver ma fiche » et entrez cette adresse mail, on vous envoie un lien. Ou répondez simplement à ce mail.</p>' +
-    '<p>À très vite sur le dancefloor,<br><b>L’équipe Aerobic Collective</b><br>06 19 45 56 92</p></div>';
+    '<p>À très vite sur le dancefloor,<br><b>Aerobic</b><br>06 19 45 56 92</p></div>';
   try {
     MailApp.sendEmail({
       to: adresses.join(','),
-      subject: ligne_((f._test ? '[Aperçu côté couple] ' : '') + (f._modif ? 'Fiche mise à jour – ' : '') + (mariage ? 'Votre fiche mariage' : 'Votre fiche') + ' Aerobic Collective – ' + (f.titre || f.contact.noms || '')),
+      subject: ligne_((f._test ? '[Aperçu côté couple] ' : '') + (f._modif ? 'Fiche mise à jour – ' : '') + (mariage ? 'Votre fiche mariage' : 'Votre fiche') + ' Aerobic – ' + (f.titre || f.contact.noms || '')),
       htmlBody: intro + html,
-      body: 'Merci, on a bien reçu votre dossier. Le récapitulatif est en pièce jointe (PDF). Un changement ? Répondez à ce mail. L’équipe Aerobic Collective, 06 19 45 56 92',
+      body: 'Merci, on a bien reçu votre dossier. Le récapitulatif est en pièce jointe (PDF). Un changement ? Répondez à ce mail. Aerobic, 06 19 45 56 92',
       attachments: pdf ? [pdf.getBlob()] : [],
-      name: 'Aerobic Collective',
+      name: 'Aerobic',
       replyTo: MAIL_NOTIF,
     });
   } catch (err) {
@@ -392,12 +392,12 @@ function confirmerClient_(f, html, pdf) {
 function accuserDevis_(d) {
   const adresses = (String(d.mail || '').match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || []).slice(0, 3);
   if (!adresses.length) return;
-  const ROSE = '#e0177e', NUIT = '#1b1420';
+  const ROSE = '#1d3fd8', NUIT = '#1b1420';
   const ligne = (k, v) => v ? '<tr><td style="padding:7px 10px;width:38%;color:#6e5470;font-weight:bold;border-bottom:1px solid #eee;vertical-align:top">' + esc_(k) +
     '</td><td style="padding:7px 10px;border-bottom:1px solid #eee;vertical-align:top">' + esc_(v) + '</td></tr>' : '';
   const html = '<div style="max-width:620px;margin:0 auto;font:15px/1.6 Arial,sans-serif;color:#222">' +
     '<table style="width:100%;border-collapse:collapse;background:' + NUIT + ';border-radius:8px"><tr><td style="padding:16px 20px">' +
-    '<div style="font:italic bold 28px Georgia,serif;color:#ff7cc6">Aerobic</div><div style="font:bold 10px Arial,sans-serif;letter-spacing:6px;color:#fff">COLLECTIVE</div></td></tr></table>' +
+    '<div style="font:900 28px Arial Black,Arial,sans-serif;color:#ffd23f">Aerobic</div><div style="font:bold 10px Arial,sans-serif;letter-spacing:3px;color:#fff">DJ · SON &amp; LUMIÈRE</div></td></tr></table>' +
     '<p style="margin-top:20px">Bonjour ' + esc_(d.noms || '') + ',</p>' +
     '<p>Merci pour votre demande de devis, elle est bien arrivée chez nous ! On l\'étudie et on revient vers vous <b>très vite</b> avec une proposition détaillée.</p>' +
     '<p>Pour mémoire, voici ce que vous nous avez demandé :</p>' +
@@ -406,15 +406,15 @@ function accuserDevis_(d) {
     ligne('Date', d.date ? dateLongue_(d.date) : 'À préciser') + ligne('Lieu et adresse', d.lieu) +
     ligne('Horaires dancefloor', d.horairesDancefloor) + ligne('Votre adresse', d.adresse) + ligne('Votre message', d.message) + '</table>' +
     '<p>Une précision à ajouter ? Répondez simplement à ce mail.</p>' +
-    '<p>À très vite,<br><b>L’équipe Aerobic Collective</b><br>06 19 45 56 92</p>' +
+    '<p>À très vite,<br><b>Aerobic</b><br>06 19 45 56 92</p>' +
     '<p style="font-size:12px;color:#999;border-top:1px solid #eee;padding-top:10px;margin-top:24px">Cet e-mail confirme seulement la bonne réception de votre demande : la date n\'est réservée qu\'à la signature du devis.</p></div>';
   try {
     MailApp.sendEmail({
       to: adresses.join(','),
-      subject: (d._test ? '[Aperçu côté client] ' : '') + 'Votre demande de devis Aerobic Collective est bien reçue',
+      subject: (d._test ? '[Aperçu côté client] ' : '') + 'Votre demande de devis Aerobic est bien reçue',
       htmlBody: html,
-      body: 'Merci pour votre demande de devis, elle est bien arrivée. On revient vers vous très vite. L’équipe Aerobic Collective, 06 19 45 56 92',
-      name: 'Aerobic Collective',
+      body: 'Merci pour votre demande de devis, elle est bien arrivée. On revient vers vous très vite. Aerobic, 06 19 45 56 92',
+      name: 'Aerobic',
       replyTo: MAIL_NOTIF,
     });
   } catch (err) {
@@ -452,7 +452,7 @@ function esc_(v) {
 
 function ficheHtml_(f) {
   const m = f.musique, c = f.contact, t = f.temoin;
-  const ROSE = '#e0177e', NUIT = '#1b1420';
+  const ROSE = '#1d3fd8', NUIT = '#1b1420';
   const ligne = (k, v) => v ? '<tr><td style="padding:7px 10px;width:34%;color:#6e5470;font-weight:bold;vertical-align:top;border-bottom:1px solid #eee">' + esc_(k) +
     '</td><td style="padding:7px 10px;vertical-align:top;border-bottom:1px solid #eee">' + esc_(v) + '</td></tr>' : '';
   const bloc = (titre, lignes) => lignes ? '<h2 style="font:bold 15px Arial,sans-serif;color:#fff;background:' + ROSE + ';margin:22px 0 0;padding:8px 12px;border-radius:6px 6px 0 0">' + titre +
@@ -461,9 +461,9 @@ function ficheHtml_(f) {
   const mariage = f.type === 'Mariage';
   return '<div style="max-width:720px;margin:0 auto;font:13px Arial,sans-serif;color:#222">' +
     '<table style="width:100%;border-collapse:collapse;background:' + NUIT + ';color:#fff;border-radius:8px"><tr>' +
-    '<td style="padding:18px 20px"><div style="font:italic bold 30px Georgia,serif;color:#ff7cc6">Aerobic</div>' +
-    '<div style="font:bold 10px Arial,sans-serif;letter-spacing:6px;color:#fff">COLLECTIVE</div></td>' +
-    '<td style="padding:18px 20px;text-align:right;font:12px Arial,sans-serif;line-height:1.6;color:#e9d7e6">Aerobic Collective<br>06 19 45 56 92<br>Aerobicollective@gmail.com<br>SIRET 807 999 511 00015</td></tr></table>' +
+    '<td style="padding:18px 20px"><div style="font:900 30px Arial Black,Arial,sans-serif;color:#ffd23f">Aerobic</div>' +
+    '<div style="font:bold 10px Arial,sans-serif;letter-spacing:3px;color:#fff">DJ · SON &amp; LUMIÈRE</div></td>' +
+    '<td style="padding:18px 20px;text-align:right;font:12px Arial,sans-serif;line-height:1.6;color:#e9d7e6">Aerobic<br>06 19 45 56 92<br>Aerobicollective@gmail.com<br>SIRET 807 999 511 00015</td></tr></table>' +
     '<h1 style="font:bold 26px Arial,sans-serif;margin:22px 0 2px;color:' + NUIT + '">' + esc_(f.titre || c.noms || 'Fiche client') + '</h1>' +
     '<div style="font:15px Arial,sans-serif;color:' + ROSE + ';margin-bottom:4px">' + esc_(f.type || '') + ' · ' + esc_(dateLongue_(f.date)) + '</div>' +
     '<div style="font:12px Arial,sans-serif;color:#888">Fiche reçue le ' + Utilities.formatDate(new Date(), 'Europe/Paris', "dd/MM/yyyy 'à' HH:mm") + '</div>' +
@@ -677,7 +677,7 @@ function installer() {
 const ONGLET_AVENIR = 'À venir';
 const ONGLET_HISTO = 'Historique';
 const ONGLET_FICHE = 'Fiche client';
-const NUIT = '#1b1420', ROSE_VIF = '#e0177e', ROSE_PALE = '#fff4f9';
+const NUIT = '#1b1420', ROSE_VIF = '#1d3fd8', ROSE_PALE = '#fff4f9';
 
 // --- Lecture et nettoyage des données (fonctions « pures », sans Google) ---
 

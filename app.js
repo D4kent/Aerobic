@@ -1,4 +1,4 @@
-// Aerobic Collective : navigation du site + formulaire « dossier client ».
+// Aerobic : navigation du site + formulaire « dossier client ».
 {
   const CFG = window.AEROBIC_CONFIG || {};
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -97,7 +97,7 @@
       if (!('mediaSession' in navigator) || L.cur < 0) return;
       if (sessionSet !== L.cur) {
         sessionSet = L.cur; const x = TOUS[L.cur];
-        try { navigator.mediaSession.metadata = new MediaMetadata({ title: x.titre, artist: 'Aerobic Collective', album: x.lieu || '', artwork: [{ src: 'img/favicon-512.png', sizes: '512x512', type: 'image/png' }] }); } catch { }
+        try { navigator.mediaSession.metadata = new MediaMetadata({ title: x.titre, artist: 'Aerobic', album: x.lieu || '', artwork: [{ src: 'img/favicon-512.png', sizes: '512x512', type: 'image/png' }] }); } catch { }
       }
       navigator.mediaSession.playbackState = L.joue() ? 'playing' : 'paused';
     };
@@ -255,7 +255,7 @@
 
   function ficheText(f) {
     const L = [], add = (k, v) => { if (v) L.push(k + ' : ' + v); };
-    L.push('FICHE CLIENT AEROBIC COLLECTIVE', '==============================');
+    L.push('FICHE CLIENT AEROBIC', '===================');
     add('Événement', f.type); add('Nom de la fiche', f.titre); add('Contact', f.contact.noms); add('Téléphone', f.contact.tel); add('E-mail', f.contact.mail); add('Adresse', f.contact.adresse);
     add('Contact orga', [f.temoin.nom, f.temoin.tel, f.temoin.mail].filter(Boolean).join(' / '));
     add('Date', fmtDate(f.date)); add('Horaires', f.horaires); add('Lieu', [f.lieu, f.lieuAdresse].filter(Boolean).join(', ')); add('Personnes', f.nbPersonnes); add("Tranche d'âge", f.ages); add('Prestations', f.formule); add('Paiement', f.paiement); add('Logistique', f.logistique);
@@ -273,7 +273,7 @@
   function showRecap(f, why) {
     $('#rWhy').textContent = why || '';
     $('#rText').value = ficheText(f);
-    $('#rMail').href = 'mailto:' + (CFG.MAIL || '') + '?subject=' + encodeURIComponent('Dossier client – ' + (f.titre || f.contact.noms)) + '&body=' + encodeURIComponent('Bonjour Aerobic Collective,\n\nVoici notre dossier client :\n\n(collez votre fiche ici)\n');
+    $('#rMail').href = 'mailto:' + (CFG.MAIL || '') + '?subject=' + encodeURIComponent('Dossier client – ' + (f.titre || f.contact.noms)) + '&body=' + encodeURIComponent('Bonjour Aerobic,\n\nVoici notre dossier client :\n\n(collez votre fiche ici)\n');
     form.hidden = true; $('#merci').hidden = true; $('#recap').hidden = false; $('#recap').scrollIntoView({ behavior: 'smooth' });
   }
 
@@ -352,7 +352,7 @@
       for (const el of dForm.querySelectorAll('input:not([type=checkbox]),textarea')) d[el.name] = el.value.trim();
       return d;
     };
-    const devisText = d => ['DEMANDE DE DEVIS – AEROBIC COLLECTIVE', '',
+    const devisText = d => ['DEMANDE DE DEVIS – AEROBIC', '',
       'Besoins : ' + (d.prestations.join(', ') || 'à définir'),
       'Lieu et adresse : ' + (d.lieu || '-'), 'Horaires dancefloor : ' + (d.horairesDancefloor || '-'), 'Date : ' + (fmtDate(d.date) || '-'), '',
       'Noms : ' + d.noms, 'Téléphone : ' + (d.tel || '-'), 'E-mail : ' + (d.mail || '-'), 'Adresse : ' + (d.adresse || '-'), d.message ? '\nMessage : ' + d.message : ''].join('\n').trim();
@@ -464,19 +464,7 @@
         }
         d._anim.addEventListener('finish', () => { d._anim = null; });
       };
-      // Sur ordinateur : s'ouvre au survol du lecteur, se referme quand la souris quitte la carte du set
-      if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        setsList.addEventListener('mouseover', e => {
-          const c = e.target.closest('.set'); const d = c?.querySelector('.tl'); if (!d) return;
-          clearTimeout(d._ferme); clearTimeout(d._ouvre);
-          if (!d.open) d._ouvre = setTimeout(() => basculerTl(d, true), 120);
-        });
-        setsList.addEventListener('mouseout', e => {
-          const c = e.target.closest('.set'); if (!c || c.contains(e.relatedTarget)) return;
-          const d = c.querySelector('.tl'); if (!d) return; clearTimeout(d._ouvre); if (!d.open) return;
-          d._ferme = setTimeout(() => basculerTl(d, false), 250);
-        });
-      }
+      // La tracklist s'ouvre et se ferme au clic sur « Tracklist »
       setsList.addEventListener('click', e => {
         const c = e.target.closest('.set[data-i]'); if (!c) return;
         const i = +c.dataset.i;
