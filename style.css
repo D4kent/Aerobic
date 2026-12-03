@@ -510,3 +510,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--bleu);box-shadow:4px 
 #aerobic .video-orange::after{inset:auto auto 10% 8%;width:min(130px,26%);background:var(--bleu)}
 @media(max-width:860px){#aerobic .video-orange{aspect-ratio:16/10;min-height:0}}
 .video::after{mix-blend-mode:normal}
+/* plus de bague : le texte du haut de la page mariages et l'encart mariages prennent toute la place */
+.une-mariage .deux{grid-template-columns:minmax(0,1fr)}
+.une-mariage .deux>div{max-width:900px}
+.pave{grid-template-columns:minmax(0,1fr)}
+/* bannière moins haute */
+@media(min-width:861px){.une{min-height:0;height:auto}.une h1{font-size:clamp(40px,5vw,80px);margin:22px 0 24px}.une-txt{padding-top:clamp(30px,4vw,52px);padding-bottom:clamp(30px,4vw,52px)}}
+@media(max-width:860px){.une .video{aspect-ratio:1/1}}
