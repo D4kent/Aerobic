@@ -87,5 +87,7 @@ Ce dépôt est public : n'y mets jamais de fiches clients (noms, téléphones, m
 
 ## Direction artistique
 
-- Depuis décembre 2026 : « programme imprimé » (papier crème, encre noire, rose fluo et bordeaux). Typos : Redaction (titres), Schibsted Grotesk (texte), Martian Mono (infos pratiques), toutes hébergées dans `fonts/`.
+- Depuis le 3 décembre 2026 : « pochette de disque moderniste » (papier crème, aplats bleu outremer, jaune et orange). Typos : Anybody (titres) et Hanken Grotesk (texte), dans `fonts/`. Les styles sont à la fin de `style.css`.
+- Version précédente « programme imprimé » : branche `version-programme`.
+- Avant : « programme imprimé » (papier crème, encre noire, rose fluo et bordeaux). Typos : Redaction (titres), Schibsted Grotesk (texte), Martian Mono (infos pratiques), toutes hébergées dans `fonts/`.
 - L'ancienne version (néon, fond étoilé) est gardée telle quelle sur la branche `version-neon` : pour y revenir, il suffit de remettre cette branche sur `main`.

@@ -343,3 +343,155 @@ textarea.tall{min-height:180px}
 .une-mariage .deux{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);max-width:1400px;align-items:center}
 .une-mariage .bague{justify-self:start;width:min(540px,100%)}
 @media(max-width:860px){.une-mariage .bague{justify-self:center;width:min(300px,80%)}}
+
+/* =====================================================================
+   DIRECTION « POCHETTE DE DISQUE MODERNISTE » (décembre 2026)
+   Aplats francs bleu outremer, jaune et orange sur papier crème, grille suisse,
+   titres en Anybody (grotesque large), texte en Hanken Grotesk.
+   La version précédente (« programme imprimé ») est gardée sur la branche version-programme.
+   ===================================================================== */
+@font-face{font-family:"Anybody";font-weight:900;font-display:swap;src:url(fonts/anybody-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Anybody";font-weight:700;font-display:swap;src:url(fonts/anybody-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Anybody";font-weight:400;font-display:swap;src:url(fonts/anybody-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Anybody";font-weight:400;font-style:italic;font-display:swap;src:url(fonts/anybody-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Hanken";font-weight:400;font-display:swap;src:url(fonts/hanken-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Hanken";font-weight:400;font-style:italic;font-display:swap;src:url(fonts/hanken-grotesk-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Hanken";font-weight:700;font-display:swap;src:url(fonts/hanken-grotesk-latin-700-normal.woff2) format("woff2")}
+:root{
+  --papier:#f1ede4; --papier2:#e8e2d5; --encre:#101820; --encre2:#2c333b; --gris:#5f646b; --filet:#10182033;
+  --bleu:#1d3fd8; --jaune:#ffd23f; --orange:#ff5a1f;
+  --bordeaux:var(--bleu); --rose:var(--jaune);
+  --serif:"Anybody","Hanken",system-ui,sans-serif; --serif35:var(--serif);
+  --sans:"Hanken",system-ui,sans-serif; --mono:"Hanken",system-ui,sans-serif;
+}
+body{font:400 17px/1.55 var(--sans)}
+body::before{opacity:.08}
+::selection{background:var(--jaune)}
+
+/* barre */
+nav.top{border-bottom:3px solid var(--encre)}
+nav.top .brand{font:900 30px/1 var(--serif);letter-spacing:-.03em}
+nav.top .links{font:700 12px/1 var(--sans);letter-spacing:.06em}
+nav.top .links .vers{color:var(--orange)}
+.btn{font:700 13px/1 var(--sans);letter-spacing:.08em}
+.btn:hover{background:var(--bleu);border-color:var(--bleu)}
+.etiquettes{font:700 12px/1 var(--sans);letter-spacing:.16em}
+.etiquettes span{border:0;padding:0 18px 0 0;margin:0}
+
+/* la une : panneau bleu à gauche, image teintée à droite avec un disque orange */
+.une{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);padding:0;margin-top:0}
+.une-txt{background:var(--bleu);color:var(--papier);padding:clamp(36px,5vw,70px) var(--marge);display:flex;flex-direction:column}
+.une-txt .etiquettes{color:var(--jaune)}
+.une h1{font:900 clamp(44px,6.6vw,104px)/.9 var(--serif);letter-spacing:-.04em;margin:28px 0 30px;max-width:none}
+.une-bas{flex-direction:column;align-items:flex-start;padding:0;gap:24px;margin-top:auto}
+.une-bas p{font:400 clamp(18px,1.5vw,21px)/1.45 var(--sans);max-width:520px}
+.une-bas .btn{background:var(--jaune);border-color:var(--jaune);color:var(--encre)}
+.une-bas .btn:hover{background:var(--papier);border-color:var(--papier)}
+.video{aspect-ratio:auto;min-height:100%;background:var(--bleu)}
+.video video{filter:grayscale(1) contrast(1.3);mix-blend-mode:screen;opacity:.85}
+.video::after{inset:auto 9% 9% auto;width:min(170px,30%);aspect-ratio:1;height:auto;border-radius:50%;background:var(--orange);mix-blend-mode:multiply;opacity:1}
+
+/* chapitres */
+.bloc{padding-top:clamp(60px,8vw,110px)}
+.num{border-top:4px solid var(--encre);font:900 clamp(34px,4.4vw,64px)/.95 var(--serif);letter-spacing:-.035em;padding-top:16px}
+.num span{font:900 clamp(16px,1.4vw,20px)/1 var(--serif);color:var(--bleu);letter-spacing:0;transform:translateY(-.2em)}
+.chapo{font-size:19px}
+.grand{font:700 clamp(24px,2.3vw,32px)/1.2 var(--serif);letter-spacing:-.02em}
+.note{font:400 italic clamp(20px,1.8vw,26px)/1.3 var(--serif);color:var(--bleu)}
+
+/* le collectif : dessin sur aplat orange, texte sur encre */
+#collectif .deux{gap:0;align-items:stretch;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:linear-gradient(90deg,var(--orange) 50%,var(--encre) 50%)}
+#collectif .texte{order:2;color:var(--papier);padding:clamp(30px,4vw,60px)}
+#collectif .texte p:not(.grand){color:#f1ede4cc}
+#collectif .duo-wrap{order:1;align-self:center;margin:clamp(24px,4vw,56px) auto;width:calc(100% - 2*clamp(24px,4vw,56px));max-width:400px}
+@media(max-width:860px){#collectif .deux{background:none}#collectif .texte{background:var(--encre)}#collectif .duo-wrap{margin:24px auto;width:calc(100% - 48px);max-width:none;box-shadow:0 0 0 24px var(--orange);background:var(--orange)}}
+
+/* ce qu'on joue : grille 3 colonnes, deux styles en couleur */
+.styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:3px solid var(--encre);font:700 clamp(24px,2.4vw,34px)/1.1 var(--serif);letter-spacing:-.02em}
+.styles li{padding:16px 0;font-style:normal!important}
+.styles li:nth-child(2){color:var(--bleu)}.styles li:nth-child(4){color:var(--orange)}
+.styles .annees{grid-column:1/-1;font:400 italic 22px/1 var(--serif);letter-spacing:0;color:var(--encre)}
+.polaroid::before{background:#ffd23fd9}
+
+/* sets : bande jaune pleine largeur */
+#sets{background:var(--jaune);padding-bottom:clamp(50px,6vw,80px);margin-top:clamp(60px,8vw,110px);padding-top:clamp(40px,5vw,70px)}
+#sets .num{border-top-color:var(--encre)}
+.sets{border-top:3px solid var(--encre)}
+.set{border-bottom:1.5px solid var(--encre)}
+.set h3{font:700 clamp(22px,2vw,30px)/1.1 var(--serif);letter-spacing:-.02em}
+.set.on h3{color:var(--bleu)}
+.set .meta,.set .t{font:700 12px/1.3 var(--sans);letter-spacing:.06em}
+.set .play{border-width:2px}
+.set.on .play{background:var(--encre);border-color:var(--encre)}
+.set.on .play::before,.set.on .play::after{background:var(--jaune)}
+.set .bar::before{background:#10182033}
+.set .bar i{background:var(--bleu)}
+.set .bar i::after{background:var(--bleu)}
+.set .eqi b{background:var(--bleu)}
+.set .tl summary{font:700 12px/1 var(--sans);color:var(--bleu)}
+.set .tl button:hover{background:#10182010;color:var(--bleu)}
+.set .tl button.on{background:#1d3fd822}
+.set .tl button span{font:700 11px/1.9 var(--sans)}
+.set .tl li.partie button{font:900 24px/1.1 var(--serif);color:var(--bleu)}
+
+/* offre pros */
+.offre{border-top:3px solid var(--encre)}
+.offre span{font:900 56px/.9 var(--serif);-webkit-text-stroke:0;color:var(--bleu)}
+.offre li:nth-child(2) span{color:var(--orange)}
+.offre li:nth-child(3) span{color:var(--encre)}
+.offre h3{font:700 20px/1.2 var(--serif)}
+
+/* aplat mariages : bleu, bague en blanc cassé */
+.pave{background:var(--bleu);color:var(--papier)}
+.pave h2{font:900 clamp(30px,3.6vw,54px)/1 var(--serif);letter-spacing:-.035em}
+.pave .etiquettes{color:var(--jaune)}
+.pave img{mix-blend-mode:normal;filter:none}
+.pave .btn.clair{background:var(--jaune);border-color:var(--jaune)}
+
+/* booking */
+.tel{font:900 clamp(52px,9.5vw,150px)/.9 var(--serif);letter-spacing:-.05em;color:var(--bleu)}
+.tel:hover{color:var(--orange)}
+.mail{font:700 clamp(16px,1.6vw,22px)/1.2 var(--sans);color:var(--encre);text-decoration-color:var(--orange);text-decoration-thickness:3px}
+footer{border-top:3px solid var(--encre);font:700 11px/1.6 var(--sans)}
+
+/* page mariages */
+.une-mariage{display:block;padding:clamp(36px,5vw,70px) var(--marge) 0}
+.une-mariage .etiquettes{color:var(--bleu)}
+.une-mariage h1{font:900 clamp(40px,5.4vw,86px)/.92 var(--serif);letter-spacing:-.04em}
+.bague-fond{position:relative;justify-self:center;width:min(520px,100%);aspect-ratio:1;display:grid;place-items:center}
+.bague-fond::before{content:"";position:absolute;inset:6%;border-radius:50%;background:var(--jaune)}
+.une-mariage .bague-fond .bague{position:relative;width:92%;mix-blend-mode:normal;justify-self:center}
+.lieux h3{font:700 12px/1.3 var(--sans);letter-spacing:.1em;color:var(--bleu);border-bottom-width:3px}
+.lieux b{font:700 18px/1.2 var(--serif);letter-spacing:-.01em}
+.steps{border-top:3px solid var(--encre)}
+.step::before{font:900 52px/1 var(--serif);-webkit-text-stroke:0;color:var(--bleu)}
+.step:nth-child(2)::before,.step:nth-child(5)::before{color:var(--orange)}
+.step b{font:700 18px/1.25 var(--serif)}
+
+/* formulaires */
+.apphead{border-bottom:3px solid var(--encre)}
+.apphead h1{font:900 clamp(36px,4.6vw,64px)/1 var(--serif);letter-spacing:-.035em}
+fieldset{border-top:3px solid var(--encre)}
+legend{font:700 26px/1 var(--serif);letter-spacing:-.02em}
+label{font:700 12px/1.4 var(--sans);letter-spacing:.04em}
+input:focus,select:focus,textarea:focus{border-color:var(--bleu);box-shadow:4px 4px 0 var(--jaune)}
+.radios label:has(input:checked){background:var(--jaune)}
+.recap{box-shadow:8px 8px 0 var(--bleu)}
+.recap h2{font:900 34px/1.05 var(--serif)}
+.espace.on{background:var(--jaune)}
+
+/* mini-lecteur */
+.mini{border-width:2px}
+.mini .play{background:var(--jaune)}
+.mini .defile b{font:700 14px/1.2 var(--serif)}
+.mini .mt{font:700 10px/1.3 var(--sans)}
+.mini .mbar i{background:var(--bleu)}
+
+@media(max-width:860px){
+  .une{grid-template-columns:minmax(0,1fr)}
+  .video{aspect-ratio:16/10;min-height:0}
+  #collectif .deux{grid-template-columns:minmax(0,1fr)}
+  .styles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mini{background:conic-gradient(var(--bleu) calc(var(--p,0) * 1%),var(--filet) 0)}
+}
+.une-mariage h1{font-size:clamp(36px,4.6vw,72px)}
