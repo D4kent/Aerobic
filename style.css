@@ -338,3 +338,8 @@ textarea.tall{min-height:180px}
 /* la barre de progression n'apparaît que sur le set en cours */
 .set:not(.on):not(:has(.bar i[style*="width"])) .bar{display:none}
 @media(max-width:600px){.btn{white-space:normal;text-align:center;line-height:1.3}}
+
+/* page mariages : la bague plus près du texte, centrée en hauteur */
+.une-mariage .deux{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);max-width:1400px;align-items:center}
+.une-mariage .bague{justify-self:start;width:min(540px,100%)}
+@media(max-width:860px){.une-mariage .bague{justify-self:center;width:min(300px,80%)}}
