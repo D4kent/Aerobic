@@ -519,3 +519,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--bleu);box-shadow:4px 
 @media(max-width:860px){.une .video{aspect-ratio:1/1}}
 @media(min-width:861px){.une .video{position:relative;min-height:0}.une .video video{position:absolute;inset:0}}
 .video::after{opacity:.45}
+/* morceau en cours sur le lecteur */
+.set .np{font-size:14px;line-height:1.3;color:var(--bleu);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:0;opacity:0;transition:max-height .35s,opacity .35s,margin .35s}
+.set .np.vis{max-height:1.4em;opacity:1;margin-top:6px}
+.set .np::before{content:"♪ ";color:var(--orange)}
+.set>div{min-width:0}

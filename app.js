@@ -421,7 +421,7 @@
           : `<li><button type="button" data-t="${+p.t || 0}" data-k="${k}"><span>${fmtT(+p.t || 0)}</span>${esc(p.titre)}</button></li>`).join('')}</ol></details>`;
       setsList.innerHTML = SETS.map(({ x, g }) => {
         if (x.type === 'mp3') return `<article class="set rv" data-i="${g}"><button class="play" type="button" aria-label="Lire ${esc(x.titre)}" data-titre="${esc(x.titre)}"></button>
-          <div><h3>${esc(x.titre)}<span class="eqi" aria-hidden="true"><b></b><b></b><b></b></span></h3><div class="meta">${meta(x)}</div></div>
+          <div><h3>${esc(x.titre)}<span class="eqi" aria-hidden="true"><b></b><b></b><b></b></span></h3><div class="meta">${meta(x)}</div><div class="np" aria-live="polite"></div></div>
           <span class="t">0:00</span><div class="bar" role="slider" aria-label="Position dans le set" tabindex="0"><i></i></div>${tracklist(x)}</article>`;
         const src = embedSrc(x);
         return src ? `<article class="set embed rv"><div><h3>${esc(x.titre)}</h3><div class="meta">${meta(x)}</div></div><iframe src="${esc(src)}" loading="lazy" allow="autoplay" title="${esc(x.titre)}"></iframe></article>` : '';
@@ -430,6 +430,7 @@
       L.pageMaj = () => {
         setsList.querySelectorAll('.set[data-i]').forEach(c => {
           const moi = +c.dataset.i === L.cur, on = moi && L.joue();
+          if (!moi) { const n = c.querySelector('.np'); if (n.textContent) { n.textContent = ''; n.classList.remove('vis'); } }
           c.classList.toggle('on', on); c.classList.toggle('attente', moi && L.attente);
           const b = c.querySelector('.play'); b.setAttribute('aria-label', (on ? 'Pause : ' : 'Lire ') + b.dataset.titre);
         });
@@ -442,6 +443,11 @@
         if (ps.length) {                                   // surligne le morceau en cours
           let k = -1; ps.forEach((p, j) => { if (!p.partie && t >= p.t) k = j; });
           c.querySelectorAll('.tl button').forEach(b => b.classList.toggle('on', +b.dataset.k === k));
+          const n = c.querySelector('.np'), txt = k >= 0 ? ps[k].titre : '';
+          if (n.dataset.k !== String(k)) {               // morceau en cours affiché sur le lecteur, avec un fondu
+            n.dataset.k = k; n.textContent = txt; n.classList.toggle('vis', !!txt);
+            if (txt) n.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 400, easing: 'ease-out' });
+          }
         }
       };
       // Tracklist : ouverture / fermeture animées
