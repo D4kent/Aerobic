@@ -138,7 +138,7 @@ window.AEROBIC_SETS = [
       { t: 10260, titre: "Suprême NTM – Ma Benz" },
       { t: 10380, titre: "113 – Tonton du bled" }
     ] },
-  { titre: "Aerobic + DJ Moule", lieu: "Darwin, Bordeaux", duree: "4h50", type: "mp3",
+  { titre: "Aerobic + DJ Moule", lieu: "Darwin", duree: "4h50", type: "mp3",
     parties: [ { src: "sets/djmoule-1.m4a", d: 3480.021 }, { src: "sets/djmoule-2.m4a", d: 3479.998 }, { src: "sets/djmoule-3.m4a", d: 3479.998 }, { src: "sets/djmoule-4.m4a", d: 3479.998 }, { src: "sets/djmoule-5.m4a", d: 3484.107 } ],
     // Tracklist retrouvée avec Shazam (t = seconde de début du morceau dans le set)
     pistes: [
@@ -268,7 +268,7 @@ window.AEROBIC_SETS = [
       { t: 8370, titre: "Rawayana & Bosq – Laberinto (Bosq Remix)" },
       { t: 8580, titre: "ALMA VOX – Toi mon toit" }
     ] },
-  { titre: "Soirée Culture tubes", lieu: "Darwin, Bordeaux", duree: "3h49", type: "mp3",
+  { titre: "Soirée Culture tubes", lieu: "Darwin", duree: "3h49", type: "mp3",
     parties: [ { src: "sets/darwin2015-1.m4a", d: 3480.021 }, { src: "sets/darwin2015-2.m4a", d: 3479.998 }, { src: "sets/darwin2015-3.m4a", d: 3479.998 }, { src: "sets/darwin2015-4.m4a", d: 3314.939 } ],
     // Tracklist retrouvée avec Shazam
     pistes: [
