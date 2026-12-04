@@ -588,12 +588,11 @@
             { duration: DEMI, delay: i * PAS, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => { });
           l.textContent = apres[i] || '';
           l.getAnimations().forEach(a => a.cancel());
-          await l.animate([{ transform: `rotateX(${-90 * r}deg)`, filter: 'blur(2px)', opacity: .3, textShadow: '0 0 0 transparent' },
-                           { transform: 'rotateX(0)', filter: 'blur(0)', opacity: 1, textShadow: '0 0 20px #1d3fd8aa' }],
+          await l.animate([{ transform: `rotateX(${-90 * r}deg)`, filter: 'blur(2px)', opacity: .3 },
+                           { transform: 'rotateX(0)', filter: 'blur(0)', opacity: 1 }],
             { duration: DEMI + 60, easing: 'cubic-bezier(.2,.8,.2,1.2)' }).finished.catch(() => { });
         }));
         brand.textContent = apres;
-        brand.animate([{ textShadow: '0 0 26px #1d3fd8aa' }, { textShadow: '0 0 0 #1d3fd800' }], { duration: 700, easing: 'ease-out' });
       } else brand.textContent = nBrand.textContent;
     })();
     const ref = document.querySelector('body > script');
