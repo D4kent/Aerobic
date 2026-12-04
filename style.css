@@ -524,3 +524,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--bleu);box-shadow:4px 
 .set .np.vis{max-height:1.4em;opacity:1;margin-top:6px}
 .set .np::before{content:"♪ ";color:var(--orange)}
 .set>div{min-width:0}
+/* moins de bleu sur les sets : titre et liens en encre, le bleu reste pour la progression */
+.set.on h3{color:var(--encre)}
+.set .tl summary{color:var(--encre);opacity:.7}
+.set .tl summary:hover{opacity:1}
+.set .np{color:var(--encre);font-weight:400}
