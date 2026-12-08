@@ -511,8 +511,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--bleu);box-shadow:4px 
 @media(max-width:860px){#aerobic .video-orange{aspect-ratio:16/10;min-height:0}}
 .video::after{mix-blend-mode:normal}
 /* plus de bague : le texte du haut de la page mariages et l'encart mariages prennent toute la place */
-.une-mariage .deux{grid-template-columns:minmax(0,1fr)}
-.une-mariage .deux>div{max-width:900px}
 .pave{grid-template-columns:minmax(0,1fr)}
 /* bannière moins haute */
 @media(min-width:861px){.une{min-height:0;height:auto}.une h1{font-size:clamp(40px,5vw,80px);margin:22px 0 24px}.une-txt{padding-top:clamp(30px,4vw,52px);padding-bottom:clamp(30px,4vw,52px)}}
@@ -529,3 +527,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--bleu);box-shadow:4px 
 .set .tl summary{color:var(--encre);opacity:.7}
 .set .tl summary:hover{opacity:1}
 .set .np{color:var(--encre);font-weight:400}
+
+/* bague remise à côté du titre de la page mariages */
+.une-mariage .bague-fond{display:flex;align-items:center;justify-content:center}
+.une-mariage .bague-fond .bague{display:block;margin:0 auto}
+@media(min-width:861px){.une-mariage .deux{align-items:start}.une-mariage .bague-fond{margin-top:clamp(40px,6vw,110px)}}
+@media(max-width:860px){.une-mariage .deux{grid-template-columns:minmax(0,1fr)}.une-mariage .bague-fond{order:-1;width:min(240px,62%);height:auto;margin:0 auto 8px}.une-mariage .bague-fond .bague{width:100%}}
