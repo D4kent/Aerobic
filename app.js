@@ -10,6 +10,8 @@
   const fmtDate = d => { if (!d) return ''; const t = new Date(d + 'T12:00'); return isNaN(t) ? d : t.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
   const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600); };
   const get = (o, p) => p.split('.').reduce((a, k) => a?.[k], o);
+  // Aller quelque part dans la page : passe par le défilement doux de scene.js s'il est là
+  const defiler = (c, doux) => window.defiler ? window.defiler(c, doux) : typeof c === 'number' ? scrollTo({ top: c, behavior: doux ? 'smooth' : 'instant' }) : c.scrollIntoView({ behavior: doux ? 'smooth' : 'instant' });
   /* ===== Le lecteur des sets : créé une seule fois, il continue de jouer quand on change de page ===== */
   const TOUS = window.AEROBIC_SETS || [];               // tous les sets (sets.js) ; un set = son numéro dans cette liste
   const fmtT = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, '0'); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + ss; };
@@ -274,7 +276,7 @@
     $('#rWhy').textContent = why || '';
     $('#rText').value = ficheText(f);
     $('#rMail').href = 'mailto:' + (CFG.MAIL || '') + '?subject=' + encodeURIComponent('Dossier client – ' + (f.titre || f.contact.noms)) + '&body=' + encodeURIComponent('Bonjour Aerobic,\n\nVoici notre dossier client :\n\n(collez votre fiche ici)\n');
-    form.hidden = true; $('#merci').hidden = true; $('#recap').hidden = false; $('#recap').scrollIntoView({ behavior: 'smooth' });
+    form.hidden = true; $('#merci').hidden = true; $('#recap').hidden = false; defiler($('#recap'), true);
   }
 
   /* Espace client : retrouver sa fiche grâce à un lien reçu par mail */
@@ -316,9 +318,9 @@
       const btn = $('#fSubmit'); btn.disabled = true; btn.textContent = 'Envoi…';
       try {
         const r = await appel({ ...f, jeton, texte: ficheText(f), envoyeLe: new Date().toISOString() });
-        if (!r.ok) { $('#fMsg').textContent = r.expire ? "Votre session a expiré : demandez un nouveau lien en haut de la page (vos changements sont gardés sur cet appareil)." : "L'envoi n'a pas marché, réessayez dans un instant."; if (r.expire) { jeton = ''; $('#espaceBox').hidden = false; $('#espaceOn').hidden = true; scrollTo(0, 0); } return; }
+        if (!r.ok) { $('#fMsg').textContent = r.expire ? "Votre session a expiré : demandez un nouveau lien en haut de la page (vos changements sont gardés sur cet appareil)." : "L'envoi n'a pas marché, réessayez dans un instant."; if (r.expire) { jeton = ''; $('#espaceBox').hidden = false; $('#espaceOn').hidden = true; defiler(0); } return; }
         try { localStorage.removeItem(DKEY); } catch { }
-        form.hidden = true; $('#recap').hidden = true; $('#merci').hidden = false; $('#merci').scrollIntoView({ behavior: 'smooth' });
+        form.hidden = true; $('#recap').hidden = true; $('#merci').hidden = false; defiler($('#merci'), true);
       } catch {
         $('#fMsg').textContent = "L'envoi n'a pas marché (connexion ?). Réessayez dans un instant.";
       } finally { btn.disabled = false; btn.textContent = 'Envoyer ma fiche'; }
@@ -329,7 +331,7 @@
       // text/plain évite la requête « preflight » que Google refuse ; la réponse n'est pas lisible (no-cors).
       await fetch(CFG.SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...f, texte: ficheText(f), envoyeLe: new Date().toISOString() }) });
       try { localStorage.removeItem(DKEY); } catch { }
-      form.hidden = true; $('#recap').hidden = true; $('#merci').hidden = false; $('#merci').scrollIntoView({ behavior: 'smooth' });
+      form.hidden = true; $('#recap').hidden = true; $('#merci').hidden = false; defiler($('#merci'), true);
     } catch {
       showRecap(f, "L'envoi automatique n'a pas marché (connexion ?). Pas de panique :");
     } finally { btn.disabled = false; btn.textContent = 'Envoyer ma fiche'; }
@@ -507,23 +509,25 @@
   }
 
   /* Navigation : #dossier ouvre le formulaire, le reste est la page */
-  function route() {
+  function route(e) {
     let h = location.hash.slice(1);
     if (h.startsWith('espace=')) {
       if (!form) { naviguer('mariage.html' + location.hash); return; }
       const j = h.slice(7); h = 'dossier';
-      $$('.view').forEach(x => x.classList.toggle('on', x.id === 'vDossier')); scrollTo(0, 0);
+      $$('.view').forEach(x => x.classList.toggle('on', x.id === 'vDossier')); defiler(0);
       ouvrirEspace?.(j); return;
     }
     if ((h === 'dossier' && !form) || (h === 'devis' && !dForm)) { naviguer('mariage.html#' + h); return; }
     const v = h === 'dossier' ? 'vDossier' : h === 'devis' ? 'vDevis' : 'vSite';
     $$('.view').forEach(x => x.classList.toggle('on', x.id === v));
-    if (v === 'vDossier' && form) { form.hidden = false; $('#recap').hidden = true; $('#merci').hidden = true; scrollTo(0, 0); }
-    else if (v === 'vDevis') { dForm.hidden = false; $('#dRecap').hidden = true; $('#dMerci').hidden = true; scrollTo(0, 0); }
-    else if (h && h !== 'accueil') requestAnimationFrame(() => document.getElementById(h)?.scrollIntoView());
-    else scrollTo(0, 0);
+    if (v === 'vDossier' && form) { form.hidden = false; $('#recap').hidden = true; $('#merci').hidden = true; defiler(0); }
+    else if (v === 'vDevis') { dForm.hidden = false; $('#dRecap').hidden = true; $('#dMerci').hidden = true; defiler(0); }
+    else if (h && !['accueil', 'mariages', 'contenu'].includes(h)) requestAnimationFrame(() => { const el = document.getElementById(h); if (el) defiler(el, !!e); });
+    else defiler(0);
   }
   addEventListener('hashchange', route, { signal }); route();
+  // scene.js (parallaxe, couleurs, défilement doux) se met en place sur la page affichée
+  document.dispatchEvent(new CustomEvent('aerobic:page', { detail: { signal } }));
   }
 
   /* ===== Changement de page sans recharger, pour que la musique continue =====
@@ -569,7 +573,7 @@
       [{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: `translateX(${-dx * 24}px)`, filter: 'blur(4px)' }],
       { duration: 160, delay: k * 18, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => { })));
     await Promise.all(sortieContenu); vieux.forEach(el => el.remove());
-    scrollTo({ top: 0, behavior: 'instant' });
+    defiler(0);
     const nLiens = document.importNode(nNav.querySelector('.links'), true);
     liens.replaceWith(nLiens);
     if (doux) [...nLiens.children].forEach((a, k) => a.animate(
@@ -609,7 +613,7 @@
     if (empiler) history.pushState({}, '', url.href);
     chemin = norm(url.pathname);
     ctl.abort(); ctl = new AbortController(); page(ctl.signal);
-    if (y != null) requestAnimationFrame(() => scrollTo({ top: y, behavior: 'instant' })); else if (!url.hash) scrollTo({ top: 0, behavior: 'instant' });
+    if (y != null) requestAnimationFrame(() => defiler(y)); else if (!url.hash) defiler(0);
     if (!document.activeElement || document.activeElement === document.body || !document.activeElement.isConnected) $('#vSite')?.focus({ preventScroll: true });
   }
   window.naviguer = href => {
