@@ -8,7 +8,9 @@
 (() => {
   const doc = document.documentElement;
   const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const etroit = matchMedia('(max-width: 860px)');
+  // Mobile d'abord : le téléphone est le cas de base, « large » ajoute les effets d'ordinateur
+  const large = matchMedia('(min-width: 861px)');
+  const tactile = matchMedia('(pointer: coarse)').matches;
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const borne = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
   const COULEURS = { papier: '#f1ede4', bleu: '#1d3fd8', nuit: '#0b1030', orange: '#ff5a1f', jaune: '#ffd23f' };
@@ -17,7 +19,7 @@
 
   /* ---------- Défilement doux ---------- */
   let lenis = null;
-  if (window.Lenis && !reduit) {
+  if (window.Lenis && !reduit && !tactile) {
     try {
       lenis = new window.Lenis({
         lerp: 0.1, smoothWheel: true, syncTouch: false, autoRaf: true, allowNestedScroll: true,
@@ -49,7 +51,7 @@
     doc.classList.add('mesure');                          // le temps de mesurer : rien de collant, rien de décalé
     for (const s of scenes) {                             // les défilements horizontaux : la scène est aussi haute que la piste est longue
       if (!s.horizontal) continue;
-      const on = !reduit && !etroit.matches;
+      const on = !reduit && large.matches;
       s.el.classList.toggle('h-on', on);
       if (on) {
         const piste = s.el.querySelector('.piste');
@@ -70,7 +72,7 @@
     scenes.forEach(mes); vues.forEach(mes); vitesses.forEach(mes); sections.forEach(mes);
     sections.sort((a, b) => a.top - b.top);
     for (const g of piles) {                              // cartes qui s'empilent : chacune se colle un peu plus bas que la précédente
-      const base = vh * (etroit.matches ? 0.11 : 0.13), pas = etroit.matches ? 12 : 20;
+      const base = vh * (large.matches ? 0.13 : 0.11), pas = large.matches ? 20 : 12;
       g.cartes.forEach((c, i) => { c.colle = Math.round(base + i * pas); c.el.style.top = c.colle + 'px'; mes(c); });
     }
     doc.classList.remove('mesure');
@@ -78,7 +80,7 @@
   }
 
   function maj() {
-    const y = scrollY, milieu = y + vh / 2, k = etroit.matches ? 0.55 : 1;
+    const y = scrollY, milieu = y + vh / 2, k = large.matches ? 1 : 0.55;
     for (const s of scenes) {
       if (!s.vis) continue;
       const course = s.h - vh;
@@ -108,7 +110,7 @@
     let t = '';
     for (const s of sections) {
       if (!s.vis) continue; if (s.top > milieu) break;
-      t = s.fin && !reduit && !etroit.matches && (s.el._pv || 0) > .72 ? s.fin : s.theme;   // fin d'ouverture : la couleur suivante arrive en avance
+      t = s.fin && !reduit && large.matches && (s.el._pv || 0) > .72 ? s.fin : s.theme;   // fin d'ouverture : la couleur suivante arrive en avance
     }
     if (!t) t = sections.find(s => s.vis)?.theme || 'papier';
     if (t !== theme) {
@@ -159,9 +161,10 @@
         const v = e.target;
         if (e.isIntersecting) { if (v.paused) v.play().catch(() => { }); } else if (!v.paused) v.pause();
       }), { rootMargin: '120px 0px' });
-      $$('video[autoplay]').forEach(v => io.observe(v));
+      // « réduire les animations » : on laisse l'image fixe, aucune vidéo ne tourne
+      $$('video').forEach(v => { if (reduit) { v.removeAttribute('autoplay'); v.pause(); } else io.observe(v); });
       signal?.addEventListener('abort', () => io.disconnect());
-    }
+    } else if (!reduit) $$('video[data-auto]').forEach(v => v.play().catch(() => { }));
     lenis?.resize();
   }
 
@@ -169,7 +172,7 @@
   if (lenis) lenis.on('scroll', maj); else addEventListener('scroll', demander, { passive: true });
   let attente;
   addEventListener('resize', () => { clearTimeout(attente); attente = setTimeout(mesurer, 120); });
-  etroit.addEventListener?.('change', mesurer);
+  large.addEventListener?.('change', mesurer);
   if ('ResizeObserver' in window) {                       // la page change de hauteur (tracklist ouverte, vue devis…) : on remesure
     let h0 = 0;
     new ResizeObserver(() => { const h = document.body.offsetHeight; if (Math.abs(h - h0) > 2) { h0 = h; remesurer(); } }).observe(document.body);
@@ -208,5 +211,5 @@
   burger?.addEventListener('click', () => ouvrirMenu(!nav.classList.contains('ouvert')));
   nav?.addEventListener('click', e => { if (e.target.closest('.links a')) fermerMenu(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') fermerMenu(); });
-  etroit.addEventListener?.('change', fermerMenu);
+  large.addEventListener?.('change', fermerMenu);
 })();

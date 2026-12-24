@@ -381,21 +381,6 @@
     $('#dCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#dText').value); toast('Demande copiée'); } catch { $('#dText').select(); } };
   }
 
-  /* Têtes dessinées : de temps en temps, un clin d'œil, ou celui aux lunettes regarde ailleurs en sifflotant */
-  const duo = $('.duo-wrap');
-  if (duo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const MIMIQUES = { clin: 260, siffle: 3400 };
-    let derniere = '';
-    const suivante = () => {
-      if (!duo.isConnected || signal.aborted) return;
-      const choix = Object.keys(MIMIQUES).filter(m => m !== derniere);
-      const m = derniere = choix[Math.floor(Math.random() * choix.length)];
-      if (!document.hidden) { duo.classList.add('fait-' + m); setTimeout(() => duo.classList.remove('fait-' + m), MIMIQUES[m]); }
-      setTimeout(suivante, MIMIQUES[m] + 4000 + Math.random() * 4000);
-    };
-    setTimeout(suivante, 2500);
-  }
-
   /* Polaroid : il se développe (comme un vrai instantané) la première fois qu'il apparaît à l'écran */
   const pola = $('.polaroid');
   if (pola) new IntersectionObserver((es, ob) => es.forEach(e => { if (e.isIntersecting) { pola.classList.add('developpe'); ob.disconnect(); } }), { threshold: .35 }).observe(pola);
