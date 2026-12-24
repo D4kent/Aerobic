@@ -257,7 +257,7 @@ html.menu-ouvert{overflow:hidden}
   border-block:1.5px solid color-mix(in srgb,currentColor 30%,transparent)}
 @media (min-width:561px){.bandeau{rotate:-2.2deg}}
 .bandeau .ligne{display:flex;align-items:center;gap:.34em;margin:0;white-space:nowrap;width:max-content;translate:calc(var(--v,.5) * -34% + 2%) 0}
-.bandeau .ligne.creux{translate:calc(-30% + var(--v,.5) * 26%) 0;color:transparent;-webkit-text-stroke:1.5px var(--papier)}
+.bandeau .ligne.creux{translate:calc(-30% + var(--v,.5) * 26%) 0;color:color-mix(in srgb,var(--papier) 45%,var(--bleu))}
 .bandeau b{flex:none;width:.28em;height:.28em;border-radius:50%;background:var(--jaune)}
 .bandeau .creux b{background:var(--orange)}
 .manifeste{margin:0 0 clamp(50px,9vh,110px);max-width:15.5em;font:900 clamp(30px,9vw,46px)/.98 var(--titre);letter-spacing:-.026em;
@@ -285,9 +285,10 @@ html.menu-ouvert{overflow:hidden}
 .son-grille{display:grid;grid-template-columns:minmax(0,1fr);gap:4vw;align-items:start}
 @media (min-width:1101px){.son-grille{grid-template-columns:minmax(0,1fr) auto}}
 .genres-geants{list-style:none;margin:0;padding:0}
-.genres-geants li{position:relative;width:max-content;max-width:100%;font:900 clamp(46px,9.6vw,176px)/.92 var(--titre);letter-spacing:-.035em;white-space:nowrap;
+.genres-geants li{position:relative;width:max-content;max-width:100%;font:900 clamp(46px,9.6vw,176px)/.92 var(--titre);letter-spacing:-.01em;white-space:nowrap;
   translate:calc((1 - var(--c,0)) * var(--sens,1) * 5vw * var(--k)) 0}
-.genres-geants .creux{color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--papier) 50%,transparent)}
+/* pas de contour : sur des lettres serrées les tracés se croisent. Deux aplats qui se relaient, sans se superposer */
+.genres-geants .creux{display:block;color:color-mix(in srgb,var(--papier) 24%,var(--nuit));clip-path:inset(-12% 0 -12% calc(var(--f) * 100%))}
 .genres-geants li{--f:clamp(0,calc(var(--c,0) * 2.2 - .95),1)}
 .genres-geants .plein{position:absolute;left:0;top:0;color:var(--couleur);clip-path:inset(-12% calc((1 - var(--f)) * 100%) -12% 0)}
 .genres-geants li:nth-child(3n+1){--couleur:var(--orange)}
@@ -540,7 +541,7 @@ textarea.tall{min-height:190px}
   .lumieres i,.mini .defile b.long,.set .eqi b{animation:none}
   .manifeste .mot{opacity:1}
   .genres-geants .plein{opacity:0}
-  .genres-geants .creux{color:inherit;-webkit-text-stroke:0}
+  .genres-geants .creux{color:inherit;clip-path:none}
   .rv{opacity:1;translate:none;transition:none}
   .polaroid img{filter:none;transition:none}
   .steps::before{scale:1}
