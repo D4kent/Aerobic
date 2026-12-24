@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="papier">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7,17 +7,22 @@
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'self'; object-src 'none'">
 <link rel="icon" href="/favicon.ico" sizes="any">
-<meta name="theme-color" content="#efe8dc">
-<link rel="stylesheet" href="/style.css?v=20261206b">
+<meta name="theme-color" content="#f1ede4">
+<link rel="stylesheet" href="/style.css?v=20261224b">
 <style>
-main.p404{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:8vh 6vw}
-main.p404 h1{margin:0;font:400 clamp(90px,18vw,220px)/.9 var(--serif35);letter-spacing:-.03em}
-main.p404 p{max-width:34ch;margin:0;font:400 italic 22px/1.3 var(--serif);color:var(--bordeaux)}
+main.p404{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center;padding:8vh var(--marge);overflow:clip}
+main.p404 h1{position:relative;margin:0;font:900 clamp(120px,30vw,420px)/.8 var(--titre);letter-spacing:-.04em}
+main.p404 h1 span{display:inline-block;width:.72em;height:.72em;border-radius:50%;background:var(--orange);vertical-align:-.02em;margin:0 .02em}
+main.p404 p{max-width:30ch;margin:0;font:700 clamp(22px,2.4vw,34px)/1.15 var(--titre);letter-spacing:-.01em}
+main.p404 .rond{position:absolute;border-radius:50%;z-index:-1}
+main.p404 .r1{width:30vmax;aspect-ratio:1;background:var(--jaune);right:-10vmax;top:-12vmax}
+main.p404 .r2{width:12vmax;aspect-ratio:1;background:var(--bleu);left:-4vmax;bottom:8vh}
 </style>
 </head>
 <body>
 <main class="p404">
-  <h1>404</h1>
+  <i class="rond r1" aria-hidden="true"></i><i class="rond r2" aria-hidden="true"></i>
+  <h1>4<span aria-hidden="true"></span><span class="sr">0</span>4</h1>
   <p>Cette page a quitté le dancefloor.</p>
   <a class="btn" href="/">Revenir à l'accueil</a>
 </main>

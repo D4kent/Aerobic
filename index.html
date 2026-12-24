@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="papier">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -24,98 +24,160 @@
 <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png?v=3">
 <link rel="icon" type="image/png" sizes="512x512" href="img/favicon-512.png?v=3">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=3">
-<meta name="theme-color" content="#1d3fd8">
+<meta name="theme-color" content="#f1ede4">
 <link rel="preload" href="fonts/anybody-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261208k">
+<link rel="preload" href="img/header.jpg?v=2" as="image" fetchpriority="high">
+<link rel="stylesheet" href="style.css?v=20261224b">
 <noscript><style>.rv{opacity:1!important;transform:none!important}</style></noscript>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Aerobic","url":"https://aerobic-collective.fr/","image":"https://aerobic-collective.fr/img/partage.jpg","telephone":"+33619455692","email":"aerobicollective@gmail.com","description":"DJ, sono et lumières pour les bars, clubs, guinguettes, festivals, soirées et mariages dans le Sud-Ouest.","areaServed":"Sud-Ouest de la France","sameAs":["https://www.instagram.com/aerobic_collective/"]}</script>
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
-<nav class="top">
+<nav class="top" aria-label="Navigation principale">
   <a class="brand" href="index.html">Aerobic</a>
-  <div class="links">
+  <div class="links" id="menu">
     <a class="opt" href="#aerobic">Aerobic</a>
     <a class="opt" href="#sets">Sets</a>
     <a class="opt" href="#pros">Lieux &amp; pros</a>
     <a class="opt" href="#contact">Booking</a>
     <a class="opt vers" href="mariage.html">Mariages →</a>
   </div>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span class="sr">Menu</span><i></i><i></i></button>
 </nav>
+
+<div class="lumieres" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <main id="vSite" class="view on" tabindex="-1">
 <span id="contenu"></span>
-  <header class="une" id="accueil">
-   <div class="une-txt">
-    <p class="etiquettes"><span>DJ</span><span>Son &amp; lumière</span><span>Sud-Ouest</span></p>
-    <h1>Aerobic fait danser les bars, les clubs, les festivals et les mariages.</h1>
-    <div class="une-bas">
-      <p>Le son, la lumière et le bon morceau au bon moment. La salle est lue en direct, et la piste n'est lâchée que quand elle est vide.</p>
-      <a class="btn" href="#contact">Réserver une date</a>
+
+  <!-- ============ Ouverture : le grand titre, la vidéo dans sa capsule ============ -->
+  <header class="hero" id="accueil" data-scene data-theme="papier" data-theme-fin="bleu">
+    <div class="collant">
+      <p class="etiquettes hero-etiq"><span>DJ</span><span>Son &amp; lumière</span><span>Sud-Ouest</span></p>
+      <h1 class="hero-titre">
+        <span class="geant"><span class="sr">Aerobic</span><span class="lettres" aria-hidden="true"><i style="--i:0">A</i><i style="--i:1">e</i><i style="--i:2">r</i><i style="--i:3">o</i><i style="--i:4">b</i><i style="--i:5">i</i><i style="--i:6">c</i></span></span>
+        <span class="phrase">fait danser les bars, les clubs, les festivals et les mariages.</span>
+      </h1>
+      <div class="hero-visuel">
+        <span class="anneau" aria-hidden="true"></span>
+        <span class="disque d-orange" aria-hidden="true"></span>
+        <figure class="capsule" data-plein><video autoplay muted loop playsinline preload="auto" poster="img/header.jpg?v=2" aria-label="Le dancefloor d'une soirée Aerobic"><source src="img/header-mobile.mp4?v=2" type="video/mp4" media="(max-width: 760px)"><source src="img/header.mp4?v=2" type="video/mp4"></video></figure>
+        <span class="disque d-jaune" aria-hidden="true"></span>
+        <span class="disque d-bleu" aria-hidden="true"></span>
+      </div>
+      <div class="hero-bas">
+        <p>Le son, la lumière et le bon morceau au bon moment. La salle est lue en direct, et la piste n'est lâchée que quand elle est vide.</p>
+        <a class="btn" href="#contact">Réserver une date</a>
+      </div>
     </div>
-   </div>
-    <figure class="video"><video class="fgv" autoplay muted loop playsinline preload="auto" poster="img/header.jpg?v=2" aria-label="Le dancefloor d'une soirée Aerobic"><source src="img/header-mobile.mp4?v=2" type="video/mp4" media="(max-width: 760px)"><source src="img/header.mp4?v=2" type="video/mp4"></video></figure>
   </header>
 
-  <section class="bloc" id="aerobic">
-    <h2 class="num"><span>01</span>L'esprit Aerobic</h2>
-    <div class="deux">
-      <div class="texte">
-        <p class="grand">DJ, sono, lumières : tout arrive avec Aerobic, prêt à tourner.</p>
+  <!-- ============ 01 · L'esprit (la nuit tombe : bleu) ============ -->
+  <section class="bloc esprit" id="aerobic" data-theme="bleu">
+    <div class="bandeau" data-vue aria-hidden="true">
+      <p class="ligne"><span>Bars</span><b></b><span>Clubs</span><b></b><span>Guinguettes</span><b></b><span>Festivals</span><b></b><span>Mariages</span><b></b><span>Bars</span><b></b><span>Clubs</span><b></b><span>Guinguettes</span><b></b><span>Festivals</span><b></b><span>Mariages</span><b></b></p>
+      <p class="ligne creux"><span>Son</span><b></b><span>Lumière</span><b></b><span>Vidéo</span><b></b><span>Son</span><b></b><span>Lumière</span><b></b><span>Vidéo</span><b></b><span>Son</span><b></b><span>Lumière</span><b></b><span>Vidéo</span><b></b></p>
+    </div>
+    <div class="tete"><span class="num">01</span><h2>L'esprit Aerobic</h2></div>
+    <p class="manifeste" data-vue data-mots>DJ, sono, lumières : tout arrive avec Aerobic, prêt à tourner.</p>
+    <div class="esprit-grille">
+      <figure class="cadre cadre-orange" data-vue><video data-auto muted loop playsinline preload="none" poster="img/ambiance.jpg" aria-label="Ambiance d'une soirée Aerobic"><source src="img/ambiance.mp4" type="video/mp4"></video></figure>
+      <div class="esprit-texte">
         <p>Aerobic, c'est du DJ avant tout, pas de l'animation : de la musique choisie et mixée en direct, avec l'envie de créer la surprise sans tomber dans le ringard.</p>
         <p>Besoin d'images ? Un vidéaste partenaire peut filmer la soirée : aftermovie, teaser pour les réseaux, souvenirs du mariage.</p>
       </div>
-      <figure class="video video-orange"><video autoplay muted loop playsinline preload="metadata" aria-label="Ambiance d'une soirée Aerobic"><source src="img/ambiance.mp4" type="video/mp4"></video></figure>
     </div>
   </section>
 
-  <section class="bloc" id="son">
-    <h2 class="num"><span>02</span>Ce qu'on joue</h2>
-    <div class="deux">
-      <ul class="styles" aria-label="Styles joués">
-        <li>Disco</li><li>Funk &amp; soul</li><li>House</li><li>Électro</li><li>Hip-hop</li><li>Rock</li>
-        <li class="annees">80's — 90's — 2000's</li>
+  <!-- ============ 02 · Ce qu'on joue (la fête commence : nuit) ============ -->
+  <section class="bloc son" id="son" data-theme="nuit">
+    <div class="confettis" aria-hidden="true"><i data-vitesse="-.18"></i><i data-vitesse=".12"></i><i data-vitesse="-.3"></i><i data-vitesse=".22"></i></div>
+    <div class="tete"><span class="num">02</span><h2>Ce qu'on joue</h2></div>
+    <div class="son-grille">
+      <ul class="genres-geants" aria-label="Styles joués">
+        <li data-vue data-centre style="--sens:-1"><span class="creux">Disco</span><span class="plein" aria-hidden="true">Disco</span></li>
+        <li data-vue data-centre style="--sens:1"><span class="creux">Funk &amp; soul</span><span class="plein" aria-hidden="true">Funk &amp; soul</span></li>
+        <li data-vue data-centre style="--sens:-1"><span class="creux">House</span><span class="plein" aria-hidden="true">House</span></li>
+        <li data-vue data-centre style="--sens:1"><span class="creux">Électro</span><span class="plein" aria-hidden="true">Électro</span></li>
+        <li data-vue data-centre style="--sens:-1"><span class="creux">Hip-hop</span><span class="plein" aria-hidden="true">Hip-hop</span></li>
+        <li data-vue data-centre style="--sens:1"><span class="creux">Rock</span><span class="plein" aria-hidden="true">Rock</span></li>
+        <li class="annees" data-vue data-centre style="--sens:-1"><span class="creux">80's — 90's — 2000's</span><span class="plein" aria-hidden="true">80's — 90's — 2000's</span></li>
       </ul>
-      <figure class="polaroid"><img src="img/polaroid-darwin.webp" alt="Aux platines en chemises hawaïennes, sous la verrière de Darwin à Bordeaux" loading="lazy"></figure>
+      <figure class="polaroid" data-vitesse="-.14"><img src="img/polaroid-darwin-720.webp" srcset="img/polaroid-darwin-720.webp 720w, img/polaroid-darwin.webp 1173w" sizes="(min-width: 1101px) 380px, min(60vw, 340px)" alt="Aux platines en chemises hawaïennes, sous la verrière de Darwin à Bordeaux" loading="lazy" width="1173" height="1857"></figure>
     </div>
     <p class="note">Pas de playlist toute faite : le set passe d'une époque à l'autre selon la salle.</p>
   </section>
 
-  <section class="bloc" id="sets">
-    <h2 class="num"><span>03</span>Sets enregistrés en live</h2>
+  <!-- ============ 03 · Les sets ============ -->
+  <section class="bloc sets-bloc" id="sets" data-theme="nuit">
+    <div class="confettis" aria-hidden="true"><i data-vitesse=".2"></i><i data-vitesse="-.22"></i><i data-vitesse=".1"></i></div>
+    <div class="tete"><span class="num">03</span><h2>Sets enregistrés en live</h2></div>
+    <p class="chapo">Mettez le casque, montez le son : la tracklist est cliquable, morceau par morceau.</p>
     <div class="sets" id="setsList"></div>
   </section>
 
-  <section class="bloc" id="pros">
-    <h2 class="num"><span>04</span>Bars, clubs, guinguettes, festivals</h2>
-    <ol class="offre">
-      <li><span>A</span><div><h3>Soirées DJ</h3><p>Un set calé sur votre lieu, votre public et votre horaire, avec le son et la lumière. Ponctuel ou en résidence.</p></div></li>
-      <li><span>B</span><div><h3>Vidéo</h3><p>Un vidéaste partenaire filme la soirée : aftermovie, teaser, contenus pour vos réseaux. Sur demande.</p></div></li>
-      <li><span>C</span><div><h3>Réceptions</h3><p>Cocktail, conférence, vernissage : le son et le déroulé musical calés en amont avec vous. Sur devis.</p></div></li>
+  <!-- ============ 04 · Lieux & pros : les cartes qui s'empilent ============ -->
+  <section class="bloc pros" id="pros" data-theme="nuit">
+    <div class="tete"><span class="num">04</span><h2>Bars, clubs, guinguettes, festivals</h2></div>
+    <ol class="offre empile">
+      <li class="carte carte-orange"><span class="lettre" aria-hidden="true">A</span><div><h3>Soirées DJ</h3><p>Un set calé sur votre lieu, votre public et votre horaire, avec le son et la lumière. Ponctuel ou en résidence.</p></div><i class="carte-rond" aria-hidden="true"></i></li>
+      <li class="carte carte-jaune"><span class="lettre" aria-hidden="true">B</span><div><h3>Vidéo</h3><p>Un vidéaste partenaire filme la soirée : aftermovie, teaser, contenus pour vos réseaux. Sur demande.</p></div><i class="carte-rond" aria-hidden="true"></i></li>
+      <li class="carte carte-bleu"><span class="lettre" aria-hidden="true">C</span><div><h3>Réceptions</h3><p>Cocktail, conférence, vernissage : le son et le déroulé musical calés en amont avec vous. Sur devis.</p></div><i class="carte-rond" aria-hidden="true"></i></li>
     </ol>
   </section>
 
-  <section class="pave" id="mariage">
-    <div>
+  <!-- ============ Mariages (le jour se lève : orange) ============ -->
+  <section class="pave-mariage" id="mariage" data-theme="orange">
+    <div class="pm-texte">
       <p class="etiquettes"><span>Mariages</span></p>
       <h2>Cérémonie, cocktail, dîner, soirée : le son et la lumière de tout le mariage.</h2>
-      <a class="btn clair" href="mariage.html">Voir la page mariages →</a>
+      <a class="btn" href="mariage.html">Voir la page mariages →</a>
+    </div>
+    <div class="pm-visuel" data-vue>
+      <span class="pm-disque" aria-hidden="true"></span>
+      <img class="bague" src="img/bague-disco.webp?v=2" srcset="img/bague-disco-720.webp 720w, img/bague-disco.webp?v=2 900w" sizes="(min-width: 861px) 580px, 84vw" alt="Illustration : une bague de fiançailles sertie d'une boule à facettes" loading="lazy" width="900" height="900">
     </div>
   </section>
 
-  <section class="bloc booking" id="contact">
-    <h2 class="num"><span>05</span>Booking</h2>
+  <!-- ============ 05 · Booking (le matin : jaune) ============ -->
+  <section class="bloc booking" id="contact" data-theme="jaune">
+    <div class="tete"><span class="num">05</span><h2>Booking</h2></div>
     <a class="tel" href="tel:+33619455692">06 19 45 56 92</a>
-    <a class="mail" href="mailto:Aerobicollective@gmail.com">aerobicollective@gmail.com</a>
-    <p>Une date, un lieu, une idée : réponse rapide, devis sur mesure.</p>
+    <div class="booking-bas">
+      <a class="mail" href="mailto:Aerobicollective@gmail.com">aerobicollective@gmail.com</a>
+      <p>Une date, un lieu, une idée : réponse rapide, devis sur mesure.</p>
+    </div>
   </section>
-  <footer><span>Aerobic · DJ, son &amp; lumière</span><span>SIRET 807 999 511 00015 · TVA non applicable, art. 293 B du CGI</span></footer>
+
+  <footer class="pied" data-vue>
+    <div class="pied-in">
+      <div class="pied-liens"><a href="#accueil">Haut de page ↑</a><a href="mariage.html">Mariages</a><a href="mariage.html#devis">Demander un devis</a><a href="https://www.instagram.com/aerobic_collective/" rel="noopener">Instagram</a></div>
+      <p class="pied-geant" aria-hidden="true">Aerobic</p>
+      <details class="legal">
+        <summary>Mentions légales &amp; données personnelles</summary>
+        <div>
+          <h2>Éditeur du site</h2>
+          <p>Aymeric Audour, entrepreneur individuel (EI), sous le nom Aerobic<br>16000 Angoulême<br>SIRET 807 999 511 00015 · TVA non applicable, art. 293 B du CGI<br><a href="tel:+33619455692">06 19 45 56 92</a> · <a href="mailto:Aerobicollective@gmail.com">aerobicollective@gmail.com</a><br>Directeur de la publication : Aymeric Audour</p>
+          <h2>Hébergement</h2>
+          <p>GitHub Pages, GitHub, Inc.<br>88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis<br>+1 415 735 4488</p>
+          <h2>Données personnelles</h2>
+          <p>Les formulaires de devis et de dossier client recueillent vos coordonnées, les informations sur votre événement et les fichiers que vous joignez. Elles servent uniquement à préparer votre devis et votre soirée. Elles sont reçues par Aerobic et conservées avec les services de Google (Sheets, Drive, Gmail). Elles ne sont ni vendues ni utilisées pour de la publicité.</p>
+          <p>Vous pouvez demander à les consulter, les corriger ou les faire supprimer en écrivant à <a href="mailto:Aerobicollective@gmail.com">aerobicollective@gmail.com</a>. En cas de désaccord, vous pouvez saisir la CNIL (cnil.fr).</p>
+          <p>Ce site n'utilise ni publicité ni mesure d'audience.</p>
+        </div>
+      </details>
+      <div class="pied-bas"><span>Aerobic · DJ, son &amp; lumière</span><span>SIRET 807 999 511 00015 · TVA non applicable, art. 293 B du CGI</span></div>
+    </div>
+  </footer>
 </main>
 
 <div class="status" id="toast" role="status"></div>
 
-<script src="config.js?v=20261208k"></script>
-<script src="sets.js?v=20261208k"></script>
-<script src="app.js?v=20261208k"></script>
+<script src="config.js?v=20261224b"></script>
+<script src="sets.js?v=20261224b"></script>
+<script src="lenis.min.js?v=1.3.32"></script>
+<script src="scene.js?v=20261224b"></script>
+<script src="app.js?v=20261224b"></script>
 </body>
 </html>

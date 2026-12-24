@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="papier">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -24,17 +24,18 @@
 <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png?v=3">
 <link rel="icon" type="image/png" sizes="512x512" href="img/favicon-512.png?v=3">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=3">
-<meta name="theme-color" content="#1d3fd8">
+<meta name="theme-color" content="#f1ede4">
 <link rel="preload" href="fonts/anybody-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261208k">
+<link rel="preload" href="img/bague-disco-720.webp" as="image" imagesrcset="img/bague-disco-720.webp 720w, img/bague-disco.webp?v=2 900w" imagesizes="(min-width: 861px) 580px, 62vw" fetchpriority="high">
+<link rel="stylesheet" href="style.css?v=20261224b">
 <noscript><style>.rv{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
-<nav class="top">
+<nav class="top" aria-label="Navigation principale">
   <a class="brand" href="index.html" aria-label="Retour à l'accueil">Accueil</a>
-  <div class="links">
+  <div class="links" id="menu">
     <a class="opt" href="mariage.html#sets">Écouter</a>
     <a class="opt" href="mariage.html#lieux">Lieux</a>
     <a class="opt" href="mariage.html#deroule">Déroulé</a>
@@ -43,64 +44,108 @@
     <a class="opt" href="#dossier">Dossier client</a>
     <a class="btn small" href="#devis">Demander un devis</a>
   </div>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span class="sr">Menu</span><i></i><i></i></button>
 </nav>
+
+<div class="lumieres" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <main id="vSite" class="view on" tabindex="-1">
 <span id="contenu"></span>
-  <header class="une une-mariage" id="mariages">
-    <p class="etiquettes"><span>Mariages</span><span>Cérémonie · cocktail · dîner · soirée</span></p>
-    <div class="deux">
-      <div>
+
+  <!-- ============ Ouverture : la bague à facettes ============ -->
+  <header class="hero hero-mariage" id="mariages" data-scene data-theme="papier" data-theme-fin="bleu">
+    <div class="collant">
+      <p class="etiquettes hero-etiq"><span>Mariages</span><span>Cérémonie · cocktail · dîner · soirée</span></p>
+      <div class="hm-texte">
         <h1>Le son et la lumière de votre mariage, de la cérémonie au dernier morceau.</h1>
         <p class="grand">Vous profitez, Aerobic s'occupe du reste.</p>
-        <p>La musique de chaque moment se prépare avec vous : la cérémonie laïque, le cocktail, votre entrée au dîner, l'ouverture du bal, puis la soirée, avec vos incontournables et vos interdits. Tout se règle dans votre dossier client en ligne. Le jour J, la salle est lue en direct pour garder la piste pleine jusqu'au bout de la nuit.</p>
-        <p>Des mariages, Aerobic en a fait danser un paquet : du Pays basque à la Bretagne, en passant par le Bordelais, la Dordogne, la Corse et même l'Italie.</p>
-        <p>La règle : créer la surprise sans tomber dans le ringard. Sauf sur demande expresse du couple, par mandat validé par le comité très privé de Patrick Sébastien.</p>
-        <p>Et pour garder des images de la fête, un vidéaste partenaire peut être de la partie.</p>
         <div class="ctas"><a class="btn" href="#devis">Demander un devis</a><a class="btn ghost" href="#dossier">Remplir mon dossier</a></div>
       </div>
-      <div class="bague-fond"><img class="bague" src="img/bague-disco.webp?v=2" alt="Illustration : une bague de fiançailles sertie d'une boule à facettes"></div>
+      <div class="hero-visuel visuel-bague">
+        <span class="anneau" aria-hidden="true"></span>
+        <span class="disque d-jaune-xl" aria-hidden="true"></span>
+        <img class="bague" src="img/bague-disco.webp?v=2" srcset="img/bague-disco-720.webp 720w, img/bague-disco.webp?v=2 900w" sizes="(min-width: 861px) 580px, 62vw" alt="Illustration : une bague de fiançailles sertie d'une boule à facettes" width="900" height="900">
+        <span class="paillette p1" aria-hidden="true"></span><span class="paillette p2" aria-hidden="true"></span><span class="paillette p3" aria-hidden="true"></span><span class="paillette p4" aria-hidden="true"></span><span class="paillette p5" aria-hidden="true"></span>
+      </div>
     </div>
   </header>
 
-  <section class="bloc" id="sets">
-    <h2 class="num"><span>01</span>Un mariage enregistré en live</h2>
+  <!-- ============ L'esprit (bleu) ============ -->
+  <section class="bloc esprit esprit-mariage" id="esprit" data-theme="bleu">
+    <p class="manifeste" data-vue data-mots>La règle : créer la surprise sans tomber dans le ringard.<sup class="appel">*</sup></p>
+    <div class="colonnes">
+      <p>La musique de chaque moment se prépare avec vous : la cérémonie laïque, le cocktail, votre entrée au dîner, l'ouverture du bal, puis la soirée, avec vos incontournables et vos interdits. Tout se règle dans votre dossier client en ligne. Le jour J, la salle est lue en direct pour garder la piste pleine jusqu'au bout de la nuit.</p>
+      <p>Des mariages, Aerobic en a fait danser un paquet : du Pays basque à la Bretagne, en passant par le Bordelais, la Dordogne, la Corse et même l'Italie. Et pour garder des images de la fête, un vidéaste partenaire peut être de la partie.</p>
+    </div>
+    <p class="renvoi"><span class="appel">*</span> Sauf sur demande expresse du couple, par mandat validé par le comité très privé de Patrick Sébastien.</p>
+  </section>
+
+  <!-- ============ 01 · Le son d'un vrai mariage (nuit) ============ -->
+  <section class="bloc sets-bloc" id="sets" data-theme="nuit">
+    <div class="confettis" aria-hidden="true"><i data-vitesse=".2"></i><i data-vitesse="-.22"></i><i data-vitesse=".1"></i><i data-vitesse="-.12"></i></div>
+    <div class="tete"><span class="num">01</span><h2>Un mariage enregistré en live</h2></div>
     <p class="chapo">Au Château de Puyrigaud. Mettez le casque, vous y êtes.</p>
     <div class="sets" id="setsList" data-page="mariage"></div>
   </section>
 
-<section class="bloc" id="lieux">
-    <h2 class="num"><span>02</span>Les lieux qu'Aerobic a fait danser</h2>
-    <p class="chapo">Châteaux, domaines, guinguettes : quelques-uns, du Morbihan jusqu'en Italie.</p>
-    <div>
-      <div class="lieux"><div><h3>Gironde</h3><ul><li><b>Château Maucaillou</b><span>Moulis-en-Médoc</span></li><li><b>Château Pontet d'Eyrans</b><span>Eyrans</span></li><li><b>Château Saint-Georges</b><span>Montagne</span></li><li><b>Château Sentout</b><span>Tabanac</span></li><li><b>Moulin de Laboirie</b><span>Saint-Côme</span></li><li><b>Belambra Les Cavales</b><span>Carcans</span></li><li><b>Domaine de Cordet</b><span>Arsac</span></li><li><b>Club de voile de Bombannes</b><span>Carcans</span></li></ul></div><div><h3>Dordogne</h3><ul><li><b>Château de la Jaubertie</b><span>Colombier</span></li><li><b>Domaine de la Léotardie</b><span>Saint-Georges-de-Montclard</span></li><li><b>La Grelière</b><span>Piégut-Pluviers</span></li><li><b>La Villa 2 Pas Sages</b><span>La Roche-Chalais</span></li><li><b>Domaine de Montplaisir</b><span>Condat-sur-Trincou</span></li></ul></div><div><h3>Charentes et Deux-Sèvres</h3><ul><li><b>Château de la Gataudière</b><span>Marennes</span></li><li><b>Château de Théon</b><span>Cozes</span></li><li><b>Château de Puyrigaud</b><span>Léoville</span></li><li><b>Domaine de la Gravette</b><span>Beauvoir-sur-Niort</span></li><li><b>L'Île aux Cabanes</b><span>Sainte-Colombe</span></li></ul></div><div><h3>Pays basque, Béarn et Landes</h3><ul><li><b>Les Fous du Village, Maison Sorhaburu</b><span>Saint-Esteben</span></li><li><b>Maison Dou Canounge</b><span>Ogenne-Camptort</span></li><li><b>Slow Village</b><span>Biscarrosse</span></li></ul></div><div><h3>Bretagne, Corse et ailleurs</h3><ul><li><b>Château Pont-Sal</b><span>Plougoumelen, Morbihan</span></li><li><b>L'Escale, Porto Pollo</b><span>Serra-di-Ferro, Corse</span></li><li><b>Château de Castelneau</b><span>Saint-Léon</span></li><li><b>Mariage en Vénétie</b><span>Lugo di Vicenza, Italie</span></li></ul></div></div>
-    </div>
-  </section>
-
-  <section class="bloc" id="deroule">
-    <h2 class="num"><span>03</span>Comment ça se passe</h2>
-    <div>
-      <div class="steps">
-        <div class="step"><b>Premier appel</b>Vous racontez votre projet : date, lieu, ambiance.</div>
-        <div class="step"><b>Le devis</b>Vous recevez un devis détaillé, valable un mois.</div>
-        <div class="step"><b>La date est bloquée</b>Un acompte à la signature, et la date est à vous.</div>
-        <div class="step"><b>Votre dossier</b>Vous remplissez votre fiche en ligne : musique, interdits, feuille de route.</div>
-        <div class="step"><b>Le jour J</b>On installe, on joue, vous dansez.</div>
+  <!-- ============ 02 · Les lieux : défilement horizontal ============ -->
+  <section class="lieux-scene" id="lieux" data-scene data-horizontal data-theme="nuit">
+    <div class="collant">
+      <div class="tete"><span class="num">02</span><h2>Les lieux qu'Aerobic a fait danser</h2></div>
+      <p class="chapo">Châteaux, domaines, guinguettes : quelques-uns, du Morbihan jusqu'en Italie.</p>
+      <div class="piste">
+        <div class="lieux"><div class="region"><h3>Gironde</h3><ul><li><b>Château Maucaillou</b><span>Moulis-en-Médoc</span></li><li><b>Château Pontet d'Eyrans</b><span>Eyrans</span></li><li><b>Château Saint-Georges</b><span>Montagne</span></li><li><b>Château Sentout</b><span>Tabanac</span></li><li><b>Moulin de Laboirie</b><span>Saint-Côme</span></li><li><b>Belambra Les Cavales</b><span>Carcans</span></li><li><b>Domaine de Cordet</b><span>Arsac</span></li><li><b>Club de voile de Bombannes</b><span>Carcans</span></li></ul></div><div class="region"><h3>Dordogne</h3><ul><li><b>Château de la Jaubertie</b><span>Colombier</span></li><li><b>Domaine de la Léotardie</b><span>Saint-Georges-de-Montclard</span></li><li><b>La Grelière</b><span>Piégut-Pluviers</span></li><li><b>La Villa 2 Pas Sages</b><span>La Roche-Chalais</span></li><li><b>Domaine de Montplaisir</b><span>Condat-sur-Trincou</span></li></ul></div><div class="region"><h3>Charentes et Deux-Sèvres</h3><ul><li><b>Château de la Gataudière</b><span>Marennes</span></li><li><b>Château de Théon</b><span>Cozes</span></li><li><b>Château de Puyrigaud</b><span>Léoville</span></li><li><b>Domaine de la Gravette</b><span>Beauvoir-sur-Niort</span></li><li><b>L'Île aux Cabanes</b><span>Sainte-Colombe</span></li></ul></div><div class="region"><h3>Pays basque, Béarn et Landes</h3><ul><li><b>Les Fous du Village, Maison Sorhaburu</b><span>Saint-Esteben</span></li><li><b>Maison Dou Canounge</b><span>Ogenne-Camptort</span></li><li><b>Slow Village</b><span>Biscarrosse</span></li></ul></div><div class="region"><h3>Bretagne, Corse et ailleurs</h3><ul><li><b>Château Pont-Sal</b><span>Plougoumelen, Morbihan</span></li><li><b>L'Escale, Porto Pollo</b><span>Serra-di-Ferro, Corse</span></li><li><b>Château de Castelneau</b><span>Saint-Léon</span></li><li><b>Mariage en Vénétie</b><span>Lugo di Vicenza, Italie</span></li></ul></div></div>
       </div>
+      <div class="jauge" aria-hidden="true"><i></i></div>
     </div>
   </section>
 
-  <section class="bloc booking" id="contact">
-    <h2 class="num"><span>04</span>Contact</h2>
-    <a class="tel" href="tel:+33619455692">06 19 45 56 92</a>
-    <a class="mail" href="mailto:Aerobicollective@gmail.com">aerobicollective@gmail.com</a>
-    <div class="ctas"><a class="btn" href="#devis">Demander un devis</a><a class="btn ghost" href="#dossier">Date réservée ? Votre dossier client</a></div>
+  <!-- ============ 03 · Le déroulé (le jour se lève : orange) ============ -->
+  <section class="bloc deroule" id="deroule" data-theme="orange">
+    <div class="tete"><span class="num">03</span><h2>Comment ça se passe</h2></div>
+    <div class="steps" data-vue>
+      <div class="step"><b>Premier appel</b>Vous racontez votre projet : date, lieu, ambiance.</div>
+      <div class="step"><b>Le devis</b>Vous recevez un devis détaillé, valable un mois.</div>
+      <div class="step"><b>La date est bloquée</b>Un acompte à la signature, et la date est à vous.</div>
+      <div class="step"><b>Votre dossier</b>Vous remplissez votre fiche en ligne : musique, interdits, feuille de route.</div>
+      <div class="step"><b>Le jour J</b>On installe, on joue, vous dansez.</div>
+    </div>
   </section>
-  <footer><span>Aerobic · DJ, son &amp; lumière</span><span>SIRET 807 999 511 00015 · TVA non applicable, art. 293 B du CGI</span></footer>
+
+  <!-- ============ 04 · Contact (le matin : jaune) ============ -->
+  <section class="bloc booking" id="contact" data-theme="jaune">
+    <div class="tete"><span class="num">04</span><h2>Contact</h2></div>
+    <a class="tel" href="tel:+33619455692">06 19 45 56 92</a>
+    <div class="booking-bas">
+      <a class="mail" href="mailto:Aerobicollective@gmail.com">aerobicollective@gmail.com</a>
+      <div class="ctas"><a class="btn" href="#devis">Demander un devis</a><a class="btn ghost" href="#dossier">Date réservée ? Votre dossier client</a></div>
+    </div>
+  </section>
+
+  <footer class="pied" data-vue>
+    <div class="pied-in">
+      <div class="pied-liens"><a href="#mariages">Haut de page ↑</a><a href="index.html">Aerobic</a><a href="#devis">Demander un devis</a><a href="#dossier">Dossier client</a></div>
+      <p class="pied-geant" aria-hidden="true">Aerobic</p>
+      <details class="legal">
+        <summary>Mentions légales &amp; données personnelles</summary>
+        <div>
+          <h2>Éditeur du site</h2>
+          <p>Aymeric Audour, entrepreneur individuel (EI), sous le nom Aerobic<br>16000 Angoulême<br>SIRET 807 999 511 00015 · TVA non applicable, art. 293 B du CGI<br><a href="tel:+33619455692">06 19 45 56 92</a> · <a href="mailto:Aerobicollective@gmail.com">aerobicollective@gmail.com</a><br>Directeur de la publication : Aymeric Audour</p>
+          <h2>Hébergement</h2>
+          <p>GitHub Pages, GitHub, Inc.<br>88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis<br>+1 415 735 4488</p>
+          <h2>Données personnelles</h2>
+          <p>Les formulaires de devis et de dossier client recueillent vos coordonnées, les informations sur votre événement et les fichiers que vous joignez. Elles servent uniquement à préparer votre devis et votre soirée. Elles sont reçues par Aerobic et conservées avec les services de Google (Sheets, Drive, Gmail). Elles ne sont ni vendues ni utilisées pour de la publicité.</p>
+          <p>Vous pouvez demander à les consulter, les corriger ou les faire supprimer en écrivant à <a href="mailto:Aerobicollective@gmail.com">aerobicollective@gmail.com</a>. En cas de désaccord, vous pouvez saisir la CNIL (cnil.fr).</p>
+          <p>Ce site n'utilise ni publicité ni mesure d'audience.</p>
+        </div>
+      </details>
+      <div class="pied-bas"><span>Aerobic · DJ, son &amp; lumière</span><span>SIRET 807 999 511 00015 · TVA non applicable, art. 293 B du CGI</span></div>
+    </div>
+  </footer>
 </main>
 
 <!-- ======================= DEMANDE DE DEVIS ======================= -->
-<main id="vDevis" class="view band">
+<main id="vDevis" class="view band" data-theme="papier">
   <div class="wrap">
     <div class="apphead">
       <div><h1>Demander un devis</h1></div>
@@ -131,6 +176,7 @@
           <label class="full">Un mot de plus ? <span class="small">(facultatif)</span><textarea name="message"></textarea></label>
         </div>
       </fieldset>
+      <p class="hint">Ces informations servent uniquement à préparer votre devis et votre soirée. Pour les consulter, les corriger ou les faire supprimer : <a href="mailto:Aerobicollective@gmail.com">aerobicollective@gmail.com</a>.</p>
       <div class="formbar">
         <button class="btn" type="submit" id="dSubmit">Envoyer ma demande</button>
         <span class="msg" id="dMsg"></span>
@@ -151,7 +197,7 @@
 </main>
 
 <!-- ======================= DOSSIER CLIENT ======================= -->
-<main id="vDossier" class="view band">
+<main id="vDossier" class="view band" data-theme="papier">
   <div class="wrap">
     <div class="apphead">
       <div><h1 id="fTitle">Votre dossier client</h1></div>
@@ -210,7 +256,7 @@
           <label class="full">Les incontournables <span class="small">(environ 10 titres)</span><textarea class="tall" name="musique.incontournables" placeholder="Un titre par ligne. Un lien de playlist marche aussi."></textarea></label>
           <label class="full">Les interdits <span class="small">(environ 10 titres)</span><textarea name="musique.interdits" placeholder="On ne vous juge pas."></textarea></label>
         </div>
-        <h3 class="sous">Vos styles</h3>
+        <p class="sous">Vos styles</p>
         <p class="hint">Pour chaque style, les artistes ou titres que vous aimez. Laissez vide si ce n'est pas votre truc.</p>
         <div class="genres" id="genres"></div>
       </fieldset>
@@ -226,6 +272,7 @@
         <label class="btn ghost small depot">Ajouter des fichiers<input type="file" id="fichiersIn" multiple accept="image/*,.pdf,.doc,.docx,.txt,audio/*"></label>
         <ul class="fichiers" id="fichiersListe"></ul>
       </fieldset>
+      <p class="hint">Ces informations servent uniquement à préparer votre devis et votre soirée. Pour les consulter, les corriger ou les faire supprimer : <a href="mailto:Aerobicollective@gmail.com">aerobicollective@gmail.com</a>.</p>
       <div class="formbar">
         <button class="btn" type="submit" id="fSubmit">Envoyer ma fiche</button>
         <button class="btn ghost small" type="button" id="fReset">Vider le formulaire</button>
@@ -249,8 +296,10 @@
 
 <div class="status" id="toast" role="status"></div>
 
-<script src="config.js?v=20261208k"></script>
-<script src="sets.js?v=20261208k"></script>
-<script src="app.js?v=20261208k"></script>
+<script src="config.js?v=20261224b"></script>
+<script src="sets.js?v=20261224b"></script>
+<script src="lenis.min.js?v=1.3.32"></script>
+<script src="scene.js?v=20261224b"></script>
+<script src="app.js?v=20261224b"></script>
 </body>
 </html>
