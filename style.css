@@ -463,6 +463,29 @@ html.menu-ouvert{overflow:hidden}
 .legal h2{margin:18px 0 4px;font:900 20px/1.2 var(--titre)}
 .legal p{margin:0 0 10px}
 
+/* ================= Ordinateur : retouches (le téléphone ne change pas) ================= */
+.geant-voile{display:none}
+@media (min-width:861px){
+  /* « Aerobic » reste posé sur la vidéo pendant tout le zoom : plein sur le fond, en transparence sur l'image */
+  .geant i{translate:none}
+  .hero .hero-visuel{z-index:auto}
+  .hero .capsule{z-index:2}
+  .hero .d-jaune{z-index:4}
+  .geant.geant-voile{display:block;z-index:3;color:var(--papier);opacity:calc(.46 - var(--s,0) * .22);clip-path:inset(100% 0 0 0)}
+  .capsule video{opacity:1}
+  /* bandeau plus petit et plus lent : on a le temps de lire */
+  .bandeau{font-size:clamp(40px,3.8vw,68px);padding:22px 0;gap:8px}
+  .bandeau .ligne{min-width:125vw;justify-content:space-between;translate:calc(var(--v,.5) * -12vw) 0}
+  .bandeau .ligne.creux{translate:calc(var(--v,.5) * 12vw - 14vw) 0}
+  /* la bague dessinée en aplats : pas d'ombre floue */
+  .visuel-bague .bague,.pm-visuel .bague{filter:none}
+  .pm-visuel .bague{rotate:calc((var(--v,.5) - .5) * 24deg)}
+}
+@media (min-width:861px) and (prefers-reduced-motion:no-preference){
+  .geant.geant-voile{animation:apparait-voile 1s ease 1.2s backwards}
+}
+@keyframes apparait-voile{from{opacity:0}}
+
 /* ================= Vues devis / dossier client ================= */
 main.band{padding:calc(var(--nav) + 6vh) var(--marge) 90px}
 .wrap{max-width:940px;margin:0 auto}

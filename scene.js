@@ -66,8 +66,13 @@
       const r = el.getBoundingClientRect(), rc = c.getBoundingClientRect();
       if (!r.width || !r.height) return;
       el.style.setProperty('--tx', (rc.width / 2 - (r.left - rc.left + r.width / 2)).toFixed(1));
-      el.style.setProperty('--ty', (rc.height / 2 - (r.top - rc.top + r.height / 2)).toFixed(1));
-      el.style.setProperty('--sc', (Math.max(rc.width / r.width, rc.height / r.height) * 1.03).toFixed(3));
+      const sc = Math.max(rc.width / r.width, rc.height / r.height) * 1.03;
+      // « data-vise » : la hauteur de l'image à mettre au centre de l'écran (0 = tout en haut, 1 = tout en bas)
+      const vise = large.matches ? parseFloat(el.dataset.vise) || .5 : .5;
+      const marge = rc.height / 2 / (r.height * sc);                       // ne jamais dépasser le bord de la vidéo
+      const f = borne(vise, marge, 1 - marge);
+      el.style.setProperty('--ty', (rc.height / 2 - (r.top - rc.top + r.height / 2) - (f - .5) * r.height * sc).toFixed(1));
+      el.style.setProperty('--sc', sc.toFixed(3));
     });
     scenes.forEach(mes); vues.forEach(mes); vitesses.forEach(mes); sections.forEach(mes);
     sections.sort((a, b) => a.top - b.top);
@@ -77,6 +82,17 @@
     }
     doc.classList.remove('mesure');
     maj(true);
+  }
+
+  /* Le mot « Aerobic » posé sur la vidéo : découpé exactement à la forme de la capsule, image par image */
+  function voiler() {
+    const voile = document.querySelector('.geant-voile');
+    if (!voile || !large.matches || !voile.offsetParent) return;
+    const cap = voile.closest('.collant')?.querySelector('.capsule'); if (!cap) return;
+    const c = cap.getBoundingClientRect(), v = voile.getBoundingClientRect();
+    const rayon = (parseFloat(getComputedStyle(cap).borderTopLeftRadius) || 0) * (c.width / (cap.offsetWidth || 1));
+    const px = n => n.toFixed(1) + 'px';
+    voile.style.clipPath = `inset(${px(c.top - v.top)} ${px(v.right - c.right)} ${px(v.bottom - c.bottom)} ${px(c.left - v.left)} round ${px(rayon)})`;
   }
 
   function maj() {
@@ -117,6 +133,7 @@
       theme = t; doc.dataset.theme = t;
       const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = COULEURS[t] || COULEURS.papier;
     }
+    voiler();
   }
 
   /* Découpe un paragraphe en mots (ils s'allument un par un au défilement) */
